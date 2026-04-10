@@ -207,6 +207,7 @@ export function buildExportData(
     // Auth Boost identifiers
     AB_SAVING: formatPercentage(inputs.networkCostSavingsRate || 0),
     AB_SAVING_AMT: formatCurrency(results.auth?.networkCostSavings || 0, inputs),
+    AB_SAVINGS: formatCurrency(results.auth?.networkCostSavings || 0, inputs),
   }
 }
 
