@@ -165,6 +165,9 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
 
   const [showManualRecoveryField, setShowManualRecoveryField] = useState(false)
   const [showAuthBreakdown, setShowAuthBreakdown] = useState(false)
+  const [showRevBreakdown, setShowRevBreakdown] = useState(false)
+  const [showNCSBreakdown, setShowNCSBreakdown] = useState(false)
+  const [showGPBreakdown, setShowGPBreakdown] = useState(false)
   const [displayFormat, setDisplayFormat] = useState<"actuals" | "millions">("actuals")
 
   // Helper to format currency for UI display - respects the displayFormat toggle
@@ -994,119 +997,142 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     {tabsEnabled.auth ? "Enabled" : "Disabled"}
                   </button>
                 </div>
-                <div className="space-y-2">
-                  {/* Custom Incremental Revenue with calculation breakdown on hover */}
-                  <div className="flex justify-between items-center py-4 border-b border-gray-100 last:border-b-0 group relative">
-                    <span className="font-medium text-gray-700">Incremental Revenue</span>
-                    <div className="relative">
-                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600 cursor-help">
-                        {tabsEnabled.auth ? fc(results.auth.revenue, inputs) : "$0 (Disabled)"}
-                      </p>
-                      {/* Calculation breakdown tooltip on hover */}
-                      {tabsEnabled.auth && (
-                        <div className="absolute right-0 top-full mt-2 w-96 bg-white border border-gray-200 rounded-lg shadow-xl p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 pointer-events-none">
-                          <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b pb-2">Calculation Breakdown</h4>
-                          <div className="space-y-2 text-xs">
-                            <div className="flex justify-between">
-                              <span className="text-gray-600">Total Pay-in Volume (PIV)</span>
-                              <span className="font-medium text-gray-800">{fc(inputs.annualRevenue, inputs)}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-gray-600">x % PIV is Cards</span>
-                              <span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-gray-600">x % PIV is Non-Recurring</span>
-                              <span className="font-medium text-gray-800">{((inputs.nonRecurringPaymentVolume || 0) * 100).toFixed(0)}%</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-gray-600">/ Current Auth Rate</span>
-                              <span className="font-medium text-gray-800">{((inputs.currentAuthRate || 0) * 100).toFixed(1)}%</span>
-                            </div>
-                            <div className="border-t pt-2 mt-2 flex justify-between bg-gray-50 -mx-4 px-4 py-2">
-                              <span className="font-semibold text-gray-800">= Non-Recurring Card Payment Intents</span>
-                              <span className="font-bold text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.pivCardsPercentage || 0) * (inputs.nonRecurringPaymentVolume || 0) / (inputs.currentAuthRate || 1), inputs)}</span>
-                            </div>
-                            <div className="flex justify-between pt-1">
-                              <span className="text-gray-600">x Auth Rate Uplift</span>
-                              <span className="font-medium text-gray-800">{((inputs.authRateUplift || 0) * 100).toFixed(2)}%</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-gray-600">x Cart Abandonment %</span>
-                              <span className="font-medium text-gray-800">{((inputs.cartAbandonmentRatio || 0) * 100).toFixed(0)}%</span>
-                            </div>
-                            <div className="border-t pt-2 mt-2 flex justify-between">
-                              <span className="font-semibold text-gray-800">= Incremental Revenue</span>
-                              <span className="font-bold text-indigo-600">{fc(results.auth.revenue, inputs)}</span>
+                {(() => {
+                  const nonRecCardIntents =
+                    ((inputs.annualRevenue || 0) * (inputs.pivCardsPercentage || 0) * (inputs.nonRecurringPaymentVolume || 0)) /
+                    (inputs.currentAuthRate || 1)
+                  const cardVolume = (inputs.annualRevenue || 0) * (inputs.pivCardsPercentage || 0)
+                  const totalApplicableVolume = cardVolume + results.auth.revenue + (results.billing?.revenue || 0)
+                  return (
+                    <div className="space-y-2">
+                      {/* Incremental Revenue */}
+                      <div className="py-4 border-b border-gray-100">
+                        <div className="flex justify-between items-center">
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium text-gray-700">Incremental Revenue</span>
+                            {tabsEnabled.auth && (
+                              <button
+                                type="button"
+                                onClick={() => setShowRevBreakdown((v) => !v)}
+                                className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showRevBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                              >
+                                ?
+                              </button>
+                            )}
+                          </div>
+                          <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                            {tabsEnabled.auth ? fc(results.auth.revenue, inputs) : "$0 (Disabled)"}
+                          </p>
+                        </div>
+                        {showRevBreakdown && tabsEnabled.auth && (
+                          <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
+                            <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
+                            <div className="space-y-2 text-xs">
+                              <div className="flex justify-between"><span className="text-gray-600">Total Pay-in Volume (PIV)</span><span className="font-medium text-gray-800">{fc(inputs.annualRevenue, inputs)}</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x % PIV is Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x % PIV is Non-Recurring</span><span className="font-medium text-gray-800">{((inputs.nonRecurringPaymentVolume || 0) * 100).toFixed(0)}%</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">/ Current Auth Rate</span><span className="font-medium text-gray-800">{((inputs.currentAuthRate || 0) * 100).toFixed(1)}%</span></div>
+                              <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
+                                <span className="font-semibold text-gray-800">= Non-Recurring Card Payment Intents</span>
+                                <span className="font-bold text-gray-800">{fc(nonRecCardIntents, inputs)}</span>
+                              </div>
+                              <div className="flex justify-between"><span className="text-gray-600">x Auth Rate Uplift</span><span className="font-medium text-gray-800">{((inputs.authRateUplift || 0) * 100).toFixed(2)}%</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x Cart Abandonment %</span><span className="font-medium text-gray-800">{((inputs.cartAbandonmentRatio || 0) * 100).toFixed(0)}%</span></div>
+                              <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                                <span className="font-semibold text-indigo-800">= Incremental Revenue</span>
+                                <span className="font-bold text-indigo-600">{fc(results.auth.revenue, inputs)}</span>
+                              </div>
                             </div>
                           </div>
+                        )}
+                      </div>
+
+                      {/* Network Cost Savings */}
+                      <div className="py-4 border-b border-gray-100">
+                        <div className="flex justify-between items-center">
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium text-gray-700">Network Cost Savings</span>
+                            {tabsEnabled.auth && (
+                              <button
+                                type="button"
+                                onClick={() => setShowNCSBreakdown((v) => !v)}
+                                className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showNCSBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                              >
+                                ?
+                              </button>
+                            )}
+                          </div>
+                          <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                            {tabsEnabled.auth ? fc(results.auth.networkCostSavings, inputs) : "$0 (Disabled)"}
+                          </p>
                         </div>
-                      )}
-                    </div>
-                  </div>
-                  {/* Network Cost Savings with calculation breakdown on hover */}
-                  <div className="flex justify-between items-center py-4 border-b border-gray-100 last:border-b-0 group relative">
-                    <span className="font-medium text-gray-700">Network Cost Savings</span>
-                    <div className="relative">
-                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600 cursor-help">
-                        {tabsEnabled.auth ? fc(results.auth.networkCostSavings, inputs) : "$0 (Disabled)"}
-                      </p>
-                      {tabsEnabled.auth && (
-                        <div className="absolute right-0 top-full mt-2 w-96 bg-white border border-gray-200 rounded-lg shadow-xl p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 pointer-events-none">
-                          <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b pb-2">Calculation Breakdown</h4>
-                          <div className="space-y-2 text-xs">
-                            <div className="flex justify-between">
-                              <span className="text-gray-600">Total Pay-in Volume (PIV)</span>
-                              <span className="font-medium text-gray-800">{fc(inputs.annualRevenue, inputs)}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-gray-600">x % PIV is Cards</span>
-                              <span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span>
-                            </div>
-                            <div className="border-t pt-2 mt-2 flex justify-between bg-gray-50 -mx-4 px-4 py-2">
-                              <span className="font-semibold text-gray-800">= Card Payment Volume</span>
-                              <span className="font-bold text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.pivCardsPercentage || 0), inputs)}</span>
-                            </div>
-                            <div className="flex justify-between pt-1">
-                              <span className="text-gray-600">+ Auth Incremental Revenue</span>
-                              <span className="font-medium text-gray-800">{fc(results.auth.revenue, inputs)}</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-gray-600">+ Billing Incremental Revenue</span>
-                              <span className="font-medium text-gray-800">{fc(results.billing?.revenue || 0, inputs)}</span>
-                            </div>
-                            <div className="border-t pt-2 mt-2 flex justify-between bg-gray-50 -mx-4 px-4 py-2">
-                              <span className="font-semibold text-gray-800">= Total Applicable Volume</span>
-                              <span className="font-bold text-gray-800">
-                                {fc(
-                                  (inputs.annualRevenue || 0) * (inputs.pivCardsPercentage || 0) +
-                                    results.auth.revenue +
-                                    (results.billing?.revenue || 0),
-                                  inputs,
-                                )}
-                              </span>
-                            </div>
-                            <div className="flex justify-between pt-1">
-                              <span className="text-gray-600">x Network Cost Savings Rate</span>
-                              <span className="font-medium text-gray-800">{((inputs.networkCostSavingsRate || 0) * 100).toFixed(2)}%</span>
-                            </div>
-                            <div className="border-t pt-2 mt-2 flex justify-between">
-                              <span className="font-semibold text-gray-800">= Network Cost Savings</span>
-                              <span className="font-bold text-indigo-600">{fc(results.auth.networkCostSavings, inputs)}</span>
+                        {showNCSBreakdown && tabsEnabled.auth && (
+                          <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
+                            <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
+                            <div className="space-y-2 text-xs">
+                              <div className="flex justify-between"><span className="text-gray-600">Total Pay-in Volume (PIV)</span><span className="font-medium text-gray-800">{fc(inputs.annualRevenue, inputs)}</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x % PIV is Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span></div>
+                              <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
+                                <span className="font-semibold text-gray-800">= Card Payment Volume</span>
+                                <span className="font-bold text-gray-800">{fc(cardVolume, inputs)}</span>
+                              </div>
+                              <div className="flex justify-between"><span className="text-gray-600">+ Auth Incremental Revenue</span><span className="font-medium text-gray-800">{fc(results.auth.revenue, inputs)}</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">+ Billing Incremental Revenue</span><span className="font-medium text-gray-800">{fc(results.billing?.revenue || 0, inputs)}</span></div>
+                              <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
+                                <span className="font-semibold text-gray-800">= Total Applicable Volume</span>
+                                <span className="font-bold text-gray-800">{fc(totalApplicableVolume, inputs)}</span>
+                              </div>
+                              <div className="flex justify-between"><span className="text-gray-600">x Network Cost Savings Rate</span><span className="font-medium text-gray-800">{((inputs.networkCostSavingsRate || 0) * 100).toFixed(2)}%</span></div>
+                              <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                                <span className="font-semibold text-indigo-800">= Network Cost Savings</span>
+                                <span className="font-bold text-indigo-600">{fc(results.auth.networkCostSavings, inputs)}</span>
+                              </div>
                             </div>
                           </div>
+                        )}
+                      </div>
+
+                      {/* Gross Profit + Cost Savings Impact */}
+                      <div className="py-4 border-b border-gray-100">
+                        <div className="flex justify-between items-center">
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium text-gray-700">Gross Profit + Cost Savings Impact</span>
+                            {tabsEnabled.auth && (
+                              <button
+                                type="button"
+                                onClick={() => setShowGPBreakdown((v) => !v)}
+                                className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showGPBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                              >
+                                ?
+                              </button>
+                            )}
+                          </div>
+                          <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                            {tabsEnabled.auth ? fc(results.auth.profit, inputs) : "$0 (Disabled)"}
+                          </p>
                         </div>
-                      )}
+                        {showGPBreakdown && tabsEnabled.auth && (
+                          <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
+                            <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
+                            <div className="space-y-2 text-xs">
+                              <div className="flex justify-between"><span className="text-gray-600">Incremental Revenue</span><span className="font-medium text-gray-800">{fc(results.auth.revenue, inputs)}</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x Gross Margin</span><span className="font-medium text-gray-800">{((inputs.grossMargin || 0) * 100).toFixed(0)}%</span></div>
+                              <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
+                                <span className="font-semibold text-gray-800">= Gross Profit from Auth Uplift</span>
+                                <span className="font-bold text-gray-800">{fc(results.auth.revenue * (inputs.grossMargin || 0), inputs)}</span>
+                              </div>
+                              <div className="flex justify-between"><span className="text-gray-600">+ Network Cost Savings</span><span className="font-medium text-gray-800">{fc(results.auth.networkCostSavings, inputs)}</span></div>
+                              <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                                <span className="font-semibold text-indigo-800">= Gross Profit + Cost Savings</span>
+                                <span className="font-bold text-indigo-600">{fc(results.auth.profit, inputs)}</span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  {/* Gross Profit + Cost Savings Impact - no tooltip */}
-                  <div className="flex justify-between items-center py-4 border-b border-gray-100 last:border-b-0">
-                    <span className="font-medium text-gray-700">Gross Profit + Cost Savings Impact</span>
-                    <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
-                      {tabsEnabled.auth ? fc(results.auth.profit, inputs) : "$0 (Disabled)"}
-                    </p>
-                  </div>
-                </div>
+                  )
+                })()}
                 {/* removed CaseStudySearch component from auth tab */}
               </Card>
             </Section>
