@@ -104,13 +104,13 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const checkoutProfitGain = checkoutRevenueGain * grossMargin
 
   // 2. Auth Uplift
-  const revenueAtRiskFromDeclines = annualRevenue * (1 - currentAuthRate)
-  const recoverableRevenue = revenueAtRiskFromDeclines * cartAbandonmentRatio
+  // Formula: PIV / Current Auth Rate × Auth Rate Uplift × % PIV is Cards × Cart Abandonment % × Non-Recurring %
   const authRevenueGain = tabsEnabled.auth
-    ? recoverableRevenue *
-      (authRateUplift / (1 - currentAuthRate || 1)) *
-      nonRecurringPaymentVolume *
-      pivCardsPercentage
+    ? (annualRevenue / (currentAuthRate || 1)) *
+      authRateUplift *
+      pivCardsPercentage *
+      cartAbandonmentRatio *
+      nonRecurringPaymentVolume
     : 0
   const authProfitGain = authRevenueGain * grossMargin
 
