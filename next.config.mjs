@@ -7,6 +7,7 @@ const nextConfig = {
     unoptimized: true,
   },
   serverExternalPackages: ['pptxgenjs'],
+  turbopack: {},
   webpack: (config, { isServer }) => {
     if (!isServer) {
       config.resolve.fallback = {

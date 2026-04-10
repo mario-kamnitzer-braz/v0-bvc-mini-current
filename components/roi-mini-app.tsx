@@ -674,7 +674,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         <span className={`font-medium ${!tabsEnabled.conversion ? "text-red-600" : "text-gray-900"}`}>
                           Conversion:
                         </span>
-                        <span className="font-bold text-indigo-600">
+                        <span suppressHydrationWarning className="font-bold text-indigo-600">
                           {fc(
                             chartMetric === "Gross Profit" ? results.checkout.profit : results.checkout.revenue,
                             inputs,
