@@ -1588,13 +1588,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     isPercentage={true}
                     tooltip="The estimated authorization rate for recurring payments under the target scenario."
                   />
-                  <InputGroup
-                    label="% of Involuntary Churn that is Permanent"
-                    value={getInputValue("permanentInvoluntaryChurnRate", true)}
-                    onChange={(e) => handlePercentageInputChange(e, "permanentInvoluntaryChurnRate")}
-                    isPercentage={true}
-                    tooltip="The percentage of churn that is permanent and cannot be recovered by billing or manual efforts."
-                  />
                 </div>
               </Card>
 

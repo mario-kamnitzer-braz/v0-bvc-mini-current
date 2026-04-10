@@ -86,7 +86,6 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
     targetManualRecoveryRate,
     costPerManualRecovery,
     subscriptionAOV,
-    permanentInvoluntaryChurnRate,
     SCAPIVSubjectToSCA,
     SCACurrentAuthentication,
     SCACurrentSuccess,
@@ -233,17 +232,13 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
       : 0
 
   const billingRevenueGain = tabsEnabled.billing
-    ? (billing_scenario_C.revenue - billing_scenario_A.revenue) *
-      pivCardsPercentage *
-      (permanentInvoluntaryChurnRate || 1)
-    : 0
+  ? (billing_scenario_C.revenue - billing_scenario_A.revenue) *
+    pivCardsPercentage
+  : 0
   const billingProfitGain = billingRevenueGain * grossMargin
 
   const billingAuthAttribution = (billing_scenario_B.revenue - billing_scenario_A.revenue) * pivCardsPercentage
   const billingRecoveryAttribution = (billing_scenario_C.revenue - billing_scenario_B.revenue) * pivCardsPercentage
-
-  const weightedBillingAuthAttribution = billingAuthAttribution * (permanentInvoluntaryChurnRate || 1)
-  const weightedBillingRecoveryAttribution = billingRecoveryAttribution * (permanentInvoluntaryChurnRate || 1)
 
   const billingProfitGainWithCostSavings = billingProfitGain + manualRecoveryCostSavings
 
@@ -300,8 +295,8 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
       revenue: billingRevenueGain,
       profit: billingProfitGainWithCostSavings,
       costSavings: manualRecoveryCostSavings,
-      authAttribution: weightedBillingAuthAttribution,
-      recoveryAttribution: weightedBillingRecoveryAttribution,
+      authAttribution: billingAuthAttribution,
+      recoveryAttribution: billingRecoveryAttribution,
       scenario_zero_churn: billing_scenario_zero_churn,
       scenario_A: billing_scenario_A,
       scenario_B: billing_scenario_B,
