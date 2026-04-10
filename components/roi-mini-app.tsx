@@ -165,6 +165,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
 
   const [showManualRecoveryField, setShowManualRecoveryField] = useState(false)
   const [showAuthBreakdown, setShowAuthBreakdown] = useState(false)
+  const [showCheckoutRevBreakdown, setShowCheckoutRevBreakdown] = useState(false)
+  const [showCheckoutGPBreakdown, setShowCheckoutGPBreakdown] = useState(false)
   const [showRevBreakdown, setShowRevBreakdown] = useState(false)
   const [showNCSBreakdown, setShowNCSBreakdown] = useState(false)
   const [showGPBreakdown, setShowGPBreakdown] = useState(false)
@@ -881,18 +883,76 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   </button>
                 </div>
                 <div className="space-y-2">
-                  <ResultDisplay
-                    label="Incremental Revenue"
-                    value={tabsEnabled.conversion ? fc(results.checkout.revenue, inputs) : "$0 (Disabled)"}
-                    tooltip="Additional top-line revenue from more successful checkouts."
-                    currency={inputs.currency}
-                  />
-                  <ResultDisplay
-                    label="Gross Profit Impact"
-                    value={tabsEnabled.conversion ? fc(results.checkout.profit, inputs) : "$0 (Disabled)"}
-                    tooltip="Additional gross profit from improved checkout conversion."
-                    currency={inputs.currency}
-                  />
+
+                  {/* Incremental Revenue */}
+                  <div className="py-4 border-b border-gray-100">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-gray-700">Incremental Revenue</span>
+                        {tabsEnabled.conversion && (
+                          <button
+                            type="button"
+                            onClick={() => setShowCheckoutRevBreakdown((v) => !v)}
+                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showCheckoutRevBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                          >?</button>
+                        )}
+                      </div>
+                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                        {tabsEnabled.conversion ? fc(results.checkout.revenue, inputs) : "$0 (Disabled)"}
+                      </p>
+                    </div>
+                    {showCheckoutRevBreakdown && tabsEnabled.conversion && (
+                      <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
+                        <div className="space-y-2 text-xs">
+                          <div className="flex justify-between"><span className="text-gray-600">Total Pay-in Volume (PIV)</span><span className="font-medium text-gray-800">{fc(inputs.annualRevenue, inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">x Checkout Session Volume (%)</span><span className="font-medium text-gray-800">{((inputs.checkoutSessionVolume || 0) * 100).toFixed(0)}%</span></div>
+                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
+                            <span className="font-semibold text-gray-800">= Checkout Session Volume ($)</span>
+                            <span className="font-bold text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.checkoutSessionVolume || 0), inputs)}</span>
+                          </div>
+                          <div className="flex justify-between"><span className="text-gray-600">x Checkout Conversion Uplift</span><span className="font-medium text-gray-800">{((inputs.checkoutConversionUplift || 0) * 100).toFixed(2)}%</span></div>
+                          <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                            <span className="font-semibold text-indigo-800">= Incremental Revenue</span>
+                            <span className="font-bold text-indigo-600">{fc(results.checkout.revenue, inputs)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Gross Profit Impact */}
+                  <div className="py-4 border-b border-gray-100">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-gray-700">Gross Profit Impact</span>
+                        {tabsEnabled.conversion && (
+                          <button
+                            type="button"
+                            onClick={() => setShowCheckoutGPBreakdown((v) => !v)}
+                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showCheckoutGPBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                          >?</button>
+                        )}
+                      </div>
+                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                        {tabsEnabled.conversion ? fc(results.checkout.profit, inputs) : "$0 (Disabled)"}
+                      </p>
+                    </div>
+                    {showCheckoutGPBreakdown && tabsEnabled.conversion && (
+                      <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
+                        <div className="space-y-2 text-xs">
+                          <div className="flex justify-between"><span className="text-gray-600">Incremental Revenue</span><span className="font-medium text-gray-800">{fc(results.checkout.revenue, inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">x Gross Margin</span><span className="font-medium text-gray-800">{((inputs.grossMargin || 0) * 100).toFixed(0)}%</span></div>
+                          <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                            <span className="font-semibold text-indigo-800">= Gross Profit Impact</span>
+                            <span className="font-bold text-indigo-600">{fc(results.checkout.profit, inputs)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                 </div>
                 {/* removed CaseStudySearch component from conversion tab */}
               </Card>
