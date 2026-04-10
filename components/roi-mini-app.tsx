@@ -172,6 +172,9 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   const [showFraudFLPBreakdown, setShowFraudFLPBreakdown] = useState(false)
   const [showFraudRRBreakdown, setShowFraudRRBreakdown] = useState(false)
   const [showFraudGPBreakdown, setShowFraudGPBreakdown] = useState(false)
+  const [showBillingRevBreakdown, setShowBillingRevBreakdown] = useState(false)
+  const [showBillingCSBreakdown, setShowBillingCSBreakdown] = useState(false)
+  const [showBillingGPBreakdown, setShowBillingGPBreakdown] = useState(false)
   const [displayFormat, setDisplayFormat] = useState<"actuals" | "millions">("actuals")
 
   // Helper to format currency for UI display - respects the displayFormat toggle
@@ -1623,44 +1626,131 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   </button>
                 </div>
                 <div className="space-y-2">
-                  <ResultDisplay
-                    label="Incremental Revenue"
-                    value={tabsEnabled.billing ? fc(results.billing.revenue, inputs) : "$0 (Disabled)"}
-                    tooltip="Total additional revenue from reduced involuntary churn."
-                    currency={inputs.currency}
-                  />
-                  <ResultDisplay
-                    label="Attributed to Auth Rate Increase"
-                    value={
-                      tabsEnabled.billing ? fc(results.billing.authAttribution, inputs) : "$0 (Disabled)"
-                    }
-                    isSubItem={true}
-                    tooltip="Portion of revenue gain from improved authorization rates on recurring payments."
-                    currency={inputs.currency}
-                  />
-                  <ResultDisplay
-                    label="Attributed to Billing Recovery"
-                    value={
-                      tabsEnabled.billing
-                        ? fc(results.billing.recoveryAttribution, inputs)
-                        : "$0 (Disabled)"
-                    }
-                    isSubItem={true}
-                    tooltip="Portion of revenue gain from improved dunning and payment recovery features."
-                    currency={inputs.currency}
-                  />
-                  <ResultDisplay
-                    label="Cost Savings"
-                    value={tabsEnabled.billing ? fc(results.billing.costSavings, inputs) : "$0 (Disabled)"}
-                    tooltip="Cost savings from reduced manual recovery attempts due to improved automated recovery."
-                    currency={inputs.currency}
-                  />
-                  <ResultDisplay
-label="Total Gross Profit + Cost Savings Impact"
-                        value={tabsEnabled.billing ? fc(results.billing.profit, inputs) : "$0 (Disabled)"}
-                        tooltip="Total gross profit and cost savings impact from recovered recurring payments."
-                    currency={inputs.currency}
-                  />
+
+                  {/* Incremental Revenue (with sub-items for auth + recovery attribution) */}
+                  <div className="py-4 border-b border-gray-100">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-gray-700">Incremental Revenue</span>
+                        {tabsEnabled.billing && (
+                          <button
+                            type="button"
+                            onClick={() => setShowBillingRevBreakdown((v) => !v)}
+                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showBillingRevBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                          >?</button>
+                        )}
+                      </div>
+                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                        {tabsEnabled.billing ? fc(results.billing.revenue, inputs) : "$0 (Disabled)"}
+                      </p>
+                    </div>
+                    {/* Sub-items always visible */}
+                    <div className="mt-2 ml-4 space-y-1">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-500">— Attributed to Auth Rate Increase</span>
+                        <span suppressHydrationWarning className="font-medium text-gray-700">{tabsEnabled.billing ? fc(results.billing.authAttribution, inputs) : "$0"}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-500">— Attributed to Billing Recovery</span>
+                        <span suppressHydrationWarning className="font-medium text-gray-700">{tabsEnabled.billing ? fc(results.billing.recoveryAttribution, inputs) : "$0"}</span>
+                      </div>
+                    </div>
+                    {showBillingRevBreakdown && tabsEnabled.billing && (
+                      <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
+                        <div className="space-y-2 text-xs">
+                          <div className="flex justify-between"><span className="text-gray-600">Recurring Revenue Base (MRR x Frequency)</span><span className="font-medium text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.recurringRevenueFraction || 0), inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">Scenario A Revenue (Current Auth + Recovery)</span><span className="font-medium text-gray-800">{fc(results.billing.scenario_A?.revenue || 0, inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">Scenario C Revenue (Stripe Auth + Recovery)</span><span className="font-medium text-gray-800">{fc(results.billing.scenario_C?.revenue || 0, inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">x % PIV is Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">x Permanent Involuntary Churn Rate</span><span className="font-medium text-gray-800">{((inputs.permanentInvoluntaryChurnRate || 0) * 100).toFixed(1)}%</span></div>
+                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
+                            <span className="font-semibold text-gray-800">= Total Incremental Revenue</span>
+                            <span className="font-bold text-gray-800">{fc(results.billing.revenue, inputs)}</span>
+                          </div>
+                          <div className="pt-1 font-medium text-gray-700">Attribution split:</div>
+                          <div className="flex justify-between pl-2"><span className="text-gray-600">Auth Rate Increase (Scenario B - A)</span><span className="font-medium text-gray-800">{fc(results.billing.authAttribution, inputs)}</span></div>
+                          <div className="flex justify-between pl-2"><span className="text-gray-600">Billing Recovery (Scenario C - B)</span><span className="font-medium text-gray-800">{fc(results.billing.recoveryAttribution, inputs)}</span></div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Cost Savings */}
+                  <div className="py-4 border-b border-gray-100">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-gray-700">Cost Savings</span>
+                        {tabsEnabled.billing && (
+                          <button
+                            type="button"
+                            onClick={() => setShowBillingCSBreakdown((v) => !v)}
+                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showBillingCSBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                          >?</button>
+                        )}
+                      </div>
+                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                        {tabsEnabled.billing ? fc(results.billing.costSavings, inputs) : "$0 (Disabled)"}
+                      </p>
+                    </div>
+                    {showBillingCSBreakdown && tabsEnabled.billing && (
+                      <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
+                        <div className="space-y-2 text-xs">
+                          <div className="flex justify-between"><span className="text-gray-600">Manual Recovery Revenue (Current — Scenario A)</span><span className="font-medium text-gray-800">{fc(results.billing.scenario_A?.manualRevenue || 0, inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">Manual Recovery Revenue (Target — Scenario C)</span><span className="font-medium text-gray-800">{fc(results.billing.scenario_C?.manualRevenue || 0, inputs)}</span></div>
+                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
+                            <span className="font-semibold text-gray-800">= Manual Revenue Reduction</span>
+                            <span className="font-bold text-gray-800">{fc(Math.max(0, (results.billing.scenario_A?.manualRevenue || 0) - (results.billing.scenario_C?.manualRevenue || 0)), inputs)}</span>
+                          </div>
+                          <div className="flex justify-between"><span className="text-gray-600">/ Subscription AOV</span><span className="font-medium text-gray-800">{fc(inputs.subscriptionAOV || 0, inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">x Cost per Manual Recovery</span><span className="font-medium text-gray-800">{fc(inputs.costPerManualRecovery || 0, inputs)}</span></div>
+                          <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                            <span className="font-semibold text-indigo-800">= Cost Savings</span>
+                            <span className="font-bold text-indigo-600">{fc(results.billing.costSavings, inputs)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Total Gross Profit + Cost Savings Impact */}
+                  <div className="py-4 border-b border-gray-100">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-gray-700">Total Gross Profit + Cost Savings Impact</span>
+                        {tabsEnabled.billing && (
+                          <button
+                            type="button"
+                            onClick={() => setShowBillingGPBreakdown((v) => !v)}
+                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showBillingGPBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                          >?</button>
+                        )}
+                      </div>
+                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                        {tabsEnabled.billing ? fc(results.billing.profit, inputs) : "$0 (Disabled)"}
+                      </p>
+                    </div>
+                    {showBillingGPBreakdown && tabsEnabled.billing && (
+                      <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
+                        <div className="space-y-2 text-xs">
+                          <div className="flex justify-between"><span className="text-gray-600">Incremental Revenue</span><span className="font-medium text-gray-800">{fc(results.billing.revenue, inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">x Gross Margin</span><span className="font-medium text-gray-800">{((inputs.grossMargin || 0) * 100).toFixed(0)}%</span></div>
+                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
+                            <span className="font-semibold text-gray-800">= Gross Profit from Billing Recovery</span>
+                            <span className="font-bold text-gray-800">{fc(results.billing.revenue * (inputs.grossMargin || 0), inputs)}</span>
+                          </div>
+                          <div className="flex justify-between"><span className="text-gray-600">+ Cost Savings</span><span className="font-medium text-gray-800">{fc(results.billing.costSavings, inputs)}</span></div>
+                          <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                            <span className="font-semibold text-indigo-800">= Total Gross Profit + Cost Savings</span>
+                            <span className="font-bold text-indigo-600">{fc(results.billing.profit, inputs)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                 </div>
 
                 <div className="mt-6">
