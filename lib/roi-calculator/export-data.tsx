@@ -86,7 +86,6 @@ export function buildExportData(
     MANUAL_RECOVERY_S: formatPercentage(inputs.targetManualRecoveryRate || 0),
     COST_MANUAL: inputs.costPerManualRecovery || 0,
     SUB_AOV: inputs.subscriptionAOV || 0,
-    PERM_INVOL_CHURN: formatPercentage(inputs.permanentInvoluntaryChurnRate || 0),
 
     // SCA
     SCA_C_ATT: formatPercentage(inputs.SCACurrentAuthentication || 0),

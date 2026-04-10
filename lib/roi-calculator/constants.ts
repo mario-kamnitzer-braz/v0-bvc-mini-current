@@ -93,7 +93,6 @@ export const DEFAULT_INPUTS = {
   targetManualRecoveryRate: 0,
   costPerManualRecovery: 25,
   subscriptionAOV: 150,
-  permanentInvoluntaryChurnRate: 0.3,
 
   // SCA (formerly 3DS) Conversion
   SCAPIVSubjectToSCA: 1.0,

@@ -299,15 +299,6 @@ export async function GET() {
         max: 100000,
         category: "billing_recovery",
       },
-      permanentInvoluntaryChurnRate: {
-        type: "number",
-        default_value: DEFAULT_INPUTS.permanentInvoluntaryChurnRate,
-        description: "Fraction of failed payment customers who permanently churn (do not return) due to involuntary cancellation.",
-        unit: "ratio",
-        min: 0,
-        max: 1,
-        category: "billing_recovery",
-      },
       // SCA Conversion
       SCAPIVSubjectToSCA: {
         type: "number",

@@ -1646,7 +1646,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           <div className="flex justify-between"><span className="text-gray-600">Scenario A Revenue (Current Auth + Recovery)</span><span className="font-medium text-gray-800">{fc(results.billing.scenario_A?.revenue || 0, inputs)}</span></div>
                           <div className="flex justify-between"><span className="text-gray-600">Scenario C Revenue (Stripe Auth + Recovery)</span><span className="font-medium text-gray-800">{fc(results.billing.scenario_C?.revenue || 0, inputs)}</span></div>
                           <div className="flex justify-between"><span className="text-gray-600">x % PIV is Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">x Permanent Involuntary Churn Rate</span><span className="font-medium text-gray-800">{((inputs.permanentInvoluntaryChurnRate || 0) * 100).toFixed(1)}%</span></div>
                           <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
                             <span className="font-semibold text-gray-800">= Total Incremental Revenue</span>
                             <span className="font-bold text-gray-800">{fc(results.billing.revenue, inputs)}</span>
