@@ -1497,19 +1497,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   tooltip="% of failed payment volume recovered through scheduled retries."
                 />
 
-                <InputGroup
-                  label="Percentage of Involuntary churn which is permanent"
-                  value={
-                    (inputs.currentManualRecoveryRate || 0) > 0 || (inputs.targetManualRecoveryRate || 0) > 0
-                      ? "100"
-                      : getInputValue("permanentInvoluntaryChurnRate", true)
-                  }
-                  onChange={(e) => handlePercentageInputChange(e, "permanentInvoluntaryChurnRate")}
-                  isPercentage={true}
-                  disabled={(inputs.currentManualRecoveryRate || 0) > 0 || (inputs.targetManualRecoveryRate || 0) > 0}
-                  tooltip="Percentage of customers which churn involuntarily and who do not later voluntarily subscribe again. NOTE: NOT APPLICABLE to Users with a Manual Recovery Rate strategy."
-                />
-
                 <div className="flex items-center gap-2 mt-4">
                   <button
                     onClick={() => setShowManualRecoveryField(!showManualRecoveryField)}
@@ -1602,7 +1589,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     tooltip="The estimated authorization rate for recurring payments under the target scenario."
                   />
                   <InputGroup
-                    label="Permanent Involuntary Churn Rate (%)"
+                    label="% of Involuntary Churn that is Permanent"
                     value={getInputValue("permanentInvoluntaryChurnRate", true)}
                     onChange={(e) => handlePercentageInputChange(e, "permanentInvoluntaryChurnRate")}
                     isPercentage={true}
