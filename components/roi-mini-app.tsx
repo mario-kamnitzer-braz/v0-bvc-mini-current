@@ -1044,12 +1044,60 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                       )}
                     </div>
                   </div>
-                  {/* Network Cost Savings - no tooltip */}
-                  <div className="flex justify-between items-center py-4 border-b border-gray-100 last:border-b-0">
+                  {/* Network Cost Savings with calculation breakdown on hover */}
+                  <div className="flex justify-between items-center py-4 border-b border-gray-100 last:border-b-0 group relative">
                     <span className="font-medium text-gray-700">Network Cost Savings</span>
-                    <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
-                      {tabsEnabled.auth ? fc(results.auth.networkCostSavings, inputs) : "$0 (Disabled)"}
-                    </p>
+                    <div className="relative">
+                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600 cursor-help">
+                        {tabsEnabled.auth ? fc(results.auth.networkCostSavings, inputs) : "$0 (Disabled)"}
+                      </p>
+                      {tabsEnabled.auth && (
+                        <div className="absolute right-0 top-full mt-2 w-96 bg-white border border-gray-200 rounded-lg shadow-xl p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 pointer-events-none">
+                          <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b pb-2">Calculation Breakdown</h4>
+                          <div className="space-y-2 text-xs">
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Total Pay-in Volume (PIV)</span>
+                              <span className="font-medium text-gray-800">{fc(inputs.annualRevenue, inputs)}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">x % PIV is Cards</span>
+                              <span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span>
+                            </div>
+                            <div className="border-t pt-2 mt-2 flex justify-between bg-gray-50 -mx-4 px-4 py-2">
+                              <span className="font-semibold text-gray-800">= Card Payment Volume</span>
+                              <span className="font-bold text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.pivCardsPercentage || 0), inputs)}</span>
+                            </div>
+                            <div className="flex justify-between pt-1">
+                              <span className="text-gray-600">+ Auth Incremental Revenue</span>
+                              <span className="font-medium text-gray-800">{fc(results.auth.revenue, inputs)}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">+ Billing Incremental Revenue</span>
+                              <span className="font-medium text-gray-800">{fc(results.billing?.revenue || 0, inputs)}</span>
+                            </div>
+                            <div className="border-t pt-2 mt-2 flex justify-between bg-gray-50 -mx-4 px-4 py-2">
+                              <span className="font-semibold text-gray-800">= Total Applicable Volume</span>
+                              <span className="font-bold text-gray-800">
+                                {fc(
+                                  (inputs.annualRevenue || 0) * (inputs.pivCardsPercentage || 0) +
+                                    results.auth.revenue +
+                                    (results.billing?.revenue || 0),
+                                  inputs,
+                                )}
+                              </span>
+                            </div>
+                            <div className="flex justify-between pt-1">
+                              <span className="text-gray-600">x Network Cost Savings Rate</span>
+                              <span className="font-medium text-gray-800">{((inputs.networkCostSavingsRate || 0) * 100).toFixed(2)}%</span>
+                            </div>
+                            <div className="border-t pt-2 mt-2 flex justify-between">
+                              <span className="font-semibold text-gray-800">= Network Cost Savings</span>
+                              <span className="font-bold text-indigo-600">{fc(results.auth.networkCostSavings, inputs)}</span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                   {/* Gross Profit + Cost Savings Impact - no tooltip */}
                   <div className="flex justify-between items-center py-4 border-b border-gray-100 last:border-b-0">
