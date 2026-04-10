@@ -995,12 +995,62 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   </button>
                 </div>
                 <div className="space-y-2">
-                  <ResultDisplay
-                    label="Incremental Revenue"
-                    value={tabsEnabled.auth ? fc(results.auth.revenue, inputs) : "$0 (Disabled)"}
-                    tooltip="Additional top-line revenue from higher authorization rates on otherwise abandoned carts for non-recurring payments only."
-                    currency={inputs.currency}
-                  />
+                  {/* Custom Incremental Revenue with calculation breakdown on hover */}
+                  <div className="flex justify-between items-center py-4 border-b border-gray-100 last:border-b-0 group relative">
+                    <div className="flex items-center text-gray-700">
+                      <span className="font-medium">Incremental Revenue</span>
+                      <div className="relative ml-2">
+                        <HelpCircle
+                          size={14}
+                          className="text-gray-400 cursor-help hover:text-indigo-500 transition-colors duration-200"
+                        />
+                        <div className="absolute bottom-full mb-2 w-72 bg-gray-900 text-white text-xs rounded-lg py-2 px-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 shadow-xl pointer-events-none">
+                          Additional top-line revenue from higher authorization rates on otherwise abandoned carts for non-recurring payments only.
+                        </div>
+                      </div>
+                    </div>
+                    <div className="relative">
+                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600 cursor-help">
+                        {tabsEnabled.auth ? fc(results.auth.revenue, inputs) : "$0 (Disabled)"}
+                      </p>
+                      {/* Calculation breakdown tooltip on hover */}
+                      {tabsEnabled.auth && (
+                        <div className="absolute right-0 top-full mt-2 w-80 bg-white border border-gray-200 rounded-lg shadow-xl p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 pointer-events-none">
+                          <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b pb-2">Calculation Breakdown</h4>
+                          <div className="space-y-2 text-xs">
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Total Pay-in Volume (PIV)</span>
+                              <span className="font-medium text-gray-800">{fc(inputs.annualRevenue, inputs)}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">% PIV is Cards</span>
+                              <span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">/ Current Auth Rate</span>
+                              <span className="font-medium text-gray-800">{((inputs.currentAuthRate || 0) * 100).toFixed(1)}%</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">x Auth Rate Uplift</span>
+                              <span className="font-medium text-gray-800">{((inputs.authRateUplift || 0) * 100).toFixed(2)}%</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">x Cart Abandonment %</span>
+                              <span className="font-medium text-gray-800">{((inputs.cartAbandonmentRatio || 0) * 100).toFixed(0)}%</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">x % PIV is Non-Recurring</span>
+                              <span className="font-medium text-gray-800">{((inputs.nonRecurringPaymentVolume || 0) * 100).toFixed(0)}%</span>
+                            </div>
+                            <div className="border-t pt-2 mt-2 flex justify-between">
+                              <span className="font-semibold text-gray-800">= Incremental Revenue</span>
+                              <span className="font-bold text-indigo-600">{fc(results.auth.revenue, inputs)}</span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                   <ResultDisplay
                     label="Network Cost Savings"
                     value={tabsEnabled.auth ? fc(results.auth.networkCostSavings, inputs) : "$0 (Disabled)"}
