@@ -168,6 +168,10 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   const [showRevBreakdown, setShowRevBreakdown] = useState(false)
   const [showNCSBreakdown, setShowNCSBreakdown] = useState(false)
   const [showGPBreakdown, setShowGPBreakdown] = useState(false)
+  const [showFraudDCSBreakdown, setShowFraudDCSBreakdown] = useState(false)
+  const [showFraudFLPBreakdown, setShowFraudFLPBreakdown] = useState(false)
+  const [showFraudRRBreakdown, setShowFraudRRBreakdown] = useState(false)
+  const [showFraudGPBreakdown, setShowFraudGPBreakdown] = useState(false)
   const [displayFormat, setDisplayFormat] = useState<"actuals" | "millions">("actuals")
 
   // Helper to format currency for UI display - respects the displayFormat toggle
@@ -1271,38 +1275,165 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   </button>
                 </div>
                 <div className="space-y-2">
-                  <ResultDisplay
-                    label="Dispute Cost Savings"
-                    value={
-                      tabsEnabled.fraud ? fc(results.fraud.disputeCostSavings, inputs) : "$0 (Disabled)"
-                    }
-                    tooltip="Estimated savings from reduced disputes, including direct dispute costs and saved labor hours."
-                    currency={inputs.currency}
-                  />
-                  <ResultDisplay
-                    label="Fraud Loss Prevented"
-                    value={
-                      tabsEnabled.fraud ? fc(results.fraud.fraudLossPrevented, inputs) : "$0 (Disabled)"
-                    }
-                    tooltip="Estimated reduction in revenue lost to fraud."
-                    currency={inputs.currency}
-                  />
-                  <ResultDisplay
-                    label="Revenue Recovered (Fewer Blocks)"
-                    value={
-                      tabsEnabled.fraud
-                        ? fc(results.fraud.fraudBlockRevenueRecovered, inputs)
-                        : "$0 (Disabled)"
-                    }
-                    tooltip="Estimated revenue recovered from reduced false positives."
-                    currency={inputs.currency}
-                  />
-                  <ResultDisplay
-label="Total Gross Profit + Cost Savings Impact"
-                        value={tabsEnabled.fraud ? fc(results.fraud.profit, inputs) : "$0 (Disabled)"}
-                        tooltip="Total estimated gross profit and cost savings impact from fraud prevention and dispute management."
-                    currency={inputs.currency}
-                  />
+
+                  {/* Dispute Cost Savings */}
+                  <div className="py-4 border-b border-gray-100">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-gray-700">Dispute Cost Savings</span>
+                        {tabsEnabled.fraud && (
+                          <button
+                            type="button"
+                            onClick={() => setShowFraudDCSBreakdown((v) => !v)}
+                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showFraudDCSBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                          >?</button>
+                        )}
+                      </div>
+                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                        {tabsEnabled.fraud ? fc(results.fraud.disputeCostSavings, inputs) : "$0 (Disabled)"}
+                      </p>
+                    </div>
+                    {showFraudDCSBreakdown && tabsEnabled.fraud && (
+                      <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
+                        <div className="space-y-2 text-xs">
+                          <div className="flex justify-between"><span className="text-gray-600">PIV / AOV = Transactions</span><span className="font-medium text-gray-800">{((inputs.annualRevenue || 0) / (inputs.aov || 1)).toLocaleString("en-US", { maximumFractionDigits: 0 })}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">x Current Dispute Rate</span><span className="font-medium text-gray-800">{((inputs.currentDisputeRate || 0) * 100).toFixed(2)}%</span></div>
+                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
+                            <span className="font-semibold text-gray-800">= Current Disputes</span>
+                            <span className="font-bold text-gray-800">{(((inputs.annualRevenue || 0) / (inputs.aov || 1)) * (inputs.currentDisputeRate || 0)).toLocaleString("en-US", { maximumFractionDigits: 0 })}</span>
+                          </div>
+                          <div className="flex justify-between"><span className="text-gray-600">x Dispute Rate Reduction</span><span className="font-medium text-gray-800">{((inputs.disputeRateReduction || 0) * 100).toFixed(0)}%</span></div>
+                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
+                            <span className="font-semibold text-gray-800">= Disputes Reduced</span>
+                            <span className="font-bold text-gray-800">{results.fraud.disputeCostSavingsCore > 0 ? ((inputs.annualRevenue || 0) / (inputs.aov || 1) * (inputs.currentDisputeRate || 0) * (inputs.disputeRateReduction || 0)).toLocaleString("en-US", { maximumFractionDigits: 0 }) : "0"}</span>
+                          </div>
+                          <div className="flex justify-between"><span className="text-gray-600">x Cost per Dispute</span><span className="font-medium text-gray-800">{fc(inputs.costPerDispute || 0, inputs)}</span></div>
+                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
+                            <span className="font-semibold text-gray-800">= Dispute Cost Savings (Core)</span>
+                            <span className="font-bold text-gray-800">{fc(results.fraud.disputeCostSavingsCore, inputs)}</span>
+                          </div>
+                          <div className="flex justify-between"><span className="text-gray-600">+ Labor Cost Savings</span><span className="font-medium text-gray-800">{fc(results.fraud.laborCostSavings, inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">x % PIV is Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span></div>
+                          <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                            <span className="font-semibold text-indigo-800">= Dispute Cost Savings</span>
+                            <span className="font-bold text-indigo-600">{fc(results.fraud.disputeCostSavings, inputs)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Fraud Loss Prevented */}
+                  <div className="py-4 border-b border-gray-100">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-gray-700">Fraud Loss Prevented</span>
+                        {tabsEnabled.fraud && (
+                          <button
+                            type="button"
+                            onClick={() => setShowFraudFLPBreakdown((v) => !v)}
+                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showFraudFLPBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                          >?</button>
+                        )}
+                      </div>
+                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                        {tabsEnabled.fraud ? fc(results.fraud.fraudLossPrevented, inputs) : "$0 (Disabled)"}
+                      </p>
+                    </div>
+                    {showFraudFLPBreakdown && tabsEnabled.fraud && (
+                      <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
+                        <div className="space-y-2 text-xs">
+                          <div className="flex justify-between"><span className="text-gray-600">Total Pay-in Volume (PIV)</span><span className="font-medium text-gray-800">{fc(inputs.annualRevenue, inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">x Current Fraud Rate</span><span className="font-medium text-gray-800">{((inputs.currentFraudRate || 0) * 100).toFixed(2)}%</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">x Fraud Rate Reduction</span><span className="font-medium text-gray-800">{((inputs.fraudRateReduction || 0) * 100).toFixed(0)}%</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">x % PIV is Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span></div>
+                          <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                            <span className="font-semibold text-indigo-800">= Fraud Loss Prevented</span>
+                            <span className="font-bold text-indigo-600">{fc(results.fraud.fraudLossPrevented, inputs)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Revenue Recovered (Fewer Blocks) */}
+                  <div className="py-4 border-b border-gray-100">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-gray-700">Revenue Recovered (Fewer Blocks)</span>
+                        {tabsEnabled.fraud && (
+                          <button
+                            type="button"
+                            onClick={() => setShowFraudRRBreakdown((v) => !v)}
+                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showFraudRRBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                          >?</button>
+                        )}
+                      </div>
+                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                        {tabsEnabled.fraud ? fc(results.fraud.fraudBlockRevenueRecovered, inputs) : "$0 (Disabled)"}
+                      </p>
+                    </div>
+                    {showFraudRRBreakdown && tabsEnabled.fraud && (
+                      <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
+                        <div className="space-y-2 text-xs">
+                          <div className="flex justify-between"><span className="text-gray-600">Total Pay-in Volume (PIV)</span><span className="font-medium text-gray-800">{fc(inputs.annualRevenue, inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">x Fraud Block Rate</span><span className="font-medium text-gray-800">{((inputs.fraudBlockRate || 0) * 100).toFixed(2)}%</span></div>
+                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
+                            <span className="font-semibold text-gray-800">= Revenue Blocked (False Positives)</span>
+                            <span className="font-bold text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.fraudBlockRate || 0), inputs)}</span>
+                          </div>
+                          <div className="flex justify-between"><span className="text-gray-600">x Fraud Block Reduction</span><span className="font-medium text-gray-800">{((inputs.fraudBlockReduction || 0) * 100).toFixed(0)}%</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">x % PIV is Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span></div>
+                          <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                            <span className="font-semibold text-indigo-800">= Revenue Recovered</span>
+                            <span className="font-bold text-indigo-600">{fc(results.fraud.fraudBlockRevenueRecovered, inputs)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Total Gross Profit + Cost Savings Impact */}
+                  <div className="py-4 border-b border-gray-100">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-gray-700">Total Gross Profit + Cost Savings Impact</span>
+                        {tabsEnabled.fraud && (
+                          <button
+                            type="button"
+                            onClick={() => setShowFraudGPBreakdown((v) => !v)}
+                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showFraudGPBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                          >?</button>
+                        )}
+                      </div>
+                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                        {tabsEnabled.fraud ? fc(results.fraud.profit, inputs) : "$0 (Disabled)"}
+                      </p>
+                    </div>
+                    {showFraudGPBreakdown && tabsEnabled.fraud && (
+                      <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
+                        <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
+                        <div className="space-y-2 text-xs">
+                          <div className="flex justify-between"><span className="text-gray-600">Revenue Recovered (Fewer Blocks)</span><span className="font-medium text-gray-800">{fc(results.fraud.fraudBlockRevenueRecovered, inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">x Gross Margin</span><span className="font-medium text-gray-800">{((inputs.grossMargin || 0) * 100).toFixed(0)}%</span></div>
+                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
+                            <span className="font-semibold text-gray-800">= Gross Profit from Recovered Revenue</span>
+                            <span className="font-bold text-gray-800">{fc(results.fraud.fraudBlockRevenueRecovered * (inputs.grossMargin || 0), inputs)}</span>
+                          </div>
+                          <div className="flex justify-between"><span className="text-gray-600">+ Dispute Cost Savings</span><span className="font-medium text-gray-800">{fc(results.fraud.disputeCostSavings, inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">+ Fraud Loss Prevented</span><span className="font-medium text-gray-800">{fc(results.fraud.fraudLossPrevented, inputs)}</span></div>
+                          <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                            <span className="font-semibold text-indigo-800">= Total Gross Profit + Cost Savings</span>
+                            <span className="font-bold text-indigo-600">{fc(results.fraud.profit, inputs)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
                 </div>
                 {/* removed CaseStudySearch component from fraud tab */}
               </Card>
