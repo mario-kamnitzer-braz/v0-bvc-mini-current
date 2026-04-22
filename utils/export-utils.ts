@@ -119,23 +119,25 @@ export const prepareTabDataForExport = (
         })
       }
 
-      const combinedAuthProfit =
-        (tabsEnabled?.auth ? calculations.auth?.profit || 0 : 0) +
-        (tabsEnabled?.billing ? (calculations.billing?.authAttribution || 0) * (inputs?.grossMargin || 0.6) : 0)
+      const combinedAuthRevenue =
+        (tabsEnabled?.auth
+          ? (calculations.auth?.revenue || 0) + (calculations.auth?.networkCostSavings || 0)
+          : 0) +
+        (tabsEnabled?.billing ? calculations.billing?.authAttribution || 0 : 0)
 
-      if (combinedAuthProfit > 0) {
+      if (combinedAuthRevenue > 0) {
         waterfallData.push({
-          label: formatMillions(combinedAuthProfit, currency),
-          value: combinedAuthProfit,
+          label: formatMillions(combinedAuthRevenue, currency),
+          value: combinedAuthRevenue,
           type: "growth",
           category: "Authorization\nOptimization",
         })
       }
 
-      if (tabsEnabled?.threeDS && calculations.threeDS?.profit > 0) {
+      if (tabsEnabled?.threeDS && calculations.threeDS?.revenue > 0) {
         waterfallData.push({
-          label: formatMillions(calculations.threeDS.profit, currency),
-          value: calculations.threeDS.profit,
+          label: formatMillions(calculations.threeDS.revenue, currency),
+          value: calculations.threeDS.revenue,
           type: "growth",
           category: "3DS\nConversion",
         })
@@ -150,13 +152,13 @@ export const prepareTabDataForExport = (
         })
       }
 
-      const billingRecoveryProfit = tabsEnabled?.billing
-        ? (calculations.billing?.recoveryAttribution || 0) * (inputs?.grossMargin || 0.6)
+      const billingRecoveryRevenue = tabsEnabled?.billing
+        ? (calculations.billing?.recoveryAttribution || 0) + (calculations.billing?.costSavings || 0)
         : 0
-      if (billingRecoveryProfit > 0) {
+      if (billingRecoveryRevenue > 0) {
         waterfallData.push({
-          label: formatMillions(billingRecoveryProfit, currency),
-          value: billingRecoveryProfit,
+          label: formatMillions(billingRecoveryRevenue, currency),
+          value: billingRecoveryRevenue,
           type: "efficiency",
           category: "Billing\nRecovery",
         })

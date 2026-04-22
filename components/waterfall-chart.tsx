@@ -4,12 +4,12 @@ import { Card } from "@/components/ui/card"
 
 interface WaterfallChartProps {
   results: {
-    checkout: { profit: number; revenue: number }
-    auth: { profit: number; revenue: number; networkCostSavings: number }
-    fraud: { profit: number; revenue: number }
-    billing: { profit: number; authAttribution: number; recoveryAttribution: number; costSavings: number }
-    threeDS: { profit: number; revenue: number }
-    total: { profit: number; revenue: number }
+    checkout: { revenue: number }
+    auth: { revenue: number; networkCostSavings: number }
+    fraud: { revenue: number; disputeCostSavings: number; fraudLossPrevented: number }
+    billing: { revenue: number; authAttribution: number; recoveryAttribution: number; costSavings: number }
+    threeDS: { revenue: number }
+    total: { revenue: number }
   }
   tabsEnabled: {
     conversion: boolean
@@ -18,9 +18,7 @@ interface WaterfallChartProps {
     billing: boolean
     threeDS: boolean
   }
-  grossMargin: number
   currency: string
-  chartMetric: string
 }
 
 const getCurrencySymbol = (curr: string) => {
@@ -60,45 +58,37 @@ const formatMillions = (value: number, currency: string) => {
   return formatCurrency(value, currency)
 }
 
-export function WaterfallChart({ results, tabsEnabled, grossMargin, currency, chartMetric }: WaterfallChartProps) {
-  // Calculate waterfall data points
+export function WaterfallChart({ results, tabsEnabled, currency }: WaterfallChartProps) {
+  // Calculate waterfall data points — Revenue-based only
   const waterfallData = []
   let runningTotal = 0
 
-  const dataKey = chartMetric === "Gross Profit" ? "profit" : "revenue"
-
   // Checkout Conversion
-  if (tabsEnabled.conversion && results.checkout[dataKey] > 0) {
+  if (tabsEnabled.conversion && results.checkout.revenue > 0) {
     waterfallData.push({
       label: "Checkout\nConversion",
-      value: results.checkout[dataKey],
+      value: results.checkout.revenue,
       type: "growth",
       startValue: runningTotal,
     })
-    runningTotal += results.checkout[dataKey]
+    runningTotal += results.checkout.revenue
   }
 
-  // 3DS Conversion (moved to be next to checkout conversion)
-  if (tabsEnabled.threeDS && results.threeDS[dataKey] > 0) {
+  // 3DS Conversion
+  if (tabsEnabled.threeDS && results.threeDS.revenue > 0) {
     waterfallData.push({
       label: "3DS\nConversion",
-      value: results.threeDS[dataKey],
+      value: results.threeDS.revenue,
       type: "growth",
       startValue: runningTotal,
     })
-    runningTotal += results.threeDS[dataKey]
+    runningTotal += results.threeDS.revenue
   }
 
-  // Authorization (combined one-time and recurring, including network cost savings)
-  // For Gross Profit: results.auth.profit already includes networkCostSavings
-  // For Revenue: add networkCostSavings separately since it's a cost saving, not revenue
+  // Authorization Optimization (auth revenue + network cost savings + billing auth attribution)
   const combinedAuthValue =
-    (tabsEnabled.auth
-      ? chartMetric === "Gross Profit"
-        ? results.auth.profit
-        : results.auth.revenue + results.auth.networkCostSavings
-      : 0) +
-    (tabsEnabled.billing ? results.billing.authAttribution * (chartMetric === "Gross Profit" ? grossMargin : 1) : 0)
+    (tabsEnabled.auth ? results.auth.revenue + results.auth.networkCostSavings : 0) +
+    (tabsEnabled.billing ? results.billing.authAttribution : 0)
 
   if (combinedAuthValue > 0) {
     waterfallData.push({
@@ -110,11 +100,9 @@ export function WaterfallChart({ results, tabsEnabled, grossMargin, currency, ch
     runningTotal += combinedAuthValue
   }
 
-  // Fraud & Disputes - Use consistent calculation with Summary tab
+  // Fraud & Disputes — revenue recovered + cost savings
   const fraudValue = tabsEnabled.fraud
-    ? chartMetric === "Gross Profit"
-      ? results.fraud.profit
-      : results.fraud.revenue // Use results.fraud.revenue instead of fraudBlockRevenueRecovered for consistency
+    ? results.fraud.revenue + results.fraud.disputeCostSavings + results.fraud.fraudLossPrevented
     : 0
 
   if (fraudValue > 0) {
@@ -127,11 +115,9 @@ export function WaterfallChart({ results, tabsEnabled, grossMargin, currency, ch
     runningTotal += fraudValue
   }
 
-  // Billing Recovery (separate from auth) - Exclude cost savings for Revenue metric
+  // Billing Recovery
   const billingRecoveryValue = tabsEnabled.billing
-    ? chartMetric === "Gross Profit"
-      ? results.billing.recoveryAttribution * grossMargin + results.billing.costSavings
-      : results.billing.recoveryAttribution
+    ? results.billing.recoveryAttribution + results.billing.costSavings
     : 0
 
   if (billingRecoveryValue > 0) {
@@ -144,8 +130,7 @@ export function WaterfallChart({ results, tabsEnabled, grossMargin, currency, ch
     runningTotal += billingRecoveryValue
   }
 
-  // Total - Use dynamic total based on chartMetric
-  const totalValue = chartMetric === "Gross Profit" ? results.total.profit : results.total.revenue
+  const totalValue = results.total.revenue
   waterfallData.push({
     label: "Total\nBenefits",
     value: totalValue,

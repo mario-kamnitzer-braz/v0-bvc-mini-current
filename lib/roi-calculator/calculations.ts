@@ -3,7 +3,6 @@ import type { TabsEnabled } from "./url-utils"
 
 export interface BillingScenario {
   revenue: number
-  grossProfit: number
   fullyLoadedAuthRate: number
   periodEndRate: number
   authRevenue?: number
@@ -20,7 +19,6 @@ export interface ROIResults {
     disputeCostSavings: number
     fraudLossPrevented: number
     fraudBlockRevenueRecovered: number
-    laborCostSavings: number
     disputeCostSavingsCore: number
   }
   billing: {
@@ -59,14 +57,12 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
 
   const {
     annualRevenue,
-    grossMargin,
     pivCardsPercentage,
     checkoutConversionUplift,
     checkoutSessionVolume,
     currentAuthRate,
     authRateUplift,
     networkCostSavingsRate,
-    cartAbandonmentRatio,
     nonRecurringPaymentVolume,
     currentDisputeRate,
     disputeRateReduction,
@@ -92,26 +88,21 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
     SCAStripeAuthentication,
     SCAStripeSuccess,
     SCAStripeAuth,
-    hoursPerDispute,
-    fteCostPerHour,
   } = safeInputs
 
   // 1. Conversion
   const checkoutRevenueGain = tabsEnabled.conversion
     ? annualRevenue * checkoutSessionVolume * checkoutConversionUplift
     : 0
-  const checkoutProfitGain = checkoutRevenueGain * grossMargin
 
   // 2. Auth Uplift
-  // Formula: PIV / Current Auth Rate × Auth Rate Uplift × % PIV is Cards × Cart Abandonment % × Non-Recurring %
+  // Formula: PIV / Current Auth Rate × Auth Rate Uplift × % PIV is Cards × Non-Recurring %
   const authRevenueGain = tabsEnabled.auth
     ? (annualRevenue / (currentAuthRate || 1)) *
       authRateUplift *
       pivCardsPercentage *
-      cartAbandonmentRatio *
       nonRecurringPaymentVolume
     : 0
-  const authProfitGain = authRevenueGain * grossMargin
 
   // Network Cost Savings from Auth Boost
   // Formula: networkCostSavingsRate x [(PIV x pivCardsPercentage) + authRevenueGain + billingRevenueGain]
@@ -123,12 +114,7 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const newDisputeRate = currentDisputeRate * (1 - disputeRateReduction)
   const disputesReduced = currentDisputes - numTransactions * newDisputeRate
 
-  const laborCostSavings = tabsEnabled.fraud
-    ? (hoursPerDispute || 0) * numTransactions * currentDisputeRate * disputeRateReduction * (fteCostPerHour || 0)
-    : 0
-
-  const disputeCostSavingsCore = tabsEnabled.fraud ? disputesReduced * costPerDispute : 0
-  const disputeCostSavings = (disputeCostSavingsCore + laborCostSavings) * pivCardsPercentage
+  const disputeCostSavings = tabsEnabled.fraud ? disputesReduced * costPerDispute * pivCardsPercentage : 0
 
   const fraudLossPrevented = tabsEnabled.fraud
     ? annualRevenue * currentFraudRate * fraudRateReduction * pivCardsPercentage
@@ -138,7 +124,7 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
     ? fraudBlockRevenueLost * fraudBlockReduction * pivCardsPercentage
     : 0
   const fraudRevenueGain = fraudBlockRevenueRecovered
-  const fraudProfitGain = fraudBlockRevenueRecovered * grossMargin + disputeCostSavings + fraudLossPrevented
+  const fraudProfitGain = fraudBlockRevenueRecovered + disputeCostSavings + fraudLossPrevented
 
   // 4. Billing Revenue Recovery
   const billingEventsMap: Record<string, number> = { Monthly: 12, Quarterly: 4, "Semi-Annual": 2, Annual: 1 }
@@ -182,11 +168,9 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
     const manualRevenue = manualRevenueCumulative - authRevenue - retriesRevenue
 
     const revenue = manualRevenueCumulative
-    const grossProfit = revenue * grossMargin
 
     return {
       revenue,
-      grossProfit,
       fullyLoadedAuthRate,
       periodEndRate,
       authRevenue,
@@ -197,7 +181,6 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
 
   const billing_scenario_zero_churn: BillingScenario = {
     revenue: recurringRevenueBase,
-    grossProfit: recurringRevenueBase * grossMargin,
     fullyLoadedAuthRate: 1.0,
     periodEndRate: 1.0,
   }
@@ -235,7 +218,7 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   ? (billing_scenario_C.revenue - billing_scenario_A.revenue) *
     pivCardsPercentage
   : 0
-  const billingProfitGain = billingRevenueGain * grossMargin
+  const billingProfitGain = billingRevenueGain
 
   const billingAuthAttribution = (billing_scenario_B.revenue - billing_scenario_A.revenue) * pivCardsPercentage
   const billingRecoveryAttribution = (billing_scenario_C.revenue - billing_scenario_B.revenue) * pivCardsPercentage
@@ -263,7 +246,7 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const SCARevenueGain = tabsEnabled.threeDS
     ? SCAtotalConversionUplift * SCAPIV * (SCAStripeAuth || 0) * (pivCardsPercentage || 0)
     : 0
-  const SCAProfitGain = SCARevenueGain * grossMargin
+  const SCAProfitGain = SCARevenueGain
 
   const totalRevenueGain =
     (tabsEnabled.conversion ? checkoutRevenueGain : 0) +
@@ -288,8 +271,7 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
       disputeCostSavings,
       fraudLossPrevented,
       fraudBlockRevenueRecovered,
-      laborCostSavings,
-      disputeCostSavingsCore,
+      disputeCostSavingsCore: disputeCostSavings,
     },
     billing: {
       revenue: billingRevenueGain,

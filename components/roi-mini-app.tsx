@@ -155,7 +155,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   const [activeSection, setActiveSection] = useState(initialSection)
   const [activeTab, setActiveTab] = useState("summary") // kept for ROI Mini internal tabs only
   const [showBillingCalculations, setShowBillingCalculations] = useState(false)
-  const [chartMetric, setChartMetric] = useState("Gross Profit")
+
   const [zapierExportLoading, setZapierExportLoading] = useState(false)
   // const [userEmail, setUserEmail] = useState("") // Removed this line as it's now handled above
   const [caseStudyUserName, setCaseStudyUserName] = useState("")
@@ -474,8 +474,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
       return
     }
 
-    // Build export data using imported utility, passing chartMetric for dynamic summary fields
-    const exportData = buildExportData(inputs, results, tabsEnabled, userEmail, chartMetric)
+    // Build export data using imported utility
+    const exportData = buildExportData(inputs, results, tabsEnabled, userEmail)
 
     setZapierExportLoading(true)
     try {
@@ -621,19 +621,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
             <Card>
               <div className="flex justify-between items-center mb-6">
                 <CardTitle icon={BarChart3}>Benefit Summary</CardTitle>
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center">
-                    <span className="text-sm font-semibold text-gray-700 mr-3">Chart Metric:</span>
-                    <select
-                      value={chartMetric}
-                      onChange={(e) => setChartMetric(e.target.value || "Gross Profit")}
-                      className="px-4 py-2 border-2 border-gray-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white font-medium"
-                    >
-                      <option value="Gross Profit">Gross Profit</option>
-                      <option value="Revenue">Revenue</option>
-                    </select>
-                  </div>
-                </div>
               </div>
 
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 items-center">
@@ -656,16 +643,10 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     tooltip="Total cost savings from reduced manual recovery attempts, dispute cost savings, fraud loss prevention, and network cost savings from Auth Boost."
                     currency={inputs.currency}
                   />
-                  <ResultDisplay
-                    label="Total Annual Gross Profit Impact"
-                    value={fc(results.total.profit, inputs)}
-                    tooltip="The total estimated increase in gross profit from all enabled value drivers."
-                    currency={inputs.currency}
-                  />
                   <div className="mt-8 p-6 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-2xl border border-indigo-100">
                     <h3 className="font-bold text-xl text-indigo-900 mb-4 flex items-center">
                       <Target className="mr-2" size={20} />
-                      Financial impact ({chartMetric === "Gross Profit" ? "Gross Profit + Cost Savings" : "Revenue + Cost Savings"}):
+                      Revenue + Cost Savings by Driver:
                     </h3>
                     <ul className="space-y-3 text-sm">
                       <li
@@ -677,10 +658,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           Conversion:
                         </span>
                         <span suppressHydrationWarning className="font-bold text-indigo-600">
-                          {fc(
-                            chartMetric === "Gross Profit" ? results.checkout.profit : results.checkout.revenue,
-                            inputs,
-                          )}
+                          {fc(results.checkout.revenue, inputs)}
                         </span>
                         {!tabsEnabled.conversion && <span className="text-red-500 ml-2 text-xs">(Disabled)</span>}
                       </li>
@@ -693,10 +671,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           SCA Conversion:
                         </span>
                         <span suppressHydrationWarning className="font-bold text-indigo-600">
-                          {fc(
-                            chartMetric === "Gross Profit" ? results.threeDS.profit : results.threeDS.revenue,
-                            inputs,
-                          )}
+                          {fc(results.threeDS.revenue, inputs)}
                         </span>
                         {!tabsEnabled.threeDS && <span className="text-red-500 ml-2 text-xs">(Disabled)</span>}
                       </li>
@@ -721,15 +696,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                             </span>
                             <span suppressHydrationWarning className="font-bold text-indigo-600">
                               {fc(
-                                (tabsEnabled.auth
-                                  ? chartMetric === "Gross Profit"
-                                    ? results.auth.profit
-                                    : results.auth.revenue + results.auth.networkCostSavings
-                                  : 0) +
-                                  (tabsEnabled.billing
-                                    ? results.billing.authAttribution *
-                                      (chartMetric === "Gross Profit" ? inputs.grossMargin || 0 : 1)
-                                    : 0),
+                                (tabsEnabled.auth ? results.auth.revenue + results.auth.networkCostSavings : 0) +
+                                  (tabsEnabled.billing ? results.billing.authAttribution : 0),
                                 inputs,
                               )}
                             </span>
@@ -740,28 +708,15 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           {showAuthBreakdown && (
                             <div className="mt-2 ml-4 space-y-1 text-xs text-gray-600">
                               <div className="flex justify-between">
-                                <span>• Non-Recurring {chartMetric === "Gross Profit" ? "Profit" : "Revenue"}:</span>
+                                <span>• Non-Recurring Revenue:</span>
                                 <span className="font-medium">
-                                  {fc(
-                                    tabsEnabled.auth
-                                      ? chartMetric === "Gross Profit"
-                                        ? results.auth.profit - results.auth.networkCostSavings
-                                        : results.auth.revenue
-                                      : 0,
-                                    inputs,
-                                  )}
+                                  {fc(tabsEnabled.auth ? results.auth.revenue : 0, inputs)}
                                 </span>
                               </div>
                               <div className="flex justify-between">
-                                <span>• Recurring {chartMetric === "Gross Profit" ? "Profit" : "Revenue"}:</span>
+                                <span>• Recurring Revenue:</span>
                                 <span className="font-medium">
-                                  {fc(
-                                    tabsEnabled.billing
-                                      ? results.billing.authAttribution *
-                                          (chartMetric === "Gross Profit" ? inputs.grossMargin || 0 : 1)
-                                      : 0,
-                                    inputs,
-                                  )}
+                                  {fc(tabsEnabled.billing ? results.billing.authAttribution : 0, inputs)}
                                 </span>
                               </div>
                               <div className="flex justify-between">
@@ -783,10 +738,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           Fraud & Disputes:
                         </span>
                         <span suppressHydrationWarning className="font-bold text-indigo-600">
-                          {fc(
-                            chartMetric === "Gross Profit" ? results.fraud.profit : results.fraud.revenue,
-                            inputs,
-                          )}
+                          {fc(tabsEnabled.fraud ? results.fraud.profit : 0, inputs)}
                         </span>
                         {!tabsEnabled.fraud && <span className="text-red-500 ml-2 text-xs">(Disabled)</span>}
                       </li>
@@ -801,10 +753,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         <span suppressHydrationWarning className="font-bold text-indigo-600">
                           {fc(
                             tabsEnabled.billing
-                              ? chartMetric === "Gross Profit"
-                                ? results.billing.recoveryAttribution * (inputs.grossMargin || 0) +
-                                  results.billing.costSavings
-                                : results.billing.recoveryAttribution
+                              ? results.billing.recoveryAttribution + results.billing.costSavings
                               : 0,
                             inputs,
                           )}
@@ -818,9 +767,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   <WaterfallChart
                     results={results}
                     tabsEnabled={tabsEnabled}
-                    grossMargin={inputs.grossMargin || 0}
                     currency={inputs.currency || "USD"}
-                    chartMetric={chartMetric}
                   />
                 </div>
               </div>
@@ -942,11 +889,9 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                       <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
                         <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
                         <div className="space-y-2 text-xs">
-                          <div className="flex justify-between"><span className="text-gray-600">Incremental Revenue</span><span className="font-medium text-gray-800">{fc(results.checkout.revenue, inputs)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">x Gross Margin</span><span className="font-medium text-gray-800">{((inputs.grossMargin || 0) * 100).toFixed(0)}%</span></div>
                           <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
-                            <span className="font-semibold text-indigo-800">= Gross Profit Impact</span>
-                            <span className="font-bold text-indigo-600">{fc(results.checkout.profit, inputs)}</span>
+                            <span className="font-semibold text-indigo-800">= Incremental Revenue</span>
+                            <span className="font-bold text-indigo-600">{fc(results.checkout.revenue, inputs)}</span>
                           </div>
                         </div>
                       </div>
@@ -1037,13 +982,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     </div>
                     Key Assumptions
                   </h4>
-                  <InputGroup
-                    label="% Customers Not Retrying Purchase (Cart Abandonment)"
-                    value={getInputValue("cartAbandonmentRatio", true)}
-                    onChange={(e) => handlePercentageInputChange(e, "cartAbandonmentRatio")}
-                    isPercentage={true}
-                    tooltip="The percentage of customers who abandon their purchase after a payment is declined (average 30%)."
-                  />
                   <InputGroup
                     label="% of Payment Volume is Non-Recurring"
                     value={getInputValue("nonRecurringPaymentVolume", true)}
@@ -1186,14 +1124,9 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                             <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
                             <div className="space-y-2 text-xs">
                               <div className="flex justify-between"><span className="text-gray-600">Incremental Revenue</span><span className="font-medium text-gray-800">{fc(results.auth.revenue, inputs)}</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">x Gross Margin</span><span className="font-medium text-gray-800">{((inputs.grossMargin || 0) * 100).toFixed(0)}%</span></div>
-                              <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
-                                <span className="font-semibold text-gray-800">= Gross Profit from Auth Uplift</span>
-                                <span className="font-bold text-gray-800">{fc(results.auth.revenue * (inputs.grossMargin || 0), inputs)}</span>
-                              </div>
                               <div className="flex justify-between"><span className="text-gray-600">+ Network Cost Savings</span><span className="font-medium text-gray-800">{fc(results.auth.networkCostSavings, inputs)}</span></div>
                               <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
-                                <span className="font-semibold text-indigo-800">= Gross Profit + Cost Savings</span>
+                                <span className="font-semibold text-indigo-800">= Revenue + Cost Savings</span>
                                 <span className="font-bold text-indigo-600">{fc(results.auth.profit, inputs)}</span>
                               </div>
                             </div>
@@ -1307,22 +1240,10 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     Key Assumption
                   </h4>
                   <InputGroup
-                    label="Cost per Dispute"
+                    label="Cost per Dispute (Fully Loaded)"
                     value={getInputValue("costPerDispute")}
                     onChange={(e) => handleInputChange(e, "costPerDispute")}
-                    tooltip="The average cost incurred per dispute."
-                  />
-                  <InputGroup
-                    label="Employee hours spent per dispute"
-                    value={getInputValue("hoursPerDispute")}
-                    onChange={(e) => handleInputChange(e, "hoursPerDispute")}
-                    tooltip="Average employee time needed to resolve a dispute (in hours)."
-                  />
-                  <InputGroup
-                    label="Avg. FTE Cost per hour"
-                    value={getInputValue("fteCostPerHour")}
-                    onChange={(e) => handleInputChange(e, "fteCostPerHour")}
-                    tooltip="Average fully-loaded hourly cost for an employee handling disputes."
+                    tooltip="Fully loaded cost per dispute, including network cost and headcount costs."
                   />
                 </div>
               </Card>
@@ -1376,10 +1297,9 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           </div>
                           <div className="flex justify-between"><span className="text-gray-600">x Cost per Dispute</span><span className="font-medium text-gray-800">{fc(inputs.costPerDispute || 0, inputs)}</span></div>
                           <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
-                            <span className="font-semibold text-gray-800">= Dispute Cost Savings (Core)</span>
+                            <span className="font-semibold text-gray-800">= Dispute Cost Savings (pre-mix)</span>
                             <span className="font-bold text-gray-800">{fc(results.fraud.disputeCostSavingsCore, inputs)}</span>
                           </div>
-                          <div className="flex justify-between"><span className="text-gray-600">+ Labor Cost Savings</span><span className="font-medium text-gray-800">{fc(results.fraud.laborCostSavings, inputs)}</span></div>
                           <div className="flex justify-between"><span className="text-gray-600">x % PIV is Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span></div>
                           <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
                             <span className="font-semibold text-indigo-800">= Dispute Cost Savings</span>
@@ -1484,15 +1404,10 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
                         <div className="space-y-2 text-xs">
                           <div className="flex justify-between"><span className="text-gray-600">Revenue Recovered (Fewer Blocks)</span><span className="font-medium text-gray-800">{fc(results.fraud.fraudBlockRevenueRecovered, inputs)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">x Gross Margin</span><span className="font-medium text-gray-800">{((inputs.grossMargin || 0) * 100).toFixed(0)}%</span></div>
-                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
-                            <span className="font-semibold text-gray-800">= Gross Profit from Recovered Revenue</span>
-                            <span className="font-bold text-gray-800">{fc(results.fraud.fraudBlockRevenueRecovered * (inputs.grossMargin || 0), inputs)}</span>
-                          </div>
                           <div className="flex justify-between"><span className="text-gray-600">+ Dispute Cost Savings</span><span className="font-medium text-gray-800">{fc(results.fraud.disputeCostSavings, inputs)}</span></div>
                           <div className="flex justify-between"><span className="text-gray-600">+ Fraud Loss Prevented</span><span className="font-medium text-gray-800">{fc(results.fraud.fraudLossPrevented, inputs)}</span></div>
                           <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
-                            <span className="font-semibold text-indigo-800">= Total Gross Profit + Cost Savings</span>
+                            <span className="font-semibold text-indigo-800">= Total Revenue + Cost Savings</span>
                             <span className="font-bold text-indigo-600">{fc(results.fraud.profit, inputs)}</span>
                           </div>
                         </div>
@@ -1778,14 +1693,9 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
                         <div className="space-y-2 text-xs">
                           <div className="flex justify-between"><span className="text-gray-600">Incremental Revenue</span><span className="font-medium text-gray-800">{fc(results.billing.revenue, inputs)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">x Gross Margin</span><span className="font-medium text-gray-800">{((inputs.grossMargin || 0) * 100).toFixed(0)}%</span></div>
-                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
-                            <span className="font-semibold text-gray-800">= Gross Profit from Billing Recovery</span>
-                            <span className="font-bold text-gray-800">{fc(results.billing.revenue * (inputs.grossMargin || 0), inputs)}</span>
-                          </div>
                           <div className="flex justify-between"><span className="text-gray-600">+ Cost Savings</span><span className="font-medium text-gray-800">{fc(results.billing.costSavings, inputs)}</span></div>
                           <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
-                            <span className="font-semibold text-indigo-800">= Total Gross Profit + Cost Savings</span>
+                            <span className="font-semibold text-indigo-800">= Total Revenue + Cost Savings</span>
                             <span className="font-bold text-indigo-600">{fc(results.billing.profit, inputs)}</span>
                           </div>
                         </div>
@@ -2399,11 +2309,9 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                       <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
                         <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
                         <div className="space-y-2 text-xs">
-                          <div className="flex justify-between"><span className="text-gray-600">Incremental Revenue</span><span className="font-medium text-gray-800">{fc(results.threeDS.revenue, inputs)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">x Gross Margin</span><span className="font-medium text-gray-800">{((inputs.grossMargin || 0) * 100).toFixed(0)}%</span></div>
                           <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
-                            <span className="font-semibold text-indigo-800">= Gross Profit Impact</span>
-                            <span className="font-bold text-indigo-600">{fc(results.threeDS.profit, inputs)}</span>
+                            <span className="font-semibold text-indigo-800">= Incremental Revenue</span>
+                            <span className="font-bold text-indigo-600">{fc(results.threeDS.revenue, inputs)}</span>
                           </div>
                         </div>
                       </div>
@@ -2503,13 +2411,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   tooltip="Percentage of your Pay-In Volume that is processed through card payments."
                 />
 
-                <PercentageInput
-                  label="Business Gross Margin"
-                  value={inputs.grossMargin || 0}
-                  onChange={(val: number) => handleValueChange("grossMargin", val)}
-                  tooltip="Your gross profit margin as a percentage. This affects the financial impact calculations."
-                />
-
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-slate-700">Display Format</label>
                   <div className="flex items-center gap-2">
@@ -2600,7 +2501,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                 </a>
 
                 <button
-                  onClick={() => copyProjectURL(inputs, tabsEnabled, chartMetric, activeTab)}
+                  onClick={() => copyProjectURL(inputs, tabsEnabled, "Revenue", activeTab)}
                   className="flex items-center gap-2 text-sm text-green-600 hover:text-green-800 transition-colors font-medium"
                 >
                   <Share2 className="h-4 w-4" />

@@ -6,9 +6,9 @@ import { DollarSign } from "lucide-react"
 
 interface FunnelProps {
   results: {
-    checkout: { revenue: number; profit: number }
-    auth: { revenue: number; profit: number }
-    fraud: { revenue: number; profit: number; fraudBlockRevenueRecovered: number }
+    checkout: { revenue: number }
+    auth: { revenue: number; profit: number; networkCostSavings: number }
+    fraud: { revenue: number; profit: number }
     billing: {
       revenue: number
       profit: number
@@ -16,10 +16,9 @@ interface FunnelProps {
       recoveryAttribution: number
       costSavings: number
     }
-    threeDS: { revenue: number; profit: number }
-    total: { revenue: number; profit: number }
+    threeDS: { revenue: number }
+    total: { revenue: number }
   }
-  chartMetric: string
   tabsEnabled: {
     conversion: boolean
     auth: boolean
@@ -27,7 +26,7 @@ interface FunnelProps {
     billing: boolean
     threeDS: boolean
   }
-  currency: string // Add this
+  currency: string
 }
 
 const getCurrencySymbol = (curr: string) => {
@@ -60,11 +59,8 @@ const formatCurrency = (value: number, currency: string) => {
   }).format(value)
 }
 
-export function StripeOptimizationFunnel({ results, chartMetric, tabsEnabled, currency }: FunnelProps) {
+export function StripeOptimizationFunnel({ results, tabsEnabled, currency }: Omit<FunnelProps, "chartMetric">) {
   const [hoveredStage, setHoveredStage] = useState<string | null>(null)
-
-  const dataKey = chartMetric === "Gross Profit" ? "profit" : "revenue"
-  const grossMargin = 0.6 // You might want to pass this as a prop
 
   const funnelStages = [
     {
@@ -72,11 +68,11 @@ export function StripeOptimizationFunnel({ results, chartMetric, tabsEnabled, cu
       title: "Optimize purchase experience",
       description: "Boost conversion with optimized checkout flows and payment methods",
       metrics: [
-        { label: "Checkout Conversion", value: tabsEnabled.conversion ? results.checkout[dataKey] : 0 },
-        { label: "3DS Conversion", value: tabsEnabled.threeDS ? results.threeDS[dataKey] : 0 },
+        { label: "Checkout Conversion", value: tabsEnabled.conversion ? results.checkout.revenue : 0 },
+        { label: "3DS Conversion", value: tabsEnabled.threeDS ? results.threeDS.revenue : 0 },
       ],
       totalValue:
-        (tabsEnabled.conversion ? results.checkout[dataKey] : 0) + (tabsEnabled.threeDS ? results.threeDS[dataKey] : 0),
+        (tabsEnabled.conversion ? results.checkout.revenue : 0) + (tabsEnabled.threeDS ? results.threeDS.revenue : 0),
       colors: {
         primary: "#ef4444",
         secondary: "#dc2626",
@@ -92,13 +88,13 @@ export function StripeOptimizationFunnel({ results, chartMetric, tabsEnabled, cu
         {
           label: "Auth Uplift (One-Time and Recurring)",
           value:
-            (tabsEnabled.auth ? results.auth[dataKey] : 0) +
-            (tabsEnabled.billing ? results.billing.authAttribution * (dataKey === "profit" ? grossMargin : 1) : 0),
+            (tabsEnabled.auth ? results.auth.revenue + results.auth.networkCostSavings : 0) +
+            (tabsEnabled.billing ? results.billing.authAttribution : 0),
         },
       ],
       totalValue:
-        (tabsEnabled.auth ? results.auth[dataKey] : 0) +
-        (tabsEnabled.billing ? results.billing.authAttribution * (dataKey === "profit" ? grossMargin : 1) : 0),
+        (tabsEnabled.auth ? results.auth.revenue + results.auth.networkCostSavings : 0) +
+        (tabsEnabled.billing ? results.billing.authAttribution : 0),
       colors: {
         primary: "#f97316",
         secondary: "#ea580c",
@@ -113,18 +109,10 @@ export function StripeOptimizationFunnel({ results, chartMetric, tabsEnabled, cu
       metrics: [
         {
           label: "Fraud & Disputes",
-          value: tabsEnabled.fraud
-            ? chartMetric === "Gross Profit"
-              ? results.fraud.profit
-              : results.fraud.fraudBlockRevenueRecovered
-            : 0,
+          value: tabsEnabled.fraud ? results.fraud.profit : 0,
         },
       ],
-      totalValue: tabsEnabled.fraud
-        ? chartMetric === "Gross Profit"
-          ? results.fraud.profit
-          : results.fraud.fraudBlockRevenueRecovered
-        : 0,
+      totalValue: tabsEnabled.fraud ? results.fraud.profit : 0,
       colors: {
         primary: "#8b5cf6",
         secondary: "#7c3aed",
@@ -140,16 +128,12 @@ export function StripeOptimizationFunnel({ results, chartMetric, tabsEnabled, cu
         {
           label: "Billing Recovery",
           value: tabsEnabled.billing
-            ? chartMetric === "Gross Profit"
-              ? results.billing.recoveryAttribution * grossMargin + results.billing.costSavings
-              : results.billing.recoveryAttribution
+            ? results.billing.recoveryAttribution + results.billing.costSavings
             : 0,
         },
       ],
       totalValue: tabsEnabled.billing
-        ? chartMetric === "Gross Profit"
-          ? results.billing.recoveryAttribution * grossMargin + results.billing.costSavings
-          : results.billing.recoveryAttribution
+        ? results.billing.recoveryAttribution + results.billing.costSavings
         : 0,
       colors: {
         primary: "#84cc16",
