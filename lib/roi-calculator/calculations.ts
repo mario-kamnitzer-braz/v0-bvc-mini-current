@@ -94,6 +94,7 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const checkoutRevenueGain = tabsEnabled.conversion
     ? annualRevenue * checkoutSessionVolume * checkoutConversionUplift
     : 0
+  const checkoutProfitGain = checkoutRevenueGain // Revenue-based (no gross margin)
 
   // 2. Auth Uplift
   // Formula: PIV / Current Auth Rate × Auth Rate Uplift × % PIV is Cards × Non-Recurring %
