@@ -357,8 +357,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   }, [userEmail])
 
   useEffect(() => {
-    const loaded = loadProjectFromURL(setInputs, setTabsEnabled, setChartMetric, setActiveTab)
-  }, [setInputs, setTabsEnabled, setChartMetric, setActiveTab])
+    const loaded = loadProjectFromURL(setInputs, setTabsEnabled, () => {}, setActiveTab)
+  }, [setInputs, setTabsEnabled, setActiveTab])
 
   // Handlers
   const handleInputChange = (e: any, key: string, isPercentage = false) => {
