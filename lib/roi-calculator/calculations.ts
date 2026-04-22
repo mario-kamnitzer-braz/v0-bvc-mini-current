@@ -232,8 +232,8 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
       ((annualRevenue * pivCardsPercentage) + authRevenueGain + billingRevenueGain)
     : 0
 
-  // Auth profit including network cost savings
-  const authProfitGainWithNetworkCostSavings = authProfitGain + networkCostSavings
+  // Auth profit including network cost savings (now revenue-based)
+  const authProfitGainWithNetworkCostSavings = authRevenueGain + networkCostSavings
 
   // 5. SCA Conversion
   const SCAAuthenticatedPIV_Current = (SCACurrentAuthentication || 0) * (SCACurrentSuccess || 0)
