@@ -868,20 +868,20 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     )}
                   </div>
 
-                  {/* Gross Profit Impact */}
-                  <div className="py-4 border-b border-gray-100">
+                  {/* Revenue + Cost Savings Uplift */}
+                  <div className="rounded-xl bg-purple-50 border border-purple-200 px-4 py-4 mt-2">
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-700">Gross Profit Impact</span>
+                        <span className="font-semibold text-purple-900">Revenue + Cost Savings Uplift</span>
                         {tabsEnabled.conversion && (
                           <button
                             type="button"
                             onClick={() => setShowCheckoutGPBreakdown((v) => !v)}
-                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showCheckoutGPBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showCheckoutGPBreakdown ? "bg-purple-600 border-purple-600 text-white" : "border-purple-400 text-purple-400 hover:border-purple-600 hover:text-purple-600"}`}
                           >?</button>
                         )}
                       </div>
-                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                      <p suppressHydrationWarning className="font-bold text-xl text-purple-700">
                         {tabsEnabled.conversion ? fc(results.checkout.profit, inputs) : "$0 (Disabled)"}
                       </p>
                     </div>
@@ -1100,22 +1100,22 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         )}
                       </div>
 
-                      {/* Gross Profit + Cost Savings Impact */}
-                      <div className="py-4 border-b border-gray-100">
+                      {/* Revenue + Cost Savings Uplift */}
+                      <div className="rounded-xl bg-purple-50 border border-purple-200 px-4 py-4 mt-2">
                         <div className="flex justify-between items-center">
                           <div className="flex items-center gap-2">
-                            <span className="font-medium text-gray-700">Gross Profit + Cost Savings Impact</span>
+                            <span className="font-semibold text-purple-900">Revenue + Cost Savings Uplift</span>
                             {tabsEnabled.auth && (
                               <button
                                 type="button"
                                 onClick={() => setShowGPBreakdown((v) => !v)}
-                                className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showGPBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                                className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showGPBreakdown ? "bg-purple-600 border-purple-600 text-white" : "border-purple-400 text-purple-400 hover:border-purple-600 hover:text-purple-600"}`}
                               >
                                 ?
                               </button>
                             )}
                           </div>
-                          <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                          <p suppressHydrationWarning className="font-bold text-xl text-purple-700">
                             {tabsEnabled.auth ? fc(results.auth.profit, inputs) : "$0 (Disabled)"}
                           </p>
                         </div>
@@ -1382,20 +1382,20 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     )}
                   </div>
 
-                  {/* Total Gross Profit + Cost Savings Impact */}
-                  <div className="py-4 border-b border-gray-100">
+                  {/* Revenue + Cost Savings Uplift */}
+                  <div className="rounded-xl bg-purple-50 border border-purple-200 px-4 py-4 mt-2">
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-700">Total Gross Profit + Cost Savings Impact</span>
+                        <span className="font-semibold text-purple-900">Revenue + Cost Savings Uplift</span>
                         {tabsEnabled.fraud && (
                           <button
                             type="button"
                             onClick={() => setShowFraudGPBreakdown((v) => !v)}
-                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showFraudGPBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showFraudGPBreakdown ? "bg-purple-600 border-purple-600 text-white" : "border-purple-400 text-purple-400 hover:border-purple-600 hover:text-purple-600"}`}
                           >?</button>
                         )}
                       </div>
-                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                      <p suppressHydrationWarning className="font-bold text-xl text-purple-700">
                         {tabsEnabled.fraud ? fc(results.fraud.profit, inputs) : "$0 (Disabled)"}
                       </p>
                     </div>
@@ -1671,20 +1671,20 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     )}
                   </div>
 
-                  {/* Total Gross Profit + Cost Savings Impact */}
-                  <div className="py-4 border-b border-gray-100">
+                  {/* Revenue + Cost Savings Uplift */}
+                  <div className="rounded-xl bg-purple-50 border border-purple-200 px-4 py-4 mt-2">
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-700">Total Gross Profit + Cost Savings Impact</span>
+                        <span className="font-semibold text-purple-900">Revenue + Cost Savings Uplift</span>
                         {tabsEnabled.billing && (
                           <button
                             type="button"
                             onClick={() => setShowBillingGPBreakdown((v) => !v)}
-                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showBillingGPBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showBillingGPBreakdown ? "bg-purple-600 border-purple-600 text-white" : "border-purple-400 text-purple-400 hover:border-purple-600 hover:text-purple-600"}`}
                           >?</button>
                         )}
                       </div>
-                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                      <p suppressHydrationWarning className="font-bold text-xl text-purple-700">
                         {tabsEnabled.billing ? fc(results.billing.profit, inputs) : "$0 (Disabled)"}
                       </p>
                     </div>
@@ -2288,20 +2288,20 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     )}
                   </div>
 
-                  {/* Gross Profit Impact */}
-                  <div className="py-4 border-b border-gray-100">
+                  {/* Revenue + Cost Savings Uplift */}
+                  <div className="rounded-xl bg-purple-50 border border-purple-200 px-4 py-4 mt-2">
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-700">Gross Profit Impact</span>
+                        <span className="font-semibold text-purple-900">Revenue + Cost Savings Uplift</span>
                         {tabsEnabled.threeDS && (
                           <button
                             type="button"
                             onClick={() => setShowSCAGPBreakdown((v) => !v)}
-                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showSCAGPBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showSCAGPBreakdown ? "bg-purple-600 border-purple-600 text-white" : "border-purple-400 text-purple-400 hover:border-purple-600 hover:text-purple-600"}`}
                           >?</button>
                         )}
                       </div>
-                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
+                      <p suppressHydrationWarning className="font-bold text-xl text-purple-700">
                         {tabsEnabled.threeDS ? fc(results.threeDS.profit, inputs) : "$0 (Disabled)"}
                       </p>
                     </div>
