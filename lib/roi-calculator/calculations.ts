@@ -150,12 +150,13 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   // Total Uplift = At Risk Current - At Risk Stripe
   const totalBillingUpliftARR = tabsEnabled.billing ? (atRiskARRCurrent - atRiskARRStripe) * pivCardsPercentage : 0
 
-  // Attribution: Auth Uplift vs Recovery Uplift
-  const psrDiff = stripePSR - currentPSR
-  const authRateDiff = billingAuthRateOnStripe - billingCurrentAuthRate
-  const authUpliftFraction = psrDiff > 0 ? authRateDiff / psrDiff : 0.5
+  // Auth Uplift = PIV × %Cards × %RecurringBilling / CurrentAuthRate × (TargetAuthRate - CurrentAuthRate)
+  // Which simplifies to: RecurringRevenueBase × pivCardsPercentage / CurrentAuthRate × (TargetAuthRate - CurrentAuthRate)
+  const billingAuthAttribution = tabsEnabled.billing && billingCurrentAuthRate > 0
+    ? annualRevenue * pivCardsPercentage * recurringRevenueFraction / billingCurrentAuthRate * (billingAuthRateOnStripe - billingCurrentAuthRate)
+    : 0
 
-  const billingAuthAttribution = totalBillingUpliftARR * Math.min(1, Math.max(0, authUpliftFraction))
+  // Recovery Uplift = Total Uplift - Auth Uplift
   const billingRecoveryAttribution = totalBillingUpliftARR - billingAuthAttribution
 
   const billingRevenueGain = totalBillingUpliftARR
