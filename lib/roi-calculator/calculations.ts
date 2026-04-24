@@ -87,6 +87,7 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
     stripeFailedPaymentRecoveryRate,
     billingCurrentAuthRate,
     billingAuthRateOnStripe,
+    subscriptionAOV,
     numberOfSubscribers,
     averageCustomerLifetimeMonths,
     SCAPIVSubjectToSCA,
