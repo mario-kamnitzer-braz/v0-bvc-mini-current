@@ -88,7 +88,8 @@ export const DEFAULT_INPUTS = {
   stripeFailedPaymentRecoveryRate: 0.3,
   billingCurrentAuthRate: 0.9,
   billingAuthRateOnStripe: 0.91,
-  numberOfSubscribers: 10000,
+  subscriptionAOV: 150,
+  numberOfSubscribers: 0, // Will be auto-calculated from PIV × %Recurring / AOV / 12
   averageCustomerLifetimeMonths: 24,
 
   // SCA (formerly 3DS) Conversion

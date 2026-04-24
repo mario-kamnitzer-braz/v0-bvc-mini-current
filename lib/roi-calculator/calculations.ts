@@ -40,6 +40,7 @@ export interface ROIResults {
     subscribersSavedPerMonth: number
     arrProtected: number
     clvProtected: number
+    numberOfSubscribers: number
   }
   threeDS: {
     revenue: number
@@ -175,12 +176,18 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const billingProfitGainWithCostSavings = billingProfitGain // No manual recovery cost savings anymore
 
   // Additional billing metrics
+  // Auto-calculate numberOfSubscribers if not provided: PIV × %Recurring / AOV / 12
+  const calculatedNumberOfSubscribers = subscriptionAOV > 0 
+    ? (annualRevenue * recurringRevenueFraction) / subscriptionAOV / 12
+    : 0
+  const effectiveNumberOfSubscribers = numberOfSubscribers > 0 ? numberOfSubscribers : calculatedNumberOfSubscribers
+  
   // ARPU = ARR / Number of Subscribers
-  const arpu = numberOfSubscribers > 0 ? recurringRevenueBase / numberOfSubscribers : 0
+  const arpu = effectiveNumberOfSubscribers > 0 ? recurringRevenueBase / effectiveNumberOfSubscribers : 0
   // Involuntary Churn Reduction (monthly) = currentPSR failure rate - stripePSR failure rate
   const involuntaryChurnReductionMonthly = currentFailedPaymentsMonthly - stripeFailedPaymentsMonthly
   // Subscribers Saved per month = Churn Reduction * Number of Subscribers
-  const subscribersSavedPerMonth = involuntaryChurnReductionMonthly * numberOfSubscribers
+  const subscribersSavedPerMonth = involuntaryChurnReductionMonthly * effectiveNumberOfSubscribers
   // ARR Protected = Subscribers Saved * ARPU * 12
   const arrProtected = subscribersSavedPerMonth * arpu * 12
   // Customer Lifetime Value Protected = Subscribers Saved * ARPU * averageCustomerLifetimeMonths
@@ -268,6 +275,7 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
       subscribersSavedPerMonth,
       arrProtected,
       clvProtected,
+      numberOfSubscribers: effectiveNumberOfSubscribers,
     },
     threeDS: {
       revenue: SCARevenueGain,

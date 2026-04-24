@@ -1455,11 +1455,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   tooltip="The portion of your total revenue that comes from subscriptions or recurring payments."
                 />
                 <InputGroup
-                  label="Number of Subscribers"
-                  value={getInputValue("numberOfSubscribers")}
-                  onChange={(e) => handleInputChange(e, "numberOfSubscribers")}
+                  label="Subscription AOV"
+                  value={getInputValue("subscriptionAOV")}
+                  onChange={(e) => handleInputChange(e, "subscriptionAOV")}
                   isPercentage={false}
-                  tooltip="Total number of active subscribers on recurring billing."
+                  tooltip="Average subscription order value per billing cycle. Used to calculate default number of subscribers."
                 />
                 <InputGroup
                   label="Average Customer Lifetime (months)"
@@ -1632,8 +1632,15 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     <h4 className="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Additional Metrics</h4>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="bg-gray-50 rounded-lg px-3 py-3">
-                        <p className="text-xs text-gray-500 mb-0.5">Number of Subscribers</p>
-                        <p suppressHydrationWarning className="font-semibold text-gray-800 text-sm">{(inputs.numberOfSubscribers || 0).toLocaleString()}</p>
+                        <label className="text-xs text-gray-500 mb-1.5 block">Number of Subscribers</label>
+                        <input
+                          type="number"
+                          value={inputs.numberOfSubscribers || ""}
+                          onChange={(e) => handleInputChange(e, "numberOfSubscribers")}
+                          placeholder={(results.billing.numberOfSubscribers || 0).toLocaleString()}
+                          className="w-full px-2 py-1.5 text-sm font-semibold bg-white border border-gray-300 rounded text-gray-800 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                        />
+                        <p className="text-xs text-gray-400 mt-1">Default: {(results.billing.numberOfSubscribers || 0).toLocaleString()}</p>
                       </div>
                       <div className="bg-gray-50 rounded-lg px-3 py-3">
                         <p className="text-xs text-gray-500 mb-0.5">ARPU (Annual)</p>
