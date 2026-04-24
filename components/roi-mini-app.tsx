@@ -151,6 +151,7 @@ function HeaderWithActions({
 export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: string }) {
   const searchParams = useSearchParams()
   const [userEmail, setUserEmail] = useState("")
+  const [zapierExportLoading, setZapierExportLoading] = useState(false)
   const [activeSection, setActiveSection] = useState(initialSection)
   const [activeTab, setActiveTab] = useState("summary") // kept for ROI Mini internal tabs only
   const [showBillingAuthBreakdown, setShowBillingAuthBreakdown] = useState(false)
