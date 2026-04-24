@@ -1455,6 +1455,20 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   tooltip="The portion of your total revenue that comes from subscriptions or recurring payments."
                 />
                 <InputGroup
+                  label="Number of Subscribers"
+                  value={getInputValue("numberOfSubscribers")}
+                  onChange={(e) => handleInputChange(e, "numberOfSubscribers")}
+                  isPercentage={false}
+                  tooltip="Total number of active subscribers on recurring billing."
+                />
+                <InputGroup
+                  label="Average Customer Lifetime (months)"
+                  value={getInputValue("averageCustomerLifetimeMonths")}
+                  onChange={(e) => handleInputChange(e, "averageCustomerLifetimeMonths")}
+                  isPercentage={false}
+                  tooltip="Average number of months a subscriber remains a customer. Used to calculate CLV protected."
+                />
+                <InputGroup
                   label="Current Revenue Recovery Ratio"
                   value={getInputValue("currentFailedPaymentRecoveryRate", true)}
                   onChange={(e) => handlePercentageInputChange(e, "currentFailedPaymentRecoveryRate")}
@@ -1600,12 +1614,10 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     </div>
                   </div>
 
-                  {/* Revenue + Cost Savings Uplift */}
+                  {/* Revenue Uplift */}
                   <div className="rounded-xl bg-purple-50 border border-purple-200 px-4 py-4 mt-2">
                     <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-purple-900">Revenue + Cost Savings Uplift</span>
-                      </div>
+                      <span className="font-semibold text-purple-900">Revenue Uplift</span>
                       <p suppressHydrationWarning className="font-bold text-xl text-purple-700">
                         {tabsEnabled.billing ? fc(results.billing.profit, inputs) : "$0 (Disabled)"}
                       </p>
@@ -1613,6 +1625,39 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   </div>
 
                 </div>
+
+                {/* Additional Metrics */}
+                {tabsEnabled.billing && (
+                  <div className="mt-6 pt-5 border-t border-gray-100">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Additional Metrics</h4>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="bg-gray-50 rounded-lg px-3 py-3">
+                        <p className="text-xs text-gray-500 mb-0.5">Number of Subscribers</p>
+                        <p suppressHydrationWarning className="font-semibold text-gray-800 text-sm">{(inputs.numberOfSubscribers || 0).toLocaleString()}</p>
+                      </div>
+                      <div className="bg-gray-50 rounded-lg px-3 py-3">
+                        <p className="text-xs text-gray-500 mb-0.5">ARPU (Annual)</p>
+                        <p suppressHydrationWarning className="font-semibold text-gray-800 text-sm">{fc(results.billing.arpu, inputs)}</p>
+                      </div>
+                      <div className="bg-gray-50 rounded-lg px-3 py-3">
+                        <p className="text-xs text-gray-500 mb-0.5">Involuntary Churn Reduction (monthly)</p>
+                        <p suppressHydrationWarning className="font-semibold text-gray-800 text-sm">{formatPercentage(results.billing.involuntaryChurnReductionMonthly)}</p>
+                      </div>
+                      <div className="bg-gray-50 rounded-lg px-3 py-3">
+                        <p className="text-xs text-gray-500 mb-0.5">Subscribers Saved (per month)</p>
+                        <p suppressHydrationWarning className="font-semibold text-gray-800 text-sm">{results.billing.subscribersSavedPerMonth.toFixed(0)}</p>
+                      </div>
+                      <div className="bg-gray-50 rounded-lg px-3 py-3">
+                        <p className="text-xs text-gray-500 mb-0.5">ARR Protected</p>
+                        <p suppressHydrationWarning className="font-semibold text-gray-800 text-sm">{fc(results.billing.arrProtected, inputs)}</p>
+                      </div>
+                      <div className="bg-gray-50 rounded-lg px-3 py-3">
+                        <p className="text-xs text-gray-500 mb-0.5">Customer Lifetime Value Protected</p>
+                        <p suppressHydrationWarning className="font-semibold text-gray-800 text-sm">{fc(results.billing.clvProtected, inputs)}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 {/* removed CaseStudySearch component from billing tab */}
               </Card>

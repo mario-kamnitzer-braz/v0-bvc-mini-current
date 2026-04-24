@@ -88,6 +88,8 @@ export const DEFAULT_INPUTS = {
   stripeFailedPaymentRecoveryRate: 0.3,
   billingCurrentAuthRate: 0.9,
   billingAuthRateOnStripe: 0.91,
+  numberOfSubscribers: 10000,
+  averageCustomerLifetimeMonths: 24,
 
   // SCA (formerly 3DS) Conversion
   SCAPIVSubjectToSCA: 1.0,

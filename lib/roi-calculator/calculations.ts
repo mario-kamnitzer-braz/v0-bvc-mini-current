@@ -26,7 +26,7 @@ export interface ROIResults {
     recoveryAttribution: number
     scenario_A: BillingScenario
     scenario_C: BillingScenario
-    // New billing metrics
+    // PSR / churn metrics
     currentPSR: number
     stripePSR: number
     currentInvoluntaryChurnYearly: number
@@ -34,6 +34,12 @@ export interface ROIResults {
     atRiskARRCurrent: number
     atRiskARRStripe: number
     monthlyRecurringRevenue: number
+    // Additional metrics
+    arpu: number
+    involuntaryChurnReductionMonthly: number
+    subscribersSavedPerMonth: number
+    arrProtected: number
+    clvProtected: number
   }
   threeDS: {
     revenue: number
@@ -80,6 +86,8 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
     stripeFailedPaymentRecoveryRate,
     billingCurrentAuthRate,
     billingAuthRateOnStripe,
+    numberOfSubscribers,
+    averageCustomerLifetimeMonths,
     SCAPIVSubjectToSCA,
     SCACurrentAuthentication,
     SCACurrentSuccess,
@@ -166,6 +174,18 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const billingProfitGain = billingRevenueGain
   const billingProfitGainWithCostSavings = billingProfitGain // No manual recovery cost savings anymore
 
+  // Additional billing metrics
+  // ARPU = ARR / Number of Subscribers
+  const arpu = numberOfSubscribers > 0 ? recurringRevenueBase / numberOfSubscribers : 0
+  // Involuntary Churn Reduction (monthly) = currentPSR failure rate - stripePSR failure rate
+  const involuntaryChurnReductionMonthly = currentFailedPaymentsMonthly - stripeFailedPaymentsMonthly
+  // Subscribers Saved per month = Churn Reduction * Number of Subscribers
+  const subscribersSavedPerMonth = involuntaryChurnReductionMonthly * numberOfSubscribers
+  // ARR Protected = Subscribers Saved * ARPU * 12
+  const arrProtected = subscribersSavedPerMonth * arpu * 12
+  // Customer Lifetime Value Protected = Subscribers Saved * ARPU * averageCustomerLifetimeMonths
+  const clvProtected = subscribersSavedPerMonth * arpu * averageCustomerLifetimeMonths
+
   // Scenario objects for UI compatibility
   const billing_scenario_A: BillingScenario = {
     revenue: recurringRevenueBase * (1 - currentInvoluntaryChurnYearly),
@@ -234,7 +254,7 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
       recoveryAttribution: billingRecoveryAttribution,
       scenario_A: billing_scenario_A,
       scenario_C: billing_scenario_C,
-      // New billing metrics for UI
+      // PSR / churn metrics
       currentPSR,
       stripePSR,
       currentInvoluntaryChurnYearly,
@@ -242,6 +262,12 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
       atRiskARRCurrent,
       atRiskARRStripe,
       monthlyRecurringRevenue,
+      // Additional metrics
+      arpu,
+      involuntaryChurnReductionMonthly,
+      subscribersSavedPerMonth,
+      arrProtected,
+      clvProtected,
     },
     threeDS: {
       revenue: SCARevenueGain,
