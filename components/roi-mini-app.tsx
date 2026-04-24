@@ -45,7 +45,6 @@ import { useSearchParams } from "next/navigation"
 import {
   DEFAULT_INPUTS,
   generateRandomProjectName,
-  SUBSCRIPTION_OPTIONS,
   CURRENCY_OPTIONS,
   type ROIInputs,
 } from "@/lib/roi-calculator/constants"
@@ -163,7 +162,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   const [caseStudyGeography, setCaseStudyGeography] = useState("Global")
   const [caseStudyIndustry, setCaseStudyIndustry] = useState("")
 
-  const [showManualRecoveryField, setShowManualRecoveryField] = useState(false)
+
   const [showAuthBreakdown, setShowAuthBreakdown] = useState(false)
   const [showCheckoutRevBreakdown, setShowCheckoutRevBreakdown] = useState(false)
   const [showCheckoutGPBreakdown, setShowCheckoutGPBreakdown] = useState(false)
@@ -175,8 +174,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   const [showFraudRRBreakdown, setShowFraudRRBreakdown] = useState(false)
   const [showFraudGPBreakdown, setShowFraudGPBreakdown] = useState(false)
   const [showBillingRevBreakdown, setShowBillingRevBreakdown] = useState(false)
-  const [showBillingCSBreakdown, setShowBillingCSBreakdown] = useState(false)
-  const [showBillingGPBreakdown, setShowBillingGPBreakdown] = useState(false)
+
+
   const [showSCAUpliftBreakdown, setShowSCAUpliftBreakdown] = useState(false)
   const [showSCARevBreakdown, setShowSCARevBreakdown] = useState(false)
   const [showSCAGPBreakdown, setShowSCAGPBreakdown] = useState(false)
@@ -444,12 +443,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
     { threshold: 80, trackColor: "#ef4444" },
   ]
 
-  const subscriptionOptions = [
-    { value: "Monthly", label: "Monthly" },
-    { value: "Quarterly", label: "Quarterly" },
-    { value: "Semi-Annual", label: "Semi-Annual" },
-    { value: "Annual", label: "Annual" },
-  ]
+
   const currencyOptions = [
     { value: "AUD", label: "AUD" },
     { value: "BRL", label: "BRL" },
@@ -1460,80 +1454,13 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   isPercentage={true}
                   tooltip="The portion of your total revenue that comes from subscriptions or recurring payments."
                 />
-                <DropdownGroup
-                  label="Subscription Frequency"
-                  value={inputs.subscriptionFrequency || "Monthly"}
-                  onChange={(e) => handleDropdownChange(e, "subscriptionFrequency")}
-                  options={subscriptionOptions}
-                  tooltip="How often are subscriptions billed?"
-                />
                 <InputGroup
-                  label="Current Scheduled Retries Recovery Rate"
+                  label="Current Revenue Recovery Ratio"
                   value={getInputValue("currentFailedPaymentRecoveryRate", true)}
                   onChange={(e) => handlePercentageInputChange(e, "currentFailedPaymentRecoveryRate")}
                   isPercentage={true}
-                  tooltip="% of failed payment volume recovered through scheduled retries."
+                  tooltip="% of failed payments recovered through retries (Recovered / Failed Payments)."
                 />
-
-                <div className="flex items-center gap-2 mt-4">
-                  <button
-                    onClick={() => setShowManualRecoveryField(!showManualRecoveryField)}
-                    className="text-indigo-600 hover:text-indigo-800 text-sm font-semibold flex items-center transition-colors duration-200 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 rounded-lg"
-                  >
-                    {showManualRecoveryField ? (
-                      <ChevronUp size={16} className="mr-1" />
-                    ) : (
-                      <ChevronDown size={16} className="mr-1" />
-                    )}
-                    Manual Recovery (Optional)
-                  </button>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <HelpCircle className="h-4 w-4 text-gray-400" />
-                      </TooltipTrigger>
-                      <TooltipContent className="max-w-xs bg-gray-900 text-white border-gray-700">
-                        <p>
-                          % of failed payment volume (after scheduled retries) which is recovered through high-touch
-                          attempts such as phone calls, sms and e-mails.
-                        </p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </div>
-
-                {showManualRecoveryField && (
-                  <>
-                    <div className="grid grid-cols-2 gap-4">
-                      <InputGroup
-                        label="Current Manual Recovery Rate (Optional)"
-                        value={getInputValue("currentManualRecoveryRate", true)}
-                        onChange={(e) => handlePercentageInputChange(e, "currentManualRecoveryRate")}
-                        isPercentage={true}
-                      />
-                      <InputGroup
-                        label="Target Manual Recovery Rate (Optional)"
-                        value={getInputValue("targetManualRecoveryRate", true)}
-                        onChange={(e) => handlePercentageInputChange(e, "targetManualRecoveryRate")}
-                        isPercentage={true}
-                      />
-                    </div>
-                    <InputGroup
-                      label="Cost per Manual Recovery"
-                      value={getInputValue("costPerManualRecovery")}
-                      onChange={(e) => handleInputChange(e, "costPerManualRecovery")}
-                      isPercentage={false}
-                      tooltip="The cost associated with each manual recovery attempt (phone calls, emails, SMS)."
-                    />
-                    <InputGroup
-                      label="Subscription AOV"
-                      value={getInputValue("subscriptionAOV")}
-                      onChange={(e) => handleInputChange(e, "subscriptionAOV")}
-                      isPercentage={false}
-                      tooltip="Average order value for subscription payments."
-                    />
-                  </>
-                )}
 
                 <Gauge
                   label="SmartRetries Recovery Rate"
@@ -1617,55 +1544,20 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                       <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
                         <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
                         <div className="space-y-2 text-xs">
-                          <div className="flex justify-between"><span className="text-gray-600">Recurring Revenue Base (MRR x Frequency)</span><span className="font-medium text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.recurringRevenueFraction || 0), inputs)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">Scenario A Revenue (Current Auth + Recovery)</span><span className="font-medium text-gray-800">{fc(results.billing.scenario_A?.revenue || 0, inputs)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">Scenario C Revenue (Stripe Auth + Recovery)</span><span className="font-medium text-gray-800">{fc(results.billing.scenario_C?.revenue || 0, inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">Annual Recurring Revenue (ARR)</span><span className="font-medium text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.recurringRevenueFraction || 0), inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">Monthly Recurring Revenue (MRR)</span><span className="font-medium text-gray-800">{fc(results.billing.monthlyRecurringRevenue || 0, inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">Current PSR (Auth + Recovery)</span><span className="font-medium text-gray-800">{formatPercentage(results.billing.currentPSR || 0)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">Stripe PSR (Auth + Recovery)</span><span className="font-medium text-gray-800">{formatPercentage(results.billing.stripePSR || 0)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">At Risk ARR (Current)</span><span className="font-medium text-gray-800">{fc(results.billing.atRiskARRCurrent || 0, inputs)}</span></div>
+                          <div className="flex justify-between"><span className="text-gray-600">At Risk ARR (Stripe)</span><span className="font-medium text-gray-800">{fc(results.billing.atRiskARRStripe || 0, inputs)}</span></div>
                           <div className="flex justify-between"><span className="text-gray-600">x % PIV is Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span></div>
                           <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
-                            <span className="font-semibold text-gray-800">= Total Incremental Revenue</span>
+                            <span className="font-semibold text-gray-800">= Total Revenue Uplift</span>
                             <span className="font-bold text-gray-800">{fc(results.billing.revenue, inputs)}</span>
                           </div>
                           <div className="pt-1 font-medium text-gray-700">Attribution split:</div>
-                          <div className="flex justify-between pl-2"><span className="text-gray-600">Auth Rate Increase (Scenario B - A)</span><span className="font-medium text-gray-800">{fc(results.billing.authAttribution, inputs)}</span></div>
-                          <div className="flex justify-between pl-2"><span className="text-gray-600">Billing Recovery (Scenario C - B)</span><span className="font-medium text-gray-800">{fc(results.billing.recoveryAttribution, inputs)}</span></div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Cost Savings */}
-                  <div className="py-4 border-b border-gray-100">
-                    <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-700">Cost Savings</span>
-                        {tabsEnabled.billing && (
-                          <button
-                            type="button"
-                            onClick={() => setShowBillingCSBreakdown((v) => !v)}
-                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showBillingCSBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
-                          >?</button>
-                        )}
-                      </div>
-                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
-                        {tabsEnabled.billing ? fc(results.billing.costSavings, inputs) : "$0 (Disabled)"}
-                      </p>
-                    </div>
-                    {showBillingCSBreakdown && tabsEnabled.billing && (
-                      <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
-                        <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
-                        <div className="space-y-2 text-xs">
-                          <div className="flex justify-between"><span className="text-gray-600">Manual Recovery Revenue (Current — Scenario A)</span><span className="font-medium text-gray-800">{fc(results.billing.scenario_A?.manualRevenue || 0, inputs)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">Manual Recovery Revenue (Target — Scenario C)</span><span className="font-medium text-gray-800">{fc(results.billing.scenario_C?.manualRevenue || 0, inputs)}</span></div>
-                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
-                            <span className="font-semibold text-gray-800">= Manual Revenue Reduction</span>
-                            <span className="font-bold text-gray-800">{fc(Math.max(0, (results.billing.scenario_A?.manualRevenue || 0) - (results.billing.scenario_C?.manualRevenue || 0)), inputs)}</span>
-                          </div>
-                          <div className="flex justify-between"><span className="text-gray-600">/ Subscription AOV</span><span className="font-medium text-gray-800">{fc(inputs.subscriptionAOV || 0, inputs)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">x Cost per Manual Recovery</span><span className="font-medium text-gray-800">{fc(inputs.costPerManualRecovery || 0, inputs)}</span></div>
-                          <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
-                            <span className="font-semibold text-indigo-800">= Cost Savings</span>
-                            <span className="font-bold text-indigo-600">{fc(results.billing.costSavings, inputs)}</span>
-                          </div>
+                          <div className="flex justify-between pl-2"><span className="text-gray-600">Auth Rate Uplift</span><span className="font-medium text-gray-800">{fc(results.billing.authAttribution, inputs)}</span></div>
+                          <div className="flex justify-between pl-2"><span className="text-gray-600">Recovery Rate Uplift</span><span className="font-medium text-gray-800">{fc(results.billing.recoveryAttribution, inputs)}</span></div>
                         </div>
                       </div>
                     )}
@@ -1676,31 +1568,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-purple-900">Revenue + Cost Savings Uplift</span>
-                        {tabsEnabled.billing && (
-                          <button
-                            type="button"
-                            onClick={() => setShowBillingGPBreakdown((v) => !v)}
-                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showBillingGPBreakdown ? "bg-purple-600 border-purple-600 text-white" : "border-purple-400 text-purple-400 hover:border-purple-600 hover:text-purple-600"}`}
-                          >?</button>
-                        )}
                       </div>
                       <p suppressHydrationWarning className="font-bold text-xl text-purple-700">
                         {tabsEnabled.billing ? fc(results.billing.profit, inputs) : "$0 (Disabled)"}
                       </p>
                     </div>
-                    {showBillingGPBreakdown && tabsEnabled.billing && (
-                      <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
-                        <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
-                        <div className="space-y-2 text-xs">
-                          <div className="flex justify-between"><span className="text-gray-600">Incremental Revenue</span><span className="font-medium text-gray-800">{fc(results.billing.revenue, inputs)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">+ Cost Savings</span><span className="font-medium text-gray-800">{fc(results.billing.costSavings, inputs)}</span></div>
-                          <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
-                            <span className="font-semibold text-indigo-800">= Total Revenue + Cost Savings</span>
-                            <span className="font-bold text-indigo-600">{fc(results.billing.profit, inputs)}</span>
-                          </div>
-                        </div>
-                      </div>
-                    )}
                   </div>
 
                 </div>
@@ -1719,370 +1591,56 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   </button>
                   {showBillingCalculations && (
                     <div className="mt-4 p-4 bg-gradient-to-r from-gray-50 to-blue-50 rounded-xl text-xs border border-gray-200">
-                      <h5 className="font-bold mb-3 text-gray-800">Intermediate Calculations</h5>
-                      <div className="grid grid-cols-3 gap-x-3 mb-4">
-                        <div className="font-semibold text-gray-700">Scenario</div>
-                        <div className="font-semibold text-right text-gray-700">Fully Loaded Auth Rate</div>
-                        <div className="font-semibold text-right text-gray-700">Annual Retention</div>
+                      <h5 className="font-bold mb-3 text-gray-800">Payment Success Metrics</h5>
+                      <div className="grid grid-cols-4 gap-x-3 mb-4">
+                        <div className="font-semibold text-gray-700">Metric</div>
+                        <div className="font-semibold text-right text-gray-700">Current</div>
+                        <div className="font-semibold text-right text-gray-700">Stripe</div>
+                        <div className="font-semibold text-right text-gray-700">Uplift</div>
 
-                        <div className="py-1">Zero Churn</div>
-                        <div className="text-right py-1">100.00%</div>
-                        <div className="text-right py-1">100.00%</div>
-
-                        <div className="py-1">Current Projection</div>
-                        <div className="text-right py-1">
-                          {formatPercentage(results.billing.scenario_A.fullyLoadedAuthRate)}
-                        </div>
-                        <div className="text-right py-1">
-                          {formatPercentage(results.billing.scenario_A.periodEndRate)}
-                        </div>
-
-                        <div className="py-1">Target (Auth Uplift)</div>
-                        <div className="text-right py-1">
-                          {formatPercentage(results.billing.scenario_B.fullyLoadedAuthRate)}
-                        </div>
-                        <div className="text-right py-1">
-                          {formatPercentage(results.billing.scenario_B.periodEndRate)}
-                        </div>
-
-                        <div className="py-1">Target (Auth + Recovery Uplift)</div>
-                        <div className="text-right py-1">
-                          {formatPercentage(results.billing.scenario_C.fullyLoadedAuthRate)}
-                        </div>
-                        <div className="text-right py-1">
-                          {formatPercentage(results.billing.scenario_C.periodEndRate)}
-                        </div>
-                      </div>
-                      <h5 className="font-bold mt-6 mb-3 text-gray-800">Scenario Outcomes</h5>
-                      <div className="grid grid-cols-3 gap-x-3">
-                        <div className="font-semibold text-gray-700">Scenario</div>
-                        <div className="font-semibold text-right text-gray-700">Revenue ($)</div>
-                        <div className="font-semibold text-right text-gray-700">Gross Profit ($)</div>
-
-                        <div className="py-1">Zero Churn</div>
-                        <div className="text-right py-1">
-                          {fc(results.billing.scenario_zero_churn.revenue, inputs)}
-                        </div>
-                        <div className="text-right py-1">
-                          {fc(results.billing.scenario_zero_churn.grossProfit, inputs)}
-                        </div>
-
-                        <div className="py-1">Current Projection</div>
-                        <div className="text-right py-1">
-                          {fc(results.billing.scenario_A.revenue, inputs)}
-                        </div>
-                        <div className="text-right py-1">
-                          {fc(results.billing.scenario_A.grossProfit, inputs)}
-                        </div>
-
-                        <div className="py-1">Target (Auth Uplift)</div>
-                        <div className="text-right py-1">
-                          {fc(results.billing.scenario_B.revenue, inputs)}
-                        </div>
-                        <div className="text-right py-1">
-                          {fc(results.billing.scenario_B.grossProfit, inputs)}
-                        </div>
-
-                        <div className="py-1">Target (Auth + Recovery Uplift)</div>
-                        <div className="text-right py-1">
-                          {fc(results.billing.scenario_C.revenue, inputs)}
-                        </div>
-                        <div className="text-right py-1">
-                          {fc(results.billing.scenario_C.grossProfit, inputs)}
-                        </div>
-                      </div>
-
-                      <h5 className="font-bold mt-6 mb-3 text-gray-800">Revenue Break-Down by Stage</h5>
-                      <div className="grid grid-cols-4 gap-x-3">
-                        <div className="font-semibold text-gray-700">Scenario</div>
-                        <div className="font-semibold text-right text-gray-700">Auth</div>
-                        <div className="font-semibold text-right text-gray-700">Retries</div>
-                        <div className="font-semibold text-right text-gray-700">Manual</div>
-
-                        <div className="py-1">Zero Churn</div>
-                        <div className="text-right py-1">
-                          {fc(inputs.annualRevenue * inputs.recurringRevenueFraction, inputs)}
-                        </div>
-                        <div className="text-right py-1">$0</div>
-                        <div className="text-right py-1">$0</div>
-
-                        <div className="py-1">Current Projection</div>
-                        <div className="text-right py-1">
-                          {(() => {
-                            const monthlyRevenue =
-                              (inputs.annualRevenue * inputs.recurringRevenueFraction) /
-                              (inputs.subscriptionFrequency === "Monthly"
-                                ? 12
-                                : inputs.subscriptionFrequency === "Quarterly"
-                                  ? 4
-                                  : inputs.subscriptionFrequency === "Semi-Annual"
-                                    ? 2
-                                    : 1)
-                            const paymentsPerYear =
-                              inputs.subscriptionFrequency === "Monthly"
-                                ? 12
-                                : inputs.subscriptionFrequency === "Quarterly"
-                                  ? 4
-                                  : inputs.subscriptionFrequency === "Semi-Annual"
-                                    ? 2
-                                    : 1
-                            const authRate = inputs.billingCurrentAuthRate || 0
-                            const authRevenue =
-                              monthlyRevenue * authRate * ((1 - Math.pow(authRate, paymentsPerYear)) / (1 - authRate))
-                            return fc(authRevenue, inputs)
-                          })()}
-                        </div>
-                        <div className="text-right py-1">
-                          {(() => {
-                            const monthlyRevenue =
-                              (inputs.annualRevenue * inputs.recurringRevenueFraction) /
-                              (inputs.subscriptionFrequency === "Monthly"
-                                ? 12
-                                : inputs.subscriptionFrequency === "Quarterly"
-                                  ? 4
-                                  : inputs.subscriptionFrequency === "Semi-Annual"
-                                    ? 2
-                                    : 1)
-                            const paymentsPerYear =
-                              inputs.subscriptionFrequency === "Monthly"
-                                ? 12
-                                : inputs.subscriptionFrequency === "Quarterly"
-                                  ? 4
-                                  : inputs.subscriptionFrequency === "Semi-Annual"
-                                    ? 2
-                                    : 1
-                            const authRate = inputs.billingCurrentAuthRate || 0
-                            const retriesRate =
-                              authRate + (1 - authRate) * (inputs.currentFailedPaymentRecoveryRate || 0)
-
-                            const authRevenue =
-                              monthlyRevenue * authRate * ((1 - Math.pow(authRate, paymentsPerYear)) / (1 - authRate))
-                            const totalUpToRetries =
-                              monthlyRevenue *
-                              retriesRate *
-                              ((1 - Math.pow(retriesRate, paymentsPerYear)) / (1 - retriesRate))
-
-                            return fc(totalUpToRetries - authRevenue, inputs)
-                          })()}
-                        </div>
-                        <div className="text-right py-1">
-                          {(() => {
-                            const monthlyRevenue =
-                              (inputs.annualRevenue * inputs.recurringRevenueFraction) /
-                              (inputs.subscriptionFrequency === "Monthly"
-                                ? 12
-                                : inputs.subscriptionFrequency === "Quarterly"
-                                  ? 4
-                                  : inputs.subscriptionFrequency === "Semi-Annual"
-                                    ? 2
-                                    : 1)
-                            const paymentsPerYear =
-                              inputs.subscriptionFrequency === "Monthly"
-                                ? 12
-                                : inputs.subscriptionFrequency === "Quarterly"
-                                  ? 4
-                                  : inputs.subscriptionFrequency === "Semi-Annual"
-                                    ? 2
-                                    : 1
-                            const authRate = inputs.billingCurrentAuthRate || 0
-                            const retriesRate =
-                              authRate + (1 - authRate) * (inputs.currentFailedPaymentRecoveryRate || 0)
-                            const manualRate =
-                              retriesRate +
-                              (1 - authRate) *
-                                (1 - (inputs.currentFailedPaymentRecoveryRate || 0)) *
-                                (inputs.currentManualRecoveryRate || 0)
-
-                            const authRevenue =
-                              monthlyRevenue * authRate * ((1 - Math.pow(authRate, paymentsPerYear)) / (1 - authRate))
-                            const totalUpToRetries =
-                              monthlyRevenue *
-                              retriesRate *
-                              ((1 - Math.pow(retriesRate, paymentsPerYear)) / (1 - retriesRate))
-                            const totalUpToManual =
-                              monthlyRevenue *
-                              manualRate *
-                              ((1 - Math.pow(manualRate, paymentsPerYear)) / (1 - manualRate))
-
-                            return fc(totalUpToManual - totalUpToRetries, inputs)
-                          })()}
-                        </div>
-
-                        <div className="py-1">Target (Auth + Recovery Uplift)</div>
-                        <div className="text-right py-1">
-                          {(() => {
-                            const monthlyRevenue =
-                              (inputs.annualRevenue * inputs.recurringRevenueFraction) /
-                              (inputs.subscriptionFrequency === "Monthly"
-                                ? 12
-                                : inputs.subscriptionFrequency === "Quarterly"
-                                  ? 4
-                                  : inputs.subscriptionFrequency === "Semi-Annual"
-                                    ? 2
-                                    : 1)
-                            const paymentsPerYear =
-                              inputs.subscriptionFrequency === "Monthly"
-                                ? 12
-                                : inputs.subscriptionFrequency === "Quarterly"
-                                  ? 4
-                                  : inputs.subscriptionFrequency === "Semi-Annual"
-                                    ? 2
-                                    : 1
-                            const authRate = inputs.billingAuthRateOnStripe || 0
-                            const authRevenue =
-                              monthlyRevenue * authRate * ((1 - Math.pow(authRate, paymentsPerYear)) / (1 - authRate))
-                            return fc(authRevenue, inputs)
-                          })()}
-                        </div>
-                        <div className="text-right py-1">
-                          {(() => {
-                            const monthlyRevenue =
-                              (inputs.annualRevenue * inputs.recurringRevenueFraction) /
-                              (inputs.subscriptionFrequency === "Monthly"
-                                ? 12
-                                : inputs.subscriptionFrequency === "Quarterly"
-                                  ? 4
-                                  : inputs.subscriptionFrequency === "Semi-Annual"
-                                    ? 2
-                                    : 1)
-                            const paymentsPerYear =
-                              inputs.subscriptionFrequency === "Monthly"
-                                ? 12
-                                : inputs.subscriptionFrequency === "Quarterly"
-                                  ? 4
-                                  : inputs.subscriptionFrequency === "Semi-Annual"
-                                    ? 2
-                                    : 1
-                            const authRate = inputs.billingAuthRateOnStripe || 0
-                            const retriesRate =
-                              authRate + (1 - authRate) * (inputs.stripeFailedPaymentRecoveryRate || 0)
-
-                            const authRevenue =
-                              monthlyRevenue * authRate * ((1 - Math.pow(authRate, paymentsPerYear)) / (1 - authRate))
-                            const totalUpToRetries =
-                              monthlyRevenue *
-                              retriesRate *
-                              ((1 - Math.pow(retriesRate, paymentsPerYear)) / (1 - retriesRate))
-
-                            return fc(totalUpToRetries - authRevenue, inputs)
-                          })()}
-                        </div>
-                        <div className="text-right py-1">
-                          {(() => {
-                            const monthlyRevenue =
-                              (inputs.annualRevenue * inputs.recurringRevenueFraction) /
-                              (inputs.subscriptionFrequency === "Monthly"
-                                ? 12
-                                : inputs.subscriptionFrequency === "Quarterly"
-                                  ? 4
-                                  : inputs.subscriptionFrequency === "Semi-Annual"
-                                    ? 2
-                                    : 1)
-                            const paymentsPerYear =
-                              inputs.subscriptionFrequency === "Monthly"
-                                ? 12
-                                : inputs.subscriptionFrequency === "Quarterly"
-                                  ? 4
-                                  : inputs.subscriptionFrequency === "Semi-Annual"
-                                    ? 2
-                                    : 1
-                            const authRate = inputs.billingAuthRateOnStripe || 0
-                            const retriesRate =
-                              authRate + (1 - authRate) * (inputs.stripeFailedPaymentRecoveryRate || 0)
-                            const manualRate =
-                              retriesRate +
-                              (1 - authRate) *
-                                (1 - (inputs.stripeFailedPaymentRecoveryRate || 0)) *
-                                (inputs.targetManualRecoveryRate || 0)
-
-                            const authRevenue =
-                              monthlyRevenue * authRate * ((1 - Math.pow(authRate, paymentsPerYear)) / (1 - authRate))
-                            const totalUpToRetries =
-                              monthlyRevenue *
-                              retriesRate *
-                              ((1 - Math.pow(retriesRate, paymentsPerYear)) / (1 - retriesRate))
-                            const totalUpToManual =
-                              monthlyRevenue *
-                              manualRate *
-                              ((1 - Math.pow(manualRate, paymentsPerYear)) / (1 - manualRate))
-
-                            return fc(totalUpToManual - totalUpToRetries, inputs)
-                          })()}
-                        </div>
-                      </div>
-
-                      <h5 className="font-bold mt-6 mb-3 text-gray-800">Cumulative Payment Success Rate</h5>
-                      <div className="grid grid-cols-4 gap-x-3">
-                        <div className="font-semibold text-gray-700">Scenario</div>
-                        <div className="font-semibold text-right text-gray-700">Auth</div>
-                        <div className="font-semibold text-right text-gray-700">Retries</div>
-                        <div className="font-semibold text-right text-gray-700">Manual</div>
-
-                        <div className="py-1">Zero Churn</div>
-                        <div className="text-right py-1">100.00%</div>
-                        <div className="text-right py-1">100.00%</div>
-                        <div className="text-right py-1">100.00%</div>
-
-                        <div className="py-1">Current Projection</div>
+                        <div className="py-1">Auth Rate</div>
                         <div className="text-right py-1">{formatPercentage(inputs.billingCurrentAuthRate || 0)}</div>
-                        <div className="text-right py-1">
-                          {formatPercentage(
-                            (inputs.billingCurrentAuthRate || 0) +
-                              (1 - (inputs.billingCurrentAuthRate || 0)) *
-                                (inputs.currentFailedPaymentRecoveryRate || 0),
-                          )}
-                        </div>
-                        <div className="text-right py-1">
-                          {formatPercentage(
-                            (inputs.billingCurrentAuthRate || 0) +
-                              (1 - (inputs.billingCurrentAuthRate || 0)) *
-                                (inputs.currentFailedPaymentRecoveryRate || 0) +
-                              (1 - (inputs.billingCurrentAuthRate || 0)) *
-                                (1 - (inputs.currentFailedPaymentRecoveryRate || 0)) *
-                                (inputs.currentManualRecoveryRate || 0),
-                          )}
-                        </div>
-
-                        <div className="py-1">Target (Auth Uplift)</div>
                         <div className="text-right py-1">{formatPercentage(inputs.billingAuthRateOnStripe || 0)}</div>
-                        <div className="text-right py-1">
-                          {formatPercentage(
-                            (inputs.billingAuthRateOnStripe || 0) +
-                              (1 - (inputs.billingAuthRateOnStripe || 0)) *
-                                (inputs.currentFailedPaymentRecoveryRate || 0),
-                          )}
-                        </div>
-                        <div className="text-right py-1">
-                          {formatPercentage(
-                            (inputs.billingAuthRateOnStripe || 0) +
-                              (1 - (inputs.billingAuthRateOnStripe || 0)) *
-                                (inputs.currentFailedPaymentRecoveryRate || 0) +
-                              (1 - (inputs.billingAuthRateOnStripe || 0)) *
-                                (1 - (inputs.currentFailedPaymentRecoveryRate || 0)) *
-                                (inputs.currentManualRecoveryRate || 0),
-                          )}
-                        </div>
+                        <div className="text-right py-1 text-green-600">{formatPercentage((inputs.billingAuthRateOnStripe || 0) - (inputs.billingCurrentAuthRate || 0))}</div>
 
-                        <div className="py-1">Target (Auth + Recovery Uplift)</div>
-                        <div className="text-right py-1">{formatPercentage(inputs.billingAuthRateOnStripe || 0)}</div>
-                        <div className="text-right py-1">
-                          {formatPercentage(
-                            (inputs.billingAuthRateOnStripe || 0) +
-                              (1 - (inputs.billingAuthRateOnStripe || 0)) *
-                                (inputs.stripeFailedPaymentRecoveryRate || 0),
-                          )}
-                        </div>
-                        <div className="text-right py-1">
-                          {formatPercentage(
-                            (inputs.billingAuthRateOnStripe || 0) +
-                              (1 - (inputs.billingAuthRateOnStripe || 0)) *
-                                (inputs.stripeFailedPaymentRecoveryRate || 0) +
-                              (1 - (inputs.billingAuthRateOnStripe || 0)) *
-                                (1 - (inputs.stripeFailedPaymentRecoveryRate || 0)) *
-                                (inputs.targetManualRecoveryRate || 0),
-                          )}
-                        </div>
+                        <div className="py-1">Recovery Ratio</div>
+                        <div className="text-right py-1">{formatPercentage(inputs.currentFailedPaymentRecoveryRate || 0)}</div>
+                        <div className="text-right py-1">{formatPercentage(inputs.stripeFailedPaymentRecoveryRate || 0)}</div>
+                        <div className="text-right py-1 text-green-600">{formatPercentage((inputs.stripeFailedPaymentRecoveryRate || 0) - (inputs.currentFailedPaymentRecoveryRate || 0))}</div>
+
+                        <div className="py-1">Payment Success Rate (PSR)</div>
+                        <div className="text-right py-1">{formatPercentage(results.billing.currentPSR || 0)}</div>
+                        <div className="text-right py-1">{formatPercentage(results.billing.stripePSR || 0)}</div>
+                        <div className="text-right py-1 text-green-600">{formatPercentage((results.billing.stripePSR || 0) - (results.billing.currentPSR || 0))}</div>
+
+                        <div className="py-1">Involuntary Churn / Year</div>
+                        <div className="text-right py-1">{formatPercentage(results.billing.currentInvoluntaryChurnYearly || 0)}</div>
+                        <div className="text-right py-1">{formatPercentage(results.billing.stripeInvoluntaryChurnYearly || 0)}</div>
+                        <div className="text-right py-1 text-green-600">{formatPercentage((results.billing.currentInvoluntaryChurnYearly || 0) - (results.billing.stripeInvoluntaryChurnYearly || 0))}</div>
                       </div>
+                      <h5 className="font-bold mt-6 mb-3 text-gray-800">Revenue Impact</h5>
+                      <div className="grid grid-cols-3 gap-x-3">
+                        <div className="font-semibold text-gray-700">Metric</div>
+                        <div className="font-semibold text-right text-gray-700">MRR</div>
+                        <div className="font-semibold text-right text-gray-700">ARR</div>
+
+                        <div className="py-1">Monthly Recurring Revenue</div>
+                        <div className="text-right py-1">{fc(results.billing.monthlyRecurringRevenue || 0, inputs)}</div>
+                        <div className="text-right py-1">{fc((results.billing.monthlyRecurringRevenue || 0) * 12, inputs)}</div>
+
+                        <div className="py-1">At Risk (Current)</div>
+                        <div className="text-right py-1">{fc((results.billing.atRiskARRCurrent || 0) / 12, inputs)}</div>
+                        <div className="text-right py-1">{fc(results.billing.atRiskARRCurrent || 0, inputs)}</div>
+
+                        <div className="py-1">At Risk (Stripe)</div>
+                        <div className="text-right py-1">{fc((results.billing.atRiskARRStripe || 0) / 12, inputs)}</div>
+                        <div className="text-right py-1">{fc(results.billing.atRiskARRStripe || 0, inputs)}</div>
+
+                        <div className="py-1 font-semibold text-green-700">Total Uplift</div>
+                        <div className="text-right py-1 font-semibold text-green-700">{fc(results.billing.revenue / 12, inputs)}</div>
+                        <div className="text-right py-1 font-semibold text-green-700">{fc(results.billing.revenue, inputs)}</div>
+                      </div>
+
                     </div>
                   )}
                 </div>

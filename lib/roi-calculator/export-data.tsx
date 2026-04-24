@@ -58,17 +58,12 @@ export function buildExportData(
     FRAUD_BLOCK: inputs.fraudBlockRate || 0,
     FRAUD_BLOCK_RED: inputs.fraudBlockReduction || 0,
 
-    // Billing Recovery
+    // Billing Recovery (simplified)
     REC_REV_FRAC: inputs.recurringRevenueFraction || 0,
-    REC_FREQ: inputs.subscriptionFrequency || "Monthly",
     C_REC: formatPercentage(inputs.currentFailedPaymentRecoveryRate || 0),
     S_REC: formatPercentage(inputs.stripeFailedPaymentRecoveryRate || 0),
     CAUTHBIL: formatPercentage(inputs.billingCurrentAuthRate || 0),
     SAUTHBIL: formatPercentage(inputs.billingAuthRateOnStripe || 0),
-    MANUAL_RECOVERY_C: formatPercentage(inputs.currentManualRecoveryRate || 0),
-    MANUAL_RECOVERY_S: formatPercentage(inputs.targetManualRecoveryRate || 0),
-    COST_MANUAL: inputs.costPerManualRecovery || 0,
-    SUB_AOV: inputs.subscriptionAOV || 0,
 
     // SCA
     SCA_C_ATT: formatPercentage(inputs.SCACurrentAuthentication || 0),
@@ -127,9 +122,6 @@ export function buildExportData(
     REV_REC_AUTH: formatCurrency(results.billing.authAttribution, inputs),
     REV_REC_BILLING: formatCurrency(results.billing.recoveryAttribution, inputs),
     REV_REC: formatPercentage(inputs.recurringRevenueFraction || 0),
-    MANUAL_RECOVERY: formatPercentage(inputs.currentManualRecoveryRate || 0),
-    MANUAL_COST: formatCurrency(inputs.costPerManualRecovery || 0, inputs),
-    BILLING_AOV: formatCurrency(inputs.subscriptionAOV || 0, inputs),
 
     // SCA (formatted)
     SCA_C_ATT_FMT: formatPercentage(inputs.SCACurrentAuthentication || 0),

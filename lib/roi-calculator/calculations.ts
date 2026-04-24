@@ -5,9 +5,6 @@ export interface BillingScenario {
   revenue: number
   fullyLoadedAuthRate: number
   periodEndRate: number
-  authRevenue?: number
-  retriesRevenue?: number
-  manualRevenue?: number
 }
 
 export interface ROIResults {
@@ -27,10 +24,16 @@ export interface ROIResults {
     costSavings: number
     authAttribution: number
     recoveryAttribution: number
-    scenario_zero_churn: BillingScenario
     scenario_A: BillingScenario
-    scenario_B: BillingScenario
     scenario_C: BillingScenario
+    // New billing metrics
+    currentPSR: number
+    stripePSR: number
+    currentInvoluntaryChurnYearly: number
+    stripeInvoluntaryChurnYearly: number
+    atRiskARRCurrent: number
+    atRiskARRStripe: number
+    monthlyRecurringRevenue: number
   }
   threeDS: {
     revenue: number
@@ -73,15 +76,10 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
     fraudBlockRate,
     fraudBlockReduction,
     recurringRevenueFraction,
-    subscriptionFrequency,
     currentFailedPaymentRecoveryRate,
     stripeFailedPaymentRecoveryRate,
     billingCurrentAuthRate,
     billingAuthRateOnStripe,
-    currentManualRecoveryRate,
-    targetManualRecoveryRate,
-    costPerManualRecovery,
-    subscriptionAOV,
     SCAPIVSubjectToSCA,
     SCACurrentAuthentication,
     SCACurrentSuccess,
@@ -127,104 +125,54 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const fraudRevenueGain = fraudBlockRevenueRecovered
   const fraudProfitGain = fraudBlockRevenueRecovered + disputeCostSavings + fraudLossPrevented
 
-  // 4. Billing Revenue Recovery
-  const billingEventsMap: Record<string, number> = { Monthly: 12, Quarterly: 4, "Semi-Annual": 2, Annual: 1 }
-  const billingEventsPerYear = billingEventsMap[subscriptionFrequency] || 12
+  // 4. Billing Revenue Recovery (simplified - always monthly)
   const recurringRevenueBase = annualRevenue * recurringRevenueFraction
+  const monthlyRecurringRevenue = recurringRevenueBase / 12
 
-  const monthlyRecurringRevenue = recurringRevenueBase / billingEventsPerYear
+  // Payment Success Rate (PSR) = Auth Rate + (1 - Auth Rate) * Recovery Ratio
+  const currentPSR = billingCurrentAuthRate + (1 - billingCurrentAuthRate) * currentFailedPaymentRecoveryRate
+  const stripePSR = billingAuthRateOnStripe + (1 - billingAuthRateOnStripe) * stripeFailedPaymentRecoveryRate
 
-  const calculateBillingScenario = (authRate: number, scheduledRecoveryRate: number, manualRecoveryRate = 0): BillingScenario => {
-    const cumulativeAuthRate = authRate
-    const cumulativeRetriesRate = authRate + (1 - authRate) * scheduledRecoveryRate
-    const cumulativeManualRate =
-      authRate +
-      (1 - authRate) * scheduledRecoveryRate +
-      (1 - authRate) * (1 - scheduledRecoveryRate) * manualRecoveryRate
+  // Failed Payments / month = 1 - PSR
+  const currentFailedPaymentsMonthly = 1 - currentPSR
+  const stripeFailedPaymentsMonthly = 1 - stripePSR
 
-    const fullyLoadedAuthRate = cumulativeManualRate
-    const periodEndRate = fullyLoadedAuthRate === 1 ? 1 : Math.pow(fullyLoadedAuthRate, billingEventsPerYear)
+  // Involuntary Churn / year = 1 - (1 - monthly churn)^12
+  const currentInvoluntaryChurnYearly = 1 - Math.pow(currentPSR, 12)
+  const stripeInvoluntaryChurnYearly = 1 - Math.pow(stripePSR, 12)
 
-    const authRevenue =
-      cumulativeAuthRate === 1
-        ? monthlyRecurringRevenue * billingEventsPerYear
-        : monthlyRecurringRevenue *
-          cumulativeAuthRate *
-          ((1 - Math.pow(cumulativeAuthRate, billingEventsPerYear)) / (1 - cumulativeAuthRate))
+  // At Risk Revenue (Current) = MRR * Failed Payments rate, annualized
+  const atRiskMRRCurrent = monthlyRecurringRevenue * currentFailedPaymentsMonthly
+  const atRiskARRCurrent = atRiskMRRCurrent * 12
+  const atRiskMRRStripe = monthlyRecurringRevenue * stripeFailedPaymentsMonthly
+  const atRiskARRStripe = atRiskMRRStripe * 12
 
-    const retriesRevenueCumulative =
-      cumulativeRetriesRate === 1
-        ? monthlyRecurringRevenue * billingEventsPerYear
-        : monthlyRecurringRevenue *
-          cumulativeRetriesRate *
-          ((1 - Math.pow(cumulativeRetriesRate, billingEventsPerYear)) / (1 - cumulativeRetriesRate))
-    const retriesRevenue = retriesRevenueCumulative - authRevenue
+  // Total Uplift = At Risk Current - At Risk Stripe
+  const totalBillingUpliftARR = tabsEnabled.billing ? (atRiskARRCurrent - atRiskARRStripe) * pivCardsPercentage : 0
 
-    const manualRevenueCumulative =
-      cumulativeManualRate === 1
-        ? monthlyRecurringRevenue * billingEventsPerYear
-        : monthlyRecurringRevenue *
-          cumulativeManualRate *
-          ((1 - Math.pow(cumulativeManualRate, billingEventsPerYear)) / (1 - cumulativeManualRate))
-    const manualRevenue = manualRevenueCumulative - authRevenue - retriesRevenue
+  // Attribution: Auth Uplift vs Recovery Uplift
+  const psrDiff = stripePSR - currentPSR
+  const authRateDiff = billingAuthRateOnStripe - billingCurrentAuthRate
+  const authUpliftFraction = psrDiff > 0 ? authRateDiff / psrDiff : 0.5
 
-    const revenue = manualRevenueCumulative
+  const billingAuthAttribution = totalBillingUpliftARR * Math.min(1, Math.max(0, authUpliftFraction))
+  const billingRecoveryAttribution = totalBillingUpliftARR - billingAuthAttribution
 
-    return {
-      revenue,
-      fullyLoadedAuthRate,
-      periodEndRate,
-      authRevenue,
-      retriesRevenue,
-      manualRevenue,
-    }
-  }
-
-  const billing_scenario_zero_churn: BillingScenario = {
-    revenue: recurringRevenueBase,
-    fullyLoadedAuthRate: 1.0,
-    periodEndRate: 1.0,
-  }
-
-  const billing_scenario_A = calculateBillingScenario(
-    billingCurrentAuthRate,
-    currentFailedPaymentRecoveryRate,
-    currentManualRecoveryRate || 0
-  )
-
-  const billing_scenario_B = calculateBillingScenario(
-    billingAuthRateOnStripe,
-    currentFailedPaymentRecoveryRate,
-    currentManualRecoveryRate || 0
-  )
-
-  const billing_scenario_C = calculateBillingScenario(
-    billingAuthRateOnStripe,
-    stripeFailedPaymentRecoveryRate,
-    targetManualRecoveryRate || 0
-  )
-
-  const manualRecoveryCostSavings =
-    tabsEnabled.billing && subscriptionAOV > 0 && costPerManualRecovery > 0
-      ? (() => {
-          const currentManualRecoveryRevenue = billing_scenario_A.manualRevenue || 0
-          const targetManualRecoveryRevenue = billing_scenario_C.manualRevenue || 0
-          const manualRevenueReduction = currentManualRecoveryRevenue - targetManualRecoveryRevenue
-          const costSavings = (manualRevenueReduction / subscriptionAOV) * costPerManualRecovery
-          return Math.max(0, costSavings)
-        })()
-      : 0
-
-  const billingRevenueGain = tabsEnabled.billing
-  ? (billing_scenario_C.revenue - billing_scenario_A.revenue) *
-    pivCardsPercentage
-  : 0
+  const billingRevenueGain = totalBillingUpliftARR
   const billingProfitGain = billingRevenueGain
+  const billingProfitGainWithCostSavings = billingProfitGain // No manual recovery cost savings anymore
 
-  const billingAuthAttribution = (billing_scenario_B.revenue - billing_scenario_A.revenue) * pivCardsPercentage
-  const billingRecoveryAttribution = (billing_scenario_C.revenue - billing_scenario_B.revenue) * pivCardsPercentage
-
-  const billingProfitGainWithCostSavings = billingProfitGain + manualRecoveryCostSavings
+  // Scenario objects for UI compatibility
+  const billing_scenario_A: BillingScenario = {
+    revenue: recurringRevenueBase * (1 - currentInvoluntaryChurnYearly),
+    fullyLoadedAuthRate: currentPSR,
+    periodEndRate: Math.pow(currentPSR, 12),
+  }
+  const billing_scenario_C: BillingScenario = {
+    revenue: recurringRevenueBase * (1 - stripeInvoluntaryChurnYearly),
+    fullyLoadedAuthRate: stripePSR,
+    periodEndRate: Math.pow(stripePSR, 12),
+  }
 
   // Network Cost Savings from Auth Boost (calculated here after billing is computed)
   // Formula: networkCostSavingsRate x [(PIV x pivCardsPercentage) + authRevenueGain + billingRevenueGain]
@@ -277,13 +225,19 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
     billing: {
       revenue: billingRevenueGain,
       profit: billingProfitGainWithCostSavings,
-      costSavings: manualRecoveryCostSavings,
+      costSavings: 0, // Manual recovery removed
       authAttribution: billingAuthAttribution,
       recoveryAttribution: billingRecoveryAttribution,
-      scenario_zero_churn: billing_scenario_zero_churn,
       scenario_A: billing_scenario_A,
-      scenario_B: billing_scenario_B,
       scenario_C: billing_scenario_C,
+      // New billing metrics for UI
+      currentPSR,
+      stripePSR,
+      currentInvoluntaryChurnYearly,
+      stripeInvoluntaryChurnYearly,
+      atRiskARRCurrent,
+      atRiskARRStripe,
+      monthlyRecurringRevenue,
     },
     threeDS: {
       revenue: SCARevenueGain,

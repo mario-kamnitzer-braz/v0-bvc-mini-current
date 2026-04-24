@@ -286,14 +286,8 @@ export const prepareTabDataForExport = (
       }
       if (calculations.billing?.profit) {
         metrics.push({
-          label: "Gross Profit Impact",
+          label: "Revenue Uplift",
           value: formatCurrency(calculations.billing.profit, currency),
-        })
-      }
-      if (inputs?.subscriptionFrequency) {
-        metrics.push({
-          label: "Subscription Frequency",
-          value: inputs.subscriptionFrequency,
         })
       }
       break

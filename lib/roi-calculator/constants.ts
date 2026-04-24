@@ -82,17 +82,12 @@ export const DEFAULT_INPUTS = {
   hoursPerDispute: 2,
   fteCostPerHour: 30,
 
-  // Billing Recovery
+  // Billing Recovery (simplified - always monthly)
   recurringRevenueFraction: 0.95,
-  subscriptionFrequency: "Monthly",
   currentFailedPaymentRecoveryRate: 0.3,
   stripeFailedPaymentRecoveryRate: 0.3,
   billingCurrentAuthRate: 0.9,
   billingAuthRateOnStripe: 0.91,
-  currentManualRecoveryRate: 0,
-  targetManualRecoveryRate: 0,
-  costPerManualRecovery: 25,
-  subscriptionAOV: 150,
 
   // SCA (formerly 3DS) Conversion
   SCAPIVSubjectToSCA: 1.0,
@@ -106,13 +101,7 @@ export const DEFAULT_INPUTS = {
 
 export type ROIInputs = typeof DEFAULT_INPUTS
 
-// Subscription frequency options
-export const SUBSCRIPTION_OPTIONS = [
-  { value: "Weekly", label: "Weekly" },
-  { value: "Monthly", label: "Monthly" },
-  { value: "Quarterly", label: "Quarterly" },
-  { value: "Yearly", label: "Yearly" },
-]
+
 
 // Currency options
 export const CURRENCY_OPTIONS = [
