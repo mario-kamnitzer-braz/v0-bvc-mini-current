@@ -154,10 +154,28 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   const [zapierExportLoading, setZapierExportLoading] = useState(false)
   const [activeSection, setActiveSection] = useState(initialSection)
   const [activeTab, setActiveTab] = useState("summary") // kept for ROI Mini internal tabs only
+  
+  // Checkout breakdown states
+  const [showCheckoutRevBreakdown, setShowCheckoutRevBreakdown] = useState(false)
+  const [showCheckoutGPBreakdown, setShowCheckoutGPBreakdown] = useState(false)
+  
+  // Auth breakdown states
   const [showAuthBreakdown, setShowAuthBreakdown] = useState(false)
+  const [showRevBreakdown, setShowRevBreakdown] = useState(false)
+  const [showNCSBreakdown, setShowNCSBreakdown] = useState(false)
+  const [showGPBreakdown, setShowGPBreakdown] = useState(false)
+  
+  // Fraud breakdown states
+  const [showFraudDCSBreakdown, setShowFraudDCSBreakdown] = useState(false)
+  const [showFraudFLPBreakdown, setShowFraudFLPBreakdown] = useState(false)
+  const [showFraudRRBreakdown, setShowFraudRRBreakdown] = useState(false)
+  const [showFraudGPBreakdown, setShowFraudGPBreakdown] = useState(false)
+  
+  // Billing breakdown states
   const [showBillingAuthBreakdown, setShowBillingAuthBreakdown] = useState(false)
   const [showBillingRecoveryBreakdown, setShowBillingRecoveryBreakdown] = useState(false)
 
+  // SCA breakdown states
   const [showSCAUpliftBreakdown, setShowSCAUpliftBreakdown] = useState(false)
   const [showSCARevBreakdown, setShowSCARevBreakdown] = useState(false)
   const [showSCAGPBreakdown, setShowSCAGPBreakdown] = useState(false)
