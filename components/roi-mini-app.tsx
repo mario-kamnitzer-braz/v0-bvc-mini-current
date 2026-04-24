@@ -1455,11 +1455,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   tooltip="The portion of your total revenue that comes from subscriptions or recurring payments."
                 />
                 <InputGroup
-                  label="Subscription AOV"
+                  label="AOV (Subscription)"
                   value={getInputValue("subscriptionAOV")}
                   onChange={(e) => handleInputChange(e, "subscriptionAOV")}
                   isPercentage={false}
-                  tooltip="Average subscription order value per billing cycle. Used to calculate default number of subscribers."
+                  tooltip="Average Order Value per subscription billing cycle. Used to auto-calculate Number of Subscribers: PIV × %Recurring / AOV / 12."
                 />
                 <InputGroup
                   label="Average Customer Lifetime (months)"
