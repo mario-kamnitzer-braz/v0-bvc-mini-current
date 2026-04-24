@@ -161,7 +161,8 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
     ? (failedPaymentPool - billingAuthAttribution) * (stripeFailedPaymentRecoveryRate - currentFailedPaymentRecoveryRate)
     : 0
 
-  const billingRevenueGain = totalBillingUpliftARR
+  // Incremental Revenue = Auth Uplift + Recovery Uplift
+  const billingRevenueGain = billingAuthAttribution + billingRecoveryAttribution
   const billingProfitGain = billingRevenueGain
   const billingProfitGainWithCostSavings = billingProfitGain // No manual recovery cost savings anymore
 
