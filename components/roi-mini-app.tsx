@@ -153,26 +153,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   const [userEmail, setUserEmail] = useState("")
   const [activeSection, setActiveSection] = useState(initialSection)
   const [activeTab, setActiveTab] = useState("summary") // kept for ROI Mini internal tabs only
-  const [showBillingCalculations, setShowBillingCalculations] = useState(false)
-
-  const [zapierExportLoading, setZapierExportLoading] = useState(false)
-  // const [userEmail, setUserEmail] = useState("") // Removed this line as it's now handled above
-  const [caseStudyUserName, setCaseStudyUserName] = useState("")
-  const [caseStudyMetric, setCaseStudyMetric] = useState("conversion")
-  const [caseStudyGeography, setCaseStudyGeography] = useState("Global")
-  const [caseStudyIndustry, setCaseStudyIndustry] = useState("")
-
-
-  const [showAuthBreakdown, setShowAuthBreakdown] = useState(false)
-  const [showCheckoutRevBreakdown, setShowCheckoutRevBreakdown] = useState(false)
-  const [showCheckoutGPBreakdown, setShowCheckoutGPBreakdown] = useState(false)
-  const [showRevBreakdown, setShowRevBreakdown] = useState(false)
-  const [showNCSBreakdown, setShowNCSBreakdown] = useState(false)
-  const [showGPBreakdown, setShowGPBreakdown] = useState(false)
-  const [showFraudDCSBreakdown, setShowFraudDCSBreakdown] = useState(false)
-  const [showFraudFLPBreakdown, setShowFraudFLPBreakdown] = useState(false)
-  const [showFraudRRBreakdown, setShowFraudRRBreakdown] = useState(false)
-  const [showFraudGPBreakdown, setShowFraudGPBreakdown] = useState(false)
   const [showBillingAuthBreakdown, setShowBillingAuthBreakdown] = useState(false)
   const [showBillingRecoveryBreakdown, setShowBillingRecoveryBreakdown] = useState(false)
 
@@ -1612,74 +1592,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     </div>
                   </div>
 
-                </div>
-
-                <div className="mt-6">
-                  <button
-                    onClick={() => setShowBillingCalculations(!showBillingCalculations)}
-                    className="text-indigo-600 hover:text-indigo-800 text-sm font-semibold flex items-center transition-colors duration-200 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 rounded-lg"
-                  >
-                    {showBillingCalculations ? (
-                      <ChevronUp size={16} className="mr-1" />
-                    ) : (
-                      <ChevronDown size={16} className="mr-1" />
-                    )}
-                    {showBillingCalculations ? "Hide Calculations" : "Show Calculations"}
-                  </button>
-                  {showBillingCalculations && (
-                    <div className="mt-4 p-4 bg-gradient-to-r from-gray-50 to-blue-50 rounded-xl text-xs border border-gray-200">
-                      <h5 className="font-bold mb-3 text-gray-800">Payment Success Metrics</h5>
-                      <div className="grid grid-cols-4 gap-x-3 mb-4">
-                        <div className="font-semibold text-gray-700">Metric</div>
-                        <div className="font-semibold text-right text-gray-700">Current</div>
-                        <div className="font-semibold text-right text-gray-700">Stripe</div>
-                        <div className="font-semibold text-right text-gray-700">Uplift</div>
-
-                        <div className="py-1">Auth Rate</div>
-                        <div className="text-right py-1">{formatPercentage(inputs.billingCurrentAuthRate || 0)}</div>
-                        <div className="text-right py-1">{formatPercentage(inputs.billingAuthRateOnStripe || 0)}</div>
-                        <div className="text-right py-1 text-green-600">{formatPercentage((inputs.billingAuthRateOnStripe || 0) - (inputs.billingCurrentAuthRate || 0))}</div>
-
-                        <div className="py-1">Recovery Ratio</div>
-                        <div className="text-right py-1">{formatPercentage(inputs.currentFailedPaymentRecoveryRate || 0)}</div>
-                        <div className="text-right py-1">{formatPercentage(inputs.stripeFailedPaymentRecoveryRate || 0)}</div>
-                        <div className="text-right py-1 text-green-600">{formatPercentage((inputs.stripeFailedPaymentRecoveryRate || 0) - (inputs.currentFailedPaymentRecoveryRate || 0))}</div>
-
-                        <div className="py-1">Payment Success Rate (PSR)</div>
-                        <div className="text-right py-1">{formatPercentage(results.billing.currentPSR || 0)}</div>
-                        <div className="text-right py-1">{formatPercentage(results.billing.stripePSR || 0)}</div>
-                        <div className="text-right py-1 text-green-600">{formatPercentage((results.billing.stripePSR || 0) - (results.billing.currentPSR || 0))}</div>
-
-                        <div className="py-1">Involuntary Churn / Year</div>
-                        <div className="text-right py-1">{formatPercentage(results.billing.currentInvoluntaryChurnYearly || 0)}</div>
-                        <div className="text-right py-1">{formatPercentage(results.billing.stripeInvoluntaryChurnYearly || 0)}</div>
-                        <div className="text-right py-1 text-green-600">{formatPercentage((results.billing.currentInvoluntaryChurnYearly || 0) - (results.billing.stripeInvoluntaryChurnYearly || 0))}</div>
-                      </div>
-                      <h5 className="font-bold mt-6 mb-3 text-gray-800">Revenue Impact</h5>
-                      <div className="grid grid-cols-3 gap-x-3">
-                        <div className="font-semibold text-gray-700">Metric</div>
-                        <div className="font-semibold text-right text-gray-700">MRR</div>
-                        <div className="font-semibold text-right text-gray-700">ARR</div>
-
-                        <div className="py-1">Monthly Recurring Revenue</div>
-                        <div className="text-right py-1">{fc(results.billing.monthlyRecurringRevenue || 0, inputs)}</div>
-                        <div className="text-right py-1">{fc((results.billing.monthlyRecurringRevenue || 0) * 12, inputs)}</div>
-
-                        <div className="py-1">At Risk (Current)</div>
-                        <div className="text-right py-1">{fc((results.billing.atRiskARRCurrent || 0) / 12, inputs)}</div>
-                        <div className="text-right py-1">{fc(results.billing.atRiskARRCurrent || 0, inputs)}</div>
-
-                        <div className="py-1">At Risk (Stripe)</div>
-                        <div className="text-right py-1">{fc((results.billing.atRiskARRStripe || 0) / 12, inputs)}</div>
-                        <div className="text-right py-1">{fc(results.billing.atRiskARRStripe || 0, inputs)}</div>
-
-                        <div className="py-1 font-semibold text-green-700">Total Uplift</div>
-                        <div className="text-right py-1 font-semibold text-green-700">{fc(results.billing.revenue / 12, inputs)}</div>
-                        <div className="text-right py-1 font-semibold text-green-700">{fc(results.billing.revenue, inputs)}</div>
-                      </div>
-
-                    </div>
-                  )}
                 </div>
 
                 {/* removed CaseStudySearch component from billing tab */}
