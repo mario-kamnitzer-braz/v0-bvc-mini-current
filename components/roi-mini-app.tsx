@@ -154,6 +154,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   const [zapierExportLoading, setZapierExportLoading] = useState(false)
   const [activeSection, setActiveSection] = useState(initialSection)
   const [activeTab, setActiveTab] = useState("summary") // kept for ROI Mini internal tabs only
+  const [showAuthBreakdown, setShowAuthBreakdown] = useState(false)
   const [showBillingAuthBreakdown, setShowBillingAuthBreakdown] = useState(false)
   const [showBillingRecoveryBreakdown, setShowBillingRecoveryBreakdown] = useState(false)
 
