@@ -173,8 +173,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   const [showFraudFLPBreakdown, setShowFraudFLPBreakdown] = useState(false)
   const [showFraudRRBreakdown, setShowFraudRRBreakdown] = useState(false)
   const [showFraudGPBreakdown, setShowFraudGPBreakdown] = useState(false)
-  const [showBillingRevBreakdown, setShowBillingRevBreakdown] = useState(false)
-
+  const [showBillingAuthBreakdown, setShowBillingAuthBreakdown] = useState(false)
+  const [showBillingRecoveryBreakdown, setShowBillingRecoveryBreakdown] = useState(false)
 
   const [showSCAUpliftBreakdown, setShowSCAUpliftBreakdown] = useState(false)
   const [showSCARevBreakdown, setShowSCARevBreakdown] = useState(false)
@@ -1517,50 +1517,87 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-2">
                         <span className="font-medium text-gray-700">Incremental Revenue</span>
-                        {tabsEnabled.billing && (
-                          <button
-                            type="button"
-                            onClick={() => setShowBillingRevBreakdown((v) => !v)}
-                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showBillingRevBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
-                          >?</button>
-                        )}
                       </div>
                       <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
                         {tabsEnabled.billing ? fc(results.billing.revenue, inputs) : "$0 (Disabled)"}
                       </p>
                     </div>
-                    {/* Sub-items always visible */}
-                    <div className="mt-2 ml-4 space-y-1">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-500">— Attributed to Auth Rate Increase</span>
-                        <span suppressHydrationWarning className="font-medium text-gray-700">{tabsEnabled.billing ? fc(results.billing.authAttribution, inputs) : "$0"}</span>
+                    {/* Sub-items with individual breakdowns */}
+                    <div className="mt-2 ml-4 space-y-2">
+                      {/* Auth Rate Uplift */}
+                      <div>
+                        <div className="flex justify-between text-sm items-center">
+                          <div className="flex items-center gap-2">
+                            <span className="text-gray-500">— Attributed to Auth Rate Increase</span>
+                            {tabsEnabled.billing && (
+                              <button
+                                type="button"
+                                onClick={() => setShowBillingAuthBreakdown((v) => !v)}
+                                className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showBillingAuthBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                              >?</button>
+                            )}
+                          </div>
+                          <span suppressHydrationWarning className="font-medium text-gray-700">{tabsEnabled.billing ? fc(results.billing.authAttribution, inputs) : "$0"}</span>
+                        </div>
+                        {showBillingAuthBreakdown && tabsEnabled.billing && (
+                          <div className="mt-2 bg-gray-50 border border-gray-200 rounded-lg p-3">
+                            <h4 className="font-semibold text-gray-800 text-xs mb-2 border-b border-gray-200 pb-1">Auth Rate Uplift Calculation</h4>
+                            <div className="space-y-1.5 text-xs">
+                              <div className="flex justify-between"><span className="text-gray-600">PIV (Annual Revenue)</span><span className="font-medium text-gray-800">{fc(inputs.annualRevenue || 0, inputs)}</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x % Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(1)}%</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x % Recurring Billing</span><span className="font-medium text-gray-800">{((inputs.recurringRevenueFraction || 0) * 100).toFixed(1)}%</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">/ Current Auth Rate</span><span className="font-medium text-gray-800">{((inputs.billingCurrentAuthRate || 0) * 100).toFixed(2)}%</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x (Target Auth Rate - Current Auth Rate)</span><span className="font-medium text-gray-800">{(((inputs.billingAuthRateOnStripe || 0) - (inputs.billingCurrentAuthRate || 0)) * 100).toFixed(2)}%</span></div>
+                              <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                                <span className="font-semibold text-indigo-800">= Auth Rate Uplift</span>
+                                <span className="font-bold text-indigo-600">{fc(results.billing.authAttribution, inputs)}</span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-500">— Attributed to Billing Recovery</span>
-                        <span suppressHydrationWarning className="font-medium text-gray-700">{tabsEnabled.billing ? fc(results.billing.recoveryAttribution, inputs) : "$0"}</span>
+                      {/* Billing Recovery Uplift */}
+                      <div>
+                        <div className="flex justify-between text-sm items-center">
+                          <div className="flex items-center gap-2">
+                            <span className="text-gray-500">— Attributed to Billing Recovery</span>
+                            {tabsEnabled.billing && (
+                              <button
+                                type="button"
+                                onClick={() => setShowBillingRecoveryBreakdown((v) => !v)}
+                                className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showBillingRecoveryBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                              >?</button>
+                            )}
+                          </div>
+                          <span suppressHydrationWarning className="font-medium text-gray-700">{tabsEnabled.billing ? fc(results.billing.recoveryAttribution, inputs) : "$0"}</span>
+                        </div>
+                        {showBillingRecoveryBreakdown && tabsEnabled.billing && (
+                          <div className="mt-2 bg-gray-50 border border-gray-200 rounded-lg p-3">
+                            <h4 className="font-semibold text-gray-800 text-xs mb-2 border-b border-gray-200 pb-1">Billing Recovery Uplift Calculation</h4>
+                            <div className="space-y-1.5 text-xs">
+                              <div className="flex justify-between"><span className="text-gray-600">PIV (Annual Revenue)</span><span className="font-medium text-gray-800">{fc(inputs.annualRevenue || 0, inputs)}</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x % Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(1)}%</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x % Recurring Billing</span><span className="font-medium text-gray-800">{((inputs.recurringRevenueFraction || 0) * 100).toFixed(1)}%</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x (1 - Current Auth Rate)</span><span className="font-medium text-gray-800">{((1 - (inputs.billingCurrentAuthRate || 0)) * 100).toFixed(2)}%</span></div>
+                              <div className="flex justify-between bg-white rounded px-2 py-1 border border-gray-200">
+                                <span className="font-medium text-gray-700">= Failed Payment Pool</span>
+                                <span className="font-medium text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.pivCardsPercentage || 0) * (inputs.recurringRevenueFraction || 0) * (1 - (inputs.billingCurrentAuthRate || 0)), inputs)}</span>
+                              </div>
+                              <div className="flex justify-between"><span className="text-gray-600">- Auth Uplift Revenue</span><span className="font-medium text-gray-800">{fc(results.billing.authAttribution, inputs)}</span></div>
+                              <div className="flex justify-between bg-white rounded px-2 py-1 border border-gray-200">
+                                <span className="font-medium text-gray-700">= Adjusted Pool</span>
+                                <span className="font-medium text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.pivCardsPercentage || 0) * (inputs.recurringRevenueFraction || 0) * (1 - (inputs.billingCurrentAuthRate || 0)) - results.billing.authAttribution, inputs)}</span>
+                              </div>
+                              <div className="flex justify-between"><span className="text-gray-600">x (Stripe Recovery Ratio - Current Recovery Ratio)</span><span className="font-medium text-gray-800">{(((inputs.stripeFailedPaymentRecoveryRate || 0) - (inputs.currentFailedPaymentRecoveryRate || 0)) * 100).toFixed(2)}%</span></div>
+                              <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                                <span className="font-semibold text-indigo-800">= Billing Recovery Uplift</span>
+                                <span className="font-bold text-indigo-600">{fc(results.billing.recoveryAttribution, inputs)}</span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
-                    {showBillingRevBreakdown && tabsEnabled.billing && (
-                      <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
-                        <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
-                        <div className="space-y-2 text-xs">
-                          <div className="flex justify-between"><span className="text-gray-600">Annual Recurring Revenue (ARR)</span><span className="font-medium text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.recurringRevenueFraction || 0), inputs)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">Monthly Recurring Revenue (MRR)</span><span className="font-medium text-gray-800">{fc(results.billing.monthlyRecurringRevenue || 0, inputs)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">Current PSR (Auth + Recovery)</span><span className="font-medium text-gray-800">{formatPercentage(results.billing.currentPSR || 0)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">Stripe PSR (Auth + Recovery)</span><span className="font-medium text-gray-800">{formatPercentage(results.billing.stripePSR || 0)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">At Risk ARR (Current)</span><span className="font-medium text-gray-800">{fc(results.billing.atRiskARRCurrent || 0, inputs)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">At Risk ARR (Stripe)</span><span className="font-medium text-gray-800">{fc(results.billing.atRiskARRStripe || 0, inputs)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">x % PIV is Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span></div>
-                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
-                            <span className="font-semibold text-gray-800">= Total Revenue Uplift</span>
-                            <span className="font-bold text-gray-800">{fc(results.billing.revenue, inputs)}</span>
-                          </div>
-                          <div className="pt-1 font-medium text-gray-700">Attribution split:</div>
-                          <div className="flex justify-between pl-2"><span className="text-gray-600">Auth Rate Uplift</span><span className="font-medium text-gray-800">{fc(results.billing.authAttribution, inputs)}</span></div>
-                          <div className="flex justify-between pl-2"><span className="text-gray-600">Recovery Rate Uplift</span><span className="font-medium text-gray-800">{fc(results.billing.recoveryAttribution, inputs)}</span></div>
-                        </div>
-                      </div>
-                    )}
                   </div>
 
                   {/* Revenue + Cost Savings Uplift */}
