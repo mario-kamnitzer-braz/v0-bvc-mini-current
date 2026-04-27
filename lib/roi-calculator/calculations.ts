@@ -89,6 +89,7 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
     billingAuthRateOnStripe,
     subscriptionAOV,
     numberOfSubscribers,
+    arpu,
     averageCustomerLifetimeMonths,
     SCAPIVSubjectToSCA,
     SCACurrentAuthentication,
@@ -183,16 +184,18 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
     : 0
   const effectiveNumberOfSubscribers = numberOfSubscribers > 0 ? numberOfSubscribers : calculatedNumberOfSubscribers
   
-  // ARPU = ARR / Number of Subscribers
-  const arpu = effectiveNumberOfSubscribers > 0 ? recurringRevenueBase / effectiveNumberOfSubscribers : 0
+  // ARPU = ARR / Number of Subscribers (can be overridden)
+  const calculatedArpu = effectiveNumberOfSubscribers > 0 ? recurringRevenueBase / effectiveNumberOfSubscribers : 0
+  const effectiveArpu = arpu > 0 ? arpu : calculatedArpu
+  
   // Involuntary Churn Reduction (monthly) = currentPSR failure rate - stripePSR failure rate
   const involuntaryChurnReductionMonthly = currentFailedPaymentsMonthly - stripeFailedPaymentsMonthly
   // Subscribers Saved per month = Churn Reduction * Number of Subscribers
   const subscribersSavedPerMonth = involuntaryChurnReductionMonthly * effectiveNumberOfSubscribers
   // ARR Protected = Subscribers Saved * ARPU * 12
-  const arrProtected = subscribersSavedPerMonth * arpu * 12
+  const arrProtected = subscribersSavedPerMonth * effectiveArpu * 12
   // Customer Lifetime Value Protected = Subscribers Saved * ARPU * averageCustomerLifetimeMonths
-  const clvProtected = subscribersSavedPerMonth * arpu * averageCustomerLifetimeMonths
+  const clvProtected = subscribersSavedPerMonth * effectiveArpu * averageCustomerLifetimeMonths
 
   // Scenario objects for UI compatibility
   const billing_scenario_A: BillingScenario = {
@@ -271,7 +274,7 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
       atRiskARRStripe,
       monthlyRecurringRevenue,
       // Additional metrics
-      arpu,
+      arpu: effectiveArpu,
       involuntaryChurnReductionMonthly,
       subscribersSavedPerMonth,
       arrProtected,

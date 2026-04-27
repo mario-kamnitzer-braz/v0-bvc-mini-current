@@ -90,6 +90,7 @@ export const DEFAULT_INPUTS = {
   billingAuthRateOnStripe: 0.91,
   subscriptionAOV: 150,
   numberOfSubscribers: 0, // Will be auto-calculated from PIV × %Recurring / AOV / 12
+  arpu: 0, // Will be auto-calculated from ARR / Subscribers
   averageCustomerLifetimeMonths: 24,
 
   // SCA (formerly 3DS) Conversion
