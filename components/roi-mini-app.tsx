@@ -268,10 +268,10 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
               if (typeof defaultValue === "string") {
                 (initialInputs as any)[key] = typeof savedValue === "string" ? savedValue : defaultValue
               } else if (typeof defaultValue === "number") {
-                const numValue = Number(savedValue)
-                (initialInputs as any)[key] = !isNaN(numValue) ? numValue : defaultValue
+                const numVal: number = Number(savedValue)
+                (initialInputs as any)[key] = !isNaN(numVal) ? numVal : defaultValue
               } else {
-                initialInputs[key] = savedValue
+                (initialInputs as any)[key] = savedValue
               }
             }
           })
