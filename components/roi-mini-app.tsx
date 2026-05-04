@@ -1919,18 +1919,22 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                 {/* Step 3: Baseline Lifetime Adjusted Revenue */}
                                 <div className="border-b border-gray-200 pb-3">
                                   <p className="font-medium text-gray-700 mb-2">Step 3: Calculate Baseline Lifetime Adjusted Revenue (12-month)</p>
-                                  <div className="space-y-1 pl-2 border-l-2 border-gray-200">
+                                  <div className="space-y-1.5 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
                                       <span>MRR</span>
                                       <span>{fc(results.billing.monthlyRecurringRevenue, inputs)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>× Baseline PSR × (1 − PSR^12) / (1 − PSR)</span>
-                                      <span>× {((results.billing.currentPSR * (1 - Math.pow(results.billing.currentPSR, 12)) / (1 - results.billing.currentPSR))).toFixed(4)}</span>
+                                      <span>× Baseline PSR</span>
+                                      <span>{formatPercentage(results.billing.currentPSR)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>× Exp. # of successful payment months per subscriber</span>
+                                      <span>(1-(PSR^12))/(1-PSR)= {((1 - Math.pow(results.billing.currentPSR, 12)) / (1 - results.billing.currentPSR)).toFixed(2)}</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">= Baseline Lifetime Adjusted Revenue</span>
+                                    <span className="text-gray-700 font-medium">Baseline Lifetime Adjusted Revenue</span>
                                     <span className="font-semibold text-gray-800">{fc(results.billing.arrAtRisk, inputs)}</span>
                                   </div>
                                 </div>
