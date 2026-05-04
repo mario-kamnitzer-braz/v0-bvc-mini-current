@@ -1540,7 +1540,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     </div>
                     Key Assumptions
                   </h4>
-                  <div>
                   
                   {/* Auto-calculated fields with override */}
                   <div className="mt-4 pt-4 border-t border-gray-100">
