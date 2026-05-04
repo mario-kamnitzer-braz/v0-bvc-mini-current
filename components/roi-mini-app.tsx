@@ -1546,7 +1546,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     <div className="mb-3">
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         Number of Subscribers
-                        <span className="ml-1 text-xs text-gray-400">(auto-calculated, editable)</span>
                       </label>
                       <input
                         type="number"
@@ -1555,13 +1554,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         placeholder={Math.round(results.billing.numberOfSubscribers || 0).toLocaleString()}
                         className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg text-gray-800 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                       />
-                      <p className="text-xs text-gray-400 mt-1">Default: {Math.round(results.billing.numberOfSubscribers || 0).toLocaleString()} (PIV × %Recurring / AOV / 12)</p>
                     </div>
                     
                     <div className="mb-3">
                       <label className="block text-sm font-medium text-gray-700 mb-1">
                         ARPU (Annual)
-                        <span className="ml-1 text-xs text-gray-400">(auto-calculated, editable)</span>
                       </label>
                       <input
                         type="number"
@@ -1570,7 +1567,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         placeholder={fc(results.billing.arpu || 0, inputs)}
                         className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg text-gray-800 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                       />
-                      <p className="text-xs text-gray-400 mt-1">Default: {fc(results.billing.arpu || 0, inputs)} (ARR / Subscribers)</p>
                     </div>
                   </div>
                 </div>
