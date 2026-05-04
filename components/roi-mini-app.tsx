@@ -1708,12 +1708,34 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         </div>
                         {showChurnReductionBreakdown && (
                           <div className="mt-2 bg-white border border-gray-200 rounded-lg p-3">
-                            <div className="space-y-1.5 text-xs">
-                              <div className="flex justify-between"><span className="text-gray-600">Current Failed Payment Rate (monthly)</span><span className="font-medium text-gray-800">{formatPercentage(1 - (results.billing.currentPSR || 0))}</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">- Stripe Failed Payment Rate (monthly)</span><span className="font-medium text-gray-800">{formatPercentage(1 - (results.billing.stripePSR || 0))}</span></div>
-                              <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
-                                <span className="font-semibold text-indigo-800">= Churn Reduction</span>
-                                <span className="font-bold text-indigo-600">{formatPercentage(results.billing.involuntaryChurnReductionMonthly)}</span>
+                            <div className="space-y-2 text-xs">
+                              <div className="border-b border-gray-100 pb-2">
+                                <p className="font-medium text-gray-700 mb-1.5">Current Failed Payment Rate:</p>
+                                <div className="flex justify-between text-gray-600 mb-1"><span>Current Auth Rate</span><span>{formatPercentage(results.billing.effectiveBillingCurrentAuthRate)}</span></div>
+                                <div className="flex justify-between text-gray-600 mb-1"><span>× (1 - Current Recovery Rate)</span><span>× {formatPercentage(1 - (results.billing.currentFailedPaymentRecoveryRate || 0))}</span></div>
+                                <div className="flex justify-between bg-gray-50 rounded px-2 py-1 border border-gray-100">
+                                  <span className="text-gray-700">= Current Failed Payment Rate</span>
+                                  <span className="font-medium text-gray-800">{formatPercentage(results.billing.currentFailedPaymentsMonthly)}</span>
+                                </div>
+                              </div>
+                              
+                              <div className="border-b border-gray-100 pb-2">
+                                <p className="font-medium text-gray-700 mb-1.5">Stripe Failed Payment Rate:</p>
+                                <div className="flex justify-between text-gray-600 mb-1"><span>Target Auth Rate</span><span>{formatPercentage(results.billing.effectiveBillingTargetAuthRate)}</span></div>
+                                <div className="flex justify-between text-gray-600 mb-1"><span>× (1 - Stripe Recovery Rate)</span><span>× {formatPercentage(1 - (results.billing.stripeFailedPaymentRecoveryRate || 0))}</span></div>
+                                <div className="flex justify-between bg-gray-50 rounded px-2 py-1 border border-gray-100">
+                                  <span className="text-gray-700">= Stripe Failed Payment Rate</span>
+                                  <span className="font-medium text-gray-800">{formatPercentage(results.billing.stripeFailedPaymentsMonthly)}</span>
+                                </div>
+                              </div>
+                              
+                              <div>
+                                <div className="flex justify-between"><span className="text-gray-600">Current Failed Rate</span><span className="font-medium text-gray-800">{formatPercentage(results.billing.currentFailedPaymentsMonthly)}</span></div>
+                                <div className="flex justify-between"><span className="text-gray-600">- Stripe Failed Rate</span><span className="font-medium text-gray-800">{formatPercentage(results.billing.stripeFailedPaymentsMonthly)}</span></div>
+                                <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100 mt-1">
+                                  <span className="font-semibold text-indigo-800">= Involuntary Churn Reduction</span>
+                                  <span className="font-bold text-indigo-600">{formatPercentage(results.billing.involuntaryChurnReductionMonthly)}</span>
+                                </div>
                               </div>
                             </div>
                           </div>

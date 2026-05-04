@@ -272,6 +272,12 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
       // PSR / churn metrics
       currentPSR,
       stripePSR,
+      currentFailedPaymentsMonthly,
+      stripeFailedPaymentsMonthly,
+      effectiveBillingCurrentAuthRate,
+      effectiveBillingTargetAuthRate,
+      currentFailedPaymentRecoveryRate,
+      stripeFailedPaymentRecoveryRate,
       currentInvoluntaryChurnYearly,
       stripeInvoluntaryChurnYearly,
       atRiskARRCurrent,
