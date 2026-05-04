@@ -1875,11 +1875,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                   <p className="font-medium text-gray-700 mb-2">Step 1: Calculate Baseline Payment Success Rate (PSR)</p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>Current Auth Rate</span>
+                                      <span>Auth Rate</span>
                                       <span>{formatPercentage(results.billing.effectiveBillingCurrentAuthRate)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>+ (1 - {formatPercentage(results.billing.effectiveBillingCurrentAuthRate)}) × {formatPercentage(results.billing.currentFailedPaymentRecoveryRate)}</span>
+                                      <span>+ Decline Rate ({formatPercentage(1 - results.billing.effectiveBillingCurrentAuthRate)}) × Recovery Rate ({formatPercentage(results.billing.currentFailedPaymentRecoveryRate)})</span>
                                       <span>+ {formatPercentage((1 - results.billing.effectiveBillingCurrentAuthRate) * results.billing.currentFailedPaymentRecoveryRate)}</span>
                                     </div>
                                   </div>
@@ -1894,11 +1894,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                   <p className="font-medium text-gray-700 mb-2">Step 2: Calculate Stripe-Improved PSR (Auth Uplift)</p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>Target Auth Rate</span>
+                                      <span>Auth Rate</span>
                                       <span>{formatPercentage(results.billing.effectiveBillingTargetAuthRate)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>+ (1 - {formatPercentage(results.billing.effectiveBillingTargetAuthRate)}) × {formatPercentage(results.billing.currentFailedPaymentRecoveryRate)}</span>
+                                      <span>+ Decline Rate ({formatPercentage(1 - results.billing.effectiveBillingTargetAuthRate)}) × Recovery Rate ({formatPercentage(results.billing.currentFailedPaymentRecoveryRate)})</span>
                                       <span>+ {formatPercentage((1 - results.billing.effectiveBillingTargetAuthRate) * results.billing.currentFailedPaymentRecoveryRate)}</span>
                                     </div>
                                   </div>
@@ -1990,11 +1990,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                   <p className="font-medium text-gray-700 mb-2">Step 1: Calculate Stripe-Improved PSR (Recovery Uplift)</p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>Target Auth Rate</span>
+                                      <span>Auth Rate</span>
                                       <span>{formatPercentage(results.billing.effectiveBillingTargetAuthRate)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>+ (1 - {formatPercentage(results.billing.effectiveBillingTargetAuthRate)}) × {formatPercentage(results.billing.stripeFailedPaymentRecoveryRate)}</span>
+                                      <span>+ Decline Rate ({formatPercentage(1 - results.billing.effectiveBillingTargetAuthRate)}) × Recovery Rate ({formatPercentage(results.billing.stripeFailedPaymentRecoveryRate)})</span>
                                       <span>+ {formatPercentage((1 - results.billing.effectiveBillingTargetAuthRate) * results.billing.stripeFailedPaymentRecoveryRate)}</span>
                                     </div>
                                   </div>
