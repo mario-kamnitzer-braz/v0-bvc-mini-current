@@ -1473,7 +1473,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Annual Recurring Revenue</label>
                     <div className="relative">
                       <div className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gray-50 text-gray-700 font-semibold flex items-center">
-                        {fc((inputs.annualRevenue || 0) * (inputs.recursingRevenueFraction || 0), inputs)}
+                        {fc((inputs.annualRevenue || 0) * (inputs.recurringRevenueFraction || 0), inputs)}
                       </div>
                     </div>
                   </div>
