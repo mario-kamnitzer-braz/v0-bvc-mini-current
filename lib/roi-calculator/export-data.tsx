@@ -95,12 +95,19 @@ export function buildExportData(
     BILLING_PROFORMA_LIFETIME_ADJ_REV_RECOVERY: formatCurrency(results.billing.lifetimeRevenueRecoveryUplift || 0, inputs),
     
     // ========================================
-    // BILLING - ATTRIBUTIONS & RESULTS
+    // BILLING - INCREMENTAL REVENUE (Linear)
     // ========================================
-    BILLING_AUTH_ATTRIBUTION: formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs),
-    BILLING_RECOVERY_ATTRIBUTION: formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs),
+    BILLING_INCREMENTAL_REVENUE: formatCurrency((results.billing.authAttribution || 0) + (results.billing.recoveryAttribution || 0), inputs),
+    BILLING_INCREMENTAL_AUTH_ATTRIBUTION: formatCurrency(results.billing.authAttribution || 0, inputs),
+    BILLING_INCREMENTAL_RECOVERY_ATTRIBUTION: formatCurrency(results.billing.recoveryAttribution || 0, inputs),
+    BILLING_REVENUE_UPLIFT: formatCurrency(results.billing.revenue, inputs),
+    
+    // ========================================
+    // BILLING - LIFETIME ADJUSTED ATTRIBUTIONS
+    // ========================================
+    BILLING_LIFETIME_AUTH_ATTRIBUTION: formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs),
+    BILLING_LIFETIME_RECOVERY_ATTRIBUTION: formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs),
     BILLING_LIFETIME_ADJ_REV_UPLIFT: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
-    BILLING_REVENUE: formatCurrency(results.billing.revenue, inputs),
     
     // ========================================
     // BILLING - ADDITIONAL METRICS
