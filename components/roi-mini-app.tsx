@@ -1849,7 +1849,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         {showLifetimeUpliftInfo && (
                           <div className="mt-3 bg-white border border-indigo-100 rounded-lg p-3">
                             <p className="text-xs text-gray-700 leading-relaxed">
-                              Lifetime-Adjusted Revenue Uplift captures the compounding effect of recovered subscribers generating revenue for the remainder of the year, whereas linear uplift assumes each month's recovery is independent from its subsequent cash flow streams in the year.
+                              Lifetime-Adjusted Revenue Uplift multiplies each $1 of recovered payments by the expected number of successful payment months for the remainder of the year.
                             </p>
                           </div>
                         )}
