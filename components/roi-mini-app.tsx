@@ -1938,18 +1938,22 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                 {/* Step 4: Pro-Forma Lifetime Adjusted Revenue (with Auth Uplift) */}
                                 <div className="border-b border-gray-200 pb-3">
                                   <p className="font-medium text-gray-700 mb-2">Step 4: Calculate Pro-Forma Lifetime Adjusted Revenue (with Auth Uplift)</p>
-                                  <div className="space-y-1 pl-2 border-l-2 border-gray-200">
+                                  <div className="space-y-1.5 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
                                       <span>MRR</span>
                                       <span>{fc(results.billing.monthlyRecurringRevenue, inputs)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>× Auth Uplift PSR × (1 − Auth PSR^12) / (1 − Auth PSR)</span>
-                                      <span>× {((results.billing.authUpliftPSR * (1 - Math.pow(results.billing.authUpliftPSR, 12)) / (1 - results.billing.authUpliftPSR))).toFixed(4)}</span>
+                                      <span>× Auth Uplift PSR</span>
+                                      <span>{formatPercentage(results.billing.authUpliftPSR)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>× Exp. # of successful payment months per subscriber</span>
+                                      <span>(1-(PSR^12))/(1-PSR)= {((1 - Math.pow(results.billing.authUpliftPSR, 12)) / (1 - results.billing.authUpliftPSR)).toFixed(2)}</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">= Pro-Forma Lifetime Adjusted Revenue</span>
+                                    <span className="text-gray-700 font-medium">Pro-Forma Lifetime Adjusted Revenue</span>
                                     <span className="font-semibold text-gray-800">{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
                                   </div>
                                 </div>
@@ -2016,21 +2020,25 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                   </div>
                                 </div>
                                 
-                                {/* Step 2: Pro-Forma Lifetime Revenue (with Recovery Uplift) */}
+                                {/* Step 2: Pro-Forma Lifetime Adjusted Revenue (with Recovery Uplift) */}
                                 <div className="border-b border-gray-200 pb-3">
-                                  <p className="font-medium text-gray-700 mb-2">Step 2: Calculate Pro-Forma Lifetime Revenue (with Recovery Uplift)</p>
-                                  <div className="space-y-1 pl-2 border-l-2 border-gray-200">
+                                  <p className="font-medium text-gray-700 mb-2">Step 2: Calculate Pro-Forma Lifetime Adjusted Revenue (with Recovery Uplift)</p>
+                                  <div className="space-y-1.5 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
                                       <span>MRR</span>
                                       <span>{fc(results.billing.monthlyRecurringRevenue, inputs)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>× Recovery Uplift PSR × (1 − Recovery PSR^12) / (1 − Recovery PSR)</span>
-                                      <span>× {((results.billing.recoveryUpliftPSR * (1 - Math.pow(results.billing.recoveryUpliftPSR, 12)) / (1 - results.billing.recoveryUpliftPSR))).toFixed(4)}</span>
+                                      <span>× Recovery Uplift PSR</span>
+                                      <span>{formatPercentage(results.billing.recoveryUpliftPSR)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>× Exp. # of successful payment months per subscriber</span>
+                                      <span>(1-(PSR^12))/(1-PSR)= {((1 - Math.pow(results.billing.recoveryUpliftPSR, 12)) / (1 - results.billing.recoveryUpliftPSR)).toFixed(2)}</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">= Pro-Forma Lifetime Revenue (Recovery)</span>
+                                    <span className="text-gray-700 font-medium">Pro-Forma Lifetime Adjusted Revenue</span>
                                     <span className="font-semibold text-gray-800">{fc(results.billing.lifetimeRevenueRecoveryUplift, inputs)}</span>
                                   </div>
                                 </div>
