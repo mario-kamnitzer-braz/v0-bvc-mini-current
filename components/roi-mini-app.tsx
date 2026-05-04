@@ -1469,10 +1469,12 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                       tooltip="The portion of your total revenue that comes from subscriptions or recurring payments."
                     />
                   </div>
-                  <div className="flex-1 mb-[2px]">
-                    <label className="block text-xs font-medium text-gray-500 mb-1">Annual Recurring Revenue</label>
-                    <div className="w-full px-3 py-2 text-sm font-semibold bg-gray-100 border border-gray-200 rounded-lg text-gray-700">
-                      {fc((inputs.annualRevenue || 0) * (inputs.recurringRevenueFraction || 0), inputs)}
+                  <div className="flex-1 mb-6">
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Annual Recurring Revenue</label>
+                    <div className="relative">
+                      <div className="w-full px-3 py-2 text-sm bg-gray-100 border border-gray-200 rounded-lg text-gray-700 font-semibold h-[42px] flex items-center">
+                        {fc((inputs.annualRevenue || 0) * (inputs.recurringRevenueFraction || 0), inputs)}
+                      </div>
                     </div>
                   </div>
                 </div>
