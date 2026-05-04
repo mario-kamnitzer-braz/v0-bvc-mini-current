@@ -1870,9 +1870,28 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           {showLifetimeUpliftAuthBreakdown && (
                             <div className="mt-2 bg-gray-50 border border-gray-100 rounded-lg p-3">
                               <div className="space-y-3 text-xs">
-                                {/* Step 1: Auth Uplift PSR */}
+                                {/* Step 1: Baseline PSR */}
                                 <div className="border-b border-gray-200 pb-3">
-                                  <p className="font-medium text-gray-700 mb-2">Step 1: Calculate Auth Uplift PSR</p>
+                                  <p className="font-medium text-gray-700 mb-2">Step 1: Calculate Baseline Payment Success Rate (PSR)</p>
+                                  <div className="space-y-1 pl-2 border-l-2 border-gray-200">
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>Current Auth Rate</span>
+                                      <span>{formatPercentage(results.billing.effectiveBillingCurrentAuthRate)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>+ (1 - {formatPercentage(results.billing.effectiveBillingCurrentAuthRate)}) × {formatPercentage(results.billing.currentFailedPaymentRecoveryRate)}</span>
+                                      <span>+ {formatPercentage((1 - results.billing.effectiveBillingCurrentAuthRate) * results.billing.currentFailedPaymentRecoveryRate)}</span>
+                                    </div>
+                                  </div>
+                                  <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
+                                    <span className="text-gray-700 font-medium">= Baseline PSR</span>
+                                    <span className="font-semibold text-gray-800">{formatPercentage(results.billing.currentPSR)}</span>
+                                  </div>
+                                </div>
+                                
+                                {/* Step 2: Stripe-Improved PSR (Auth Uplift) */}
+                                <div className="border-b border-gray-200 pb-3">
+                                  <p className="font-medium text-gray-700 mb-2">Step 2: Calculate Stripe-Improved PSR (Auth Uplift)</p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
                                       <span>Target Auth Rate</span>
@@ -1889,94 +1908,59 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                   </div>
                                 </div>
                                 
-                                {/* Step 2: Current PSR */}
+                                {/* Step 3: Baseline Lifetime Revenue */}
                                 <div className="border-b border-gray-200 pb-3">
-                                  <p className="font-medium text-gray-700 mb-2">Step 2: Calculate Current PSR</p>
+                                  <p className="font-medium text-gray-700 mb-2">Step 3: Calculate Baseline Lifetime Revenue (12-month)</p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>Current Auth Rate</span>
-                                      <span>{formatPercentage(results.billing.effectiveBillingCurrentAuthRate)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-gray-600">
-                                      <span>+ (1 - {formatPercentage(results.billing.effectiveBillingCurrentAuthRate)}) × {formatPercentage(results.billing.currentFailedPaymentRecoveryRate)}</span>
-                                      <span>+ {formatPercentage((1 - results.billing.effectiveBillingCurrentAuthRate) * results.billing.currentFailedPaymentRecoveryRate)}</span>
-                                    </div>
-                                  </div>
-                                  <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">= Current PSR</span>
-                                    <span className="font-semibold text-gray-800">{formatPercentage(results.billing.currentPSR)}</span>
-                                  </div>
-                                </div>
-                                
-                                {/* Step 3: ARR at Risk */}
-                                <div className="border-b border-gray-200 pb-3">
-                                  <p className="font-medium text-gray-700 mb-2">Step 3: Calculate ARR at Risk</p>
-                                  <div className="space-y-1 pl-2 border-l-2 border-gray-200">
-                                    <div className="flex justify-between text-gray-600">
-                                      <span>ARR / 12 (Monthly)</span>
+                                      <span>MRR</span>
                                       <span>{fc(results.billing.monthlyRecurringRevenue, inputs)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>Current PSR</span>
-                                      <span>{formatPercentage(results.billing.currentPSR)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-gray-600">
-                                      <span>Current PSR ^ 12</span>
-                                      <span>{(Math.pow(results.billing.currentPSR, 12)).toFixed(4)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-gray-600">
-                                      <span>(1 - PSR^12) / (1 - PSR)</span>
-                                      <span>{((1 - Math.pow(results.billing.currentPSR, 12)) / (1 - results.billing.currentPSR)).toFixed(4)}</span>
+                                      <span>× Baseline PSR × (1 − PSR^12) / (1 − PSR)</span>
+                                      <span>× {((results.billing.currentPSR * (1 - Math.pow(results.billing.currentPSR, 12)) / (1 - results.billing.currentPSR))).toFixed(4)}</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">ARR at Risk</span>
+                                    <span className="text-gray-700 font-medium">= Baseline Lifetime Revenue</span>
                                     <span className="font-semibold text-gray-800">{fc(results.billing.arrAtRisk, inputs)}</span>
                                   </div>
                                 </div>
                                 
-                                {/* Step 4: Lifetime Revenue with Auth Uplift */}
+                                {/* Step 4: Pro-Forma Lifetime Revenue (with Auth Uplift) */}
                                 <div className="border-b border-gray-200 pb-3">
-                                  <p className="font-medium text-gray-700 mb-2">Step 4: Lifetime Revenue with Auth Uplift</p>
+                                  <p className="font-medium text-gray-700 mb-2">Step 4: Calculate Pro-Forma Lifetime Revenue (with Auth Uplift)</p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>ARR / 12 (Monthly)</span>
+                                      <span>MRR</span>
                                       <span>{fc(results.billing.monthlyRecurringRevenue, inputs)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>Auth Uplift PSR</span>
-                                      <span>{formatPercentage(results.billing.authUpliftPSR)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-gray-600">
-                                      <span>Auth PSR ^ 12</span>
-                                      <span>{(Math.pow(results.billing.authUpliftPSR, 12)).toFixed(4)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-gray-600">
-                                      <span>(1 - PSR^12) / (1 - PSR)</span>
-                                      <span>{((1 - Math.pow(results.billing.authUpliftPSR, 12)) / (1 - results.billing.authUpliftPSR)).toFixed(4)}</span>
+                                      <span>× Auth Uplift PSR × (1 − Auth PSR^12) / (1 − Auth PSR)</span>
+                                      <span>× {((results.billing.authUpliftPSR * (1 - Math.pow(results.billing.authUpliftPSR, 12)) / (1 - results.billing.authUpliftPSR))).toFixed(4)}</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">Lifetime Revenue (Auth)</span>
+                                    <span className="text-gray-700 font-medium">= Pro-Forma Lifetime Revenue</span>
                                     <span className="font-semibold text-gray-800">{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
                                   </div>
                                 </div>
                                 
-                                {/* Step 5: Final Calculation */}
+                                {/* Step 5: Auth Rate Uplift Attribution */}
                                 <div>
-                                  <p className="font-medium text-gray-700 mb-2">Step 5: Auth Attribution</p>
+                                  <p className="font-medium text-gray-700 mb-2">Step 5: Auth Rate Uplift Attribution</p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>Lifetime Revenue (Auth)</span>
+                                      <span>Pro-Forma Lifetime Revenue</span>
                                       <span>{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>- ARR at Risk</span>
-                                      <span>- {fc(results.billing.arrAtRisk, inputs)}</span>
+                                      <span>− Baseline Lifetime Revenue</span>
+                                      <span>− {fc(results.billing.arrAtRisk, inputs)}</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100 mt-2">
-                                    <span className="font-semibold text-indigo-800">Auth Attribution</span>
+                                    <span className="font-semibold text-indigo-800">= Lifetime-Adjusted Revenue Uplift (Auth)</span>
                                     <span className="font-bold text-indigo-600">{fc(results.billing.lifetimeUpliftAuthAttribution, inputs)}</span>
                                   </div>
                                 </div>
@@ -2001,9 +1985,9 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           {showLifetimeUpliftRecoveryBreakdown && (
                             <div className="mt-2 bg-gray-50 border border-gray-100 rounded-lg p-3">
                               <div className="space-y-3 text-xs">
-                                {/* Step 1: Recovery Uplift PSR */}
+                                {/* Step 1: Recovery-Improved PSR */}
                                 <div className="border-b border-gray-200 pb-3">
-                                  <p className="font-medium text-gray-700 mb-2">Step 1: Calculate Recovery Uplift PSR</p>
+                                  <p className="font-medium text-gray-700 mb-2">Step 1: Calculate Stripe-Improved PSR (Recovery Uplift)</p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
                                       <span>Target Auth Rate</span>
@@ -2020,48 +2004,40 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                   </div>
                                 </div>
                                 
-                                {/* Step 2: Lifetime Revenue with Recovery Uplift */}
+                                {/* Step 2: Pro-Forma Lifetime Revenue (with Recovery Uplift) */}
                                 <div className="border-b border-gray-200 pb-3">
-                                  <p className="font-medium text-gray-700 mb-2">Step 2: Lifetime Revenue with Recovery Uplift</p>
+                                  <p className="font-medium text-gray-700 mb-2">Step 2: Calculate Pro-Forma Lifetime Revenue (with Recovery Uplift)</p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>ARR / 12 (Monthly)</span>
+                                      <span>MRR</span>
                                       <span>{fc(results.billing.monthlyRecurringRevenue, inputs)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>Recovery Uplift PSR</span>
-                                      <span>{formatPercentage(results.billing.recoveryUpliftPSR)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-gray-600">
-                                      <span>Recovery PSR ^ 12</span>
-                                      <span>{(Math.pow(results.billing.recoveryUpliftPSR, 12)).toFixed(4)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-gray-600">
-                                      <span>(1 - PSR^12) / (1 - PSR)</span>
-                                      <span>{((1 - Math.pow(results.billing.recoveryUpliftPSR, 12)) / (1 - results.billing.recoveryUpliftPSR)).toFixed(4)}</span>
+                                      <span>× Recovery Uplift PSR × (1 − Recovery PSR^12) / (1 − Recovery PSR)</span>
+                                      <span>× {((results.billing.recoveryUpliftPSR * (1 - Math.pow(results.billing.recoveryUpliftPSR, 12)) / (1 - results.billing.recoveryUpliftPSR))).toFixed(4)}</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">Lifetime Revenue (Recovery)</span>
+                                    <span className="text-gray-700 font-medium">= Pro-Forma Lifetime Revenue (Recovery)</span>
                                     <span className="font-semibold text-gray-800">{fc(results.billing.lifetimeRevenueRecoveryUplift, inputs)}</span>
                                   </div>
                                 </div>
                                 
-                                {/* Step 3: Final Calculation */}
+                                {/* Step 3: Billing Recovery Uplift Attribution */}
                                 <div>
-                                  <p className="font-medium text-gray-700 mb-2">Step 3: Recovery Attribution</p>
+                                  <p className="font-medium text-gray-700 mb-2">Step 3: Billing Recovery Uplift Attribution</p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>Lifetime Revenue (Recovery)</span>
+                                      <span>Pro-Forma Lifetime Revenue (Recovery)</span>
                                       <span>{fc(results.billing.lifetimeRevenueRecoveryUplift, inputs)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>- Lifetime Revenue (Auth)</span>
-                                      <span>- {fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
+                                      <span>− Pro-Forma Lifetime Revenue (Auth)</span>
+                                      <span>− {fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100 mt-2">
-                                    <span className="font-semibold text-indigo-800">Recovery Attribution</span>
+                                    <span className="font-semibold text-indigo-800">= Lifetime-Adjusted Revenue Uplift (Recovery)</span>
                                     <span className="font-bold text-indigo-600">{fc(results.billing.lifetimeUpliftRecoveryAttribution, inputs)}</span>
                                   </div>
                                 </div>
