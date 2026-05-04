@@ -1459,13 +1459,23 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                 >
                   4. Billing Revenue Recovery
                 </CardTitleWithToggle>
-                <InputGroup
-                  label="Fraction of Revenue from Recurring Billing"
-                  value={getInputValue("recurringRevenueFraction", true)}
-                  onChange={(e) => handlePercentageInputChange(e, "recurringRevenueFraction")}
-                  isPercentage={true}
-                  tooltip="The portion of your total revenue that comes from subscriptions or recurring payments."
-                />
+                <div className="flex items-end gap-3">
+                  <div className="flex-1">
+                    <InputGroup
+                      label="% PIV in Recurring Billing"
+                      value={getInputValue("recurringRevenueFraction", true)}
+                      onChange={(e) => handlePercentageInputChange(e, "recurringRevenueFraction")}
+                      isPercentage={true}
+                      tooltip="The portion of your total revenue that comes from subscriptions or recurring payments."
+                    />
+                  </div>
+                  <div className="flex-1 mb-[2px]">
+                    <label className="block text-xs font-medium text-gray-500 mb-1">Annual Recurring Revenue</label>
+                    <div className="w-full px-3 py-2 text-sm font-semibold bg-gray-100 border border-gray-200 rounded-lg text-gray-700">
+                      {fc((inputs.annualRevenue || 0) * (inputs.recurringRevenueFraction || 0), inputs)}
+                    </div>
+                  </div>
+                </div>
                 <InputGroup
                   label="AOV (Subscription)"
                   value={getInputValue("subscriptionAOV")}
