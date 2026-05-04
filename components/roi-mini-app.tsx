@@ -1908,9 +1908,9 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                   </div>
                                 </div>
                                 
-                                {/* Step 3: Baseline Lifetime Revenue */}
+                                {/* Step 3: Lifetime Adjusted Revenue */}
                                 <div className="border-b border-gray-200 pb-3">
-                                  <p className="font-medium text-gray-700 mb-2">Step 3: Calculate Baseline Lifetime Revenue (12-month)</p>
+                                  <p className="font-medium text-gray-700 mb-2">Step 3: Calculate Lifetime Adjusted Revenue (12-month)</p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
                                       <span>MRR</span>
@@ -1922,14 +1922,14 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">= Baseline Lifetime Revenue</span>
+                                    <span className="text-gray-700 font-medium">= Lifetime Adjusted Revenue</span>
                                     <span className="font-semibold text-gray-800">{fc(results.billing.arrAtRisk, inputs)}</span>
                                   </div>
                                 </div>
                                 
-                                {/* Step 4: Pro-Forma Lifetime Revenue (with Auth Uplift) */}
+                                {/* Step 4: Pro-Forma Lifetime Adjusted Revenue (with Auth Uplift) */}
                                 <div className="border-b border-gray-200 pb-3">
-                                  <p className="font-medium text-gray-700 mb-2">Step 4: Calculate Pro-Forma Lifetime Revenue (with Auth Uplift)</p>
+                                  <p className="font-medium text-gray-700 mb-2">Step 4: Calculate Pro-Forma Lifetime Adjusted Revenue (with Auth Uplift)</p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
                                       <span>MRR</span>
@@ -1941,7 +1941,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">= Pro-Forma Lifetime Revenue</span>
+                                    <span className="text-gray-700 font-medium">= Pro-Forma Lifetime Adjusted Revenue</span>
                                     <span className="font-semibold text-gray-800">{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
                                   </div>
                                 </div>
@@ -1951,11 +1951,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                   <p className="font-medium text-gray-700 mb-2">Step 5: Auth Rate Uplift Attribution</p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>Pro-Forma Lifetime Revenue</span>
+                                      <span>Pro-Forma Lifetime Adjusted Revenue</span>
                                       <span>{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>− Baseline Lifetime Revenue</span>
+                                      <span>− Lifetime Adjusted Revenue</span>
                                       <span>− {fc(results.billing.arrAtRisk, inputs)}</span>
                                     </div>
                                   </div>
