@@ -1512,10 +1512,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   </h4>
                   <div className="flex items-start gap-3">
                     <div className="flex-1 mb-6">
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Current Auth Rate (%)
-                        <span className="ml-1 text-xs text-gray-400 font-normal">(from Auth tab)</span>
-                      </label>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Current Auth Rate (%)</label>
                       <div className="relative">
                         <input
                           type="number"
@@ -1527,13 +1524,9 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">%</span>
                       </div>
-                      <p className="text-xs text-gray-400 mt-1">Default: {((inputs.currentAuthRate || 0) * 100).toFixed(1)}%</p>
                     </div>
                     <div className="flex-1 mb-6">
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Target Auth Rate (%)
-                        <span className="ml-1 text-xs text-gray-400 font-normal">(from Auth tab)</span>
-                      </label>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Target Auth Rate (%)</label>
                       <div className="relative">
                         <input
                           type="number"
@@ -1545,7 +1538,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">%</span>
                       </div>
-                      <p className="text-xs text-gray-400 mt-1">Default: {(((inputs.currentAuthRate || 0) + (inputs.authRateUplift || 0)) * 100).toFixed(1)}%</p>
                     </div>
                   </div>
                   
