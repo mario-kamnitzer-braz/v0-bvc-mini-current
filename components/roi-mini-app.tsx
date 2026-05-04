@@ -180,6 +180,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   const [showARRProtectedBreakdown, setShowARRProtectedBreakdown] = useState(false)
   const [showCLVProtectedBreakdown, setShowCLVProtectedBreakdown] = useState(false)
   const [showAverageCustomerLifetimeBreakdown, setShowAverageCustomerLifetimeBreakdown] = useState(false)
+  const [showLifetimeUpliftAuthBreakdown, setShowLifetimeUpliftAuthBreakdown] = useState(false)
+  const [showLifetimeUpliftRecoveryBreakdown, setShowLifetimeUpliftRecoveryBreakdown] = useState(false)
 
   // Case study states
   const [caseStudyUserName, setCaseStudyUserName] = useState("")
@@ -1828,6 +1830,111 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                             </div>
                           </div>
                         )}
+                      </div>
+
+                      {/* Lifetime Adjusted Revenue Uplift */}
+                      <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg px-4 py-3 border border-indigo-100">
+                        <div className="flex justify-between items-center">
+                          <p className="text-sm text-indigo-800 font-semibold">Lifetime Adjusted Revenue Uplift</p>
+                          <p suppressHydrationWarning className="font-bold text-indigo-700">{fc(results.billing.lifetimeAdjustedRevenueUplift, inputs)}</p>
+                        </div>
+                        
+                        {/* Sub-component: Attributed to Auth Rate Increase */}
+                        <div className="mt-3 bg-white rounded-lg px-3 py-2 border border-gray-200">
+                          <div className="flex justify-between items-center">
+                            <div className="flex items-center gap-2">
+                              <p className="text-xs text-gray-700 font-medium">Attributed to Auth Rate Increase</p>
+                              <button
+                                type="button"
+                                onClick={() => setShowLifetimeUpliftAuthBreakdown((v) => !v)}
+                                className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showLifetimeUpliftAuthBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                              >?</button>
+                            </div>
+                            <p suppressHydrationWarning className="font-semibold text-gray-800 text-sm">{fc(results.billing.lifetimeUpliftAuthAttribution, inputs)}</p>
+                          </div>
+                          {showLifetimeUpliftAuthBreakdown && (
+                            <div className="mt-2 bg-gray-50 border border-gray-100 rounded-lg p-3">
+                              <div className="space-y-2 text-xs">
+                                <div className="border-b border-gray-200 pb-2">
+                                  <p className="font-medium text-gray-700 mb-1.5">Auth Uplift PSR:</p>
+                                  <div className="flex justify-between text-gray-600 mb-1"><span>Target Auth Rate</span><span>{formatPercentage(results.billing.effectiveBillingTargetAuthRate)}</span></div>
+                                  <div className="flex justify-between text-gray-600 mb-1"><span>+ (1 - Target Auth Rate) × Current Recovery Rate</span><span>+ {formatPercentage((1 - results.billing.effectiveBillingTargetAuthRate) * results.billing.currentFailedPaymentRecoveryRate)}</span></div>
+                                  <div className="flex justify-between bg-white rounded px-2 py-1 border border-gray-200">
+                                    <span className="text-gray-700">= Auth Uplift PSR</span>
+                                    <span className="font-medium text-gray-800">{formatPercentage(results.billing.authUpliftPSR)}</span>
+                                  </div>
+                                </div>
+                                
+                                <div className="border-b border-gray-200 pb-2">
+                                  <p className="font-medium text-gray-700 mb-1.5">ARR at Risk (Current):</p>
+                                  <div className="flex justify-between text-gray-600 mb-1"><span>(ARR/12) × Current PSR × (1-PSR^12)/(1-PSR)</span></div>
+                                  <div className="flex justify-between text-gray-600 mb-1"><span>= ({fc(results.billing.monthlyRecurringRevenue, inputs)}) × {formatPercentage(results.billing.currentPSR)} × ...</span></div>
+                                  <div className="flex justify-between bg-white rounded px-2 py-1 border border-gray-200">
+                                    <span className="text-gray-700">= ARR at Risk</span>
+                                    <span className="font-medium text-gray-800">{fc(results.billing.arrAtRisk, inputs)}</span>
+                                  </div>
+                                </div>
+                                
+                                <div>
+                                  <p className="font-medium text-gray-700 mb-1.5">Lifetime Revenue with Auth Uplift:</p>
+                                  <div className="flex justify-between text-gray-600 mb-1"><span>(ARR/12) × Auth PSR × (1-PSR^12)/(1-PSR)</span></div>
+                                  <div className="flex justify-between bg-white rounded px-2 py-1 border border-gray-200 mb-1">
+                                    <span className="text-gray-700">= Lifetime Revenue (Auth)</span>
+                                    <span className="font-medium text-gray-800">{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
+                                  </div>
+                                  <div className="flex justify-between text-gray-600 mb-1"><span>- ARR at Risk</span><span>{fc(results.billing.arrAtRisk, inputs)}</span></div>
+                                  <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                                    <span className="font-semibold text-indigo-800">= Auth Attribution</span>
+                                    <span className="font-bold text-indigo-600">{fc(results.billing.lifetimeUpliftAuthAttribution, inputs)}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                        
+                        {/* Sub-component: Attributed to Billing Recovery */}
+                        <div className="mt-2 bg-white rounded-lg px-3 py-2 border border-gray-200">
+                          <div className="flex justify-between items-center">
+                            <div className="flex items-center gap-2">
+                              <p className="text-xs text-gray-700 font-medium">Attributed to Billing Recovery</p>
+                              <button
+                                type="button"
+                                onClick={() => setShowLifetimeUpliftRecoveryBreakdown((v) => !v)}
+                                className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showLifetimeUpliftRecoveryBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                              >?</button>
+                            </div>
+                            <p suppressHydrationWarning className="font-semibold text-gray-800 text-sm">{fc(results.billing.lifetimeUpliftRecoveryAttribution, inputs)}</p>
+                          </div>
+                          {showLifetimeUpliftRecoveryBreakdown && (
+                            <div className="mt-2 bg-gray-50 border border-gray-100 rounded-lg p-3">
+                              <div className="space-y-2 text-xs">
+                                <div className="border-b border-gray-200 pb-2">
+                                  <p className="font-medium text-gray-700 mb-1.5">Recovery Uplift PSR (Auth + Recovery):</p>
+                                  <div className="flex justify-between text-gray-600 mb-1"><span>Target Auth Rate</span><span>{formatPercentage(results.billing.effectiveBillingTargetAuthRate)}</span></div>
+                                  <div className="flex justify-between text-gray-600 mb-1"><span>+ (1 - Target Auth Rate) × Stripe Recovery Rate</span><span>+ {formatPercentage((1 - results.billing.effectiveBillingTargetAuthRate) * results.billing.stripeFailedPaymentRecoveryRate)}</span></div>
+                                  <div className="flex justify-between bg-white rounded px-2 py-1 border border-gray-200">
+                                    <span className="text-gray-700">= Recovery Uplift PSR</span>
+                                    <span className="font-medium text-gray-800">{formatPercentage(results.billing.recoveryUpliftPSR)}</span></div>
+                                </div>
+                                
+                                <div>
+                                  <p className="font-medium text-gray-700 mb-1.5">Lifetime Revenue with Recovery Uplift:</p>
+                                  <div className="flex justify-between text-gray-600 mb-1"><span>(ARR/12) × Recovery PSR × (1-PSR^12)/(1-PSR)</span></div>
+                                  <div className="flex justify-between bg-white rounded px-2 py-1 border border-gray-200 mb-1">
+                                    <span className="text-gray-700">= Lifetime Revenue (Recovery)</span>
+                                    <span className="font-medium text-gray-800">{fc(results.billing.lifetimeRevenueRecoveryUplift, inputs)}</span>
+                                  </div>
+                                  <div className="flex justify-between text-gray-600 mb-1"><span>- Lifetime Revenue (Auth)</span><span>{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span></div>
+                                  <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                                    <span className="font-semibold text-indigo-800">= Recovery Attribution</span>
+                                    <span className="font-bold text-indigo-600">{fc(results.billing.lifetimeUpliftRecoveryAttribution, inputs)}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>

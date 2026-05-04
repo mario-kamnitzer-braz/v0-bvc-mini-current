@@ -201,6 +201,36 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   // Customer Lifetime Value Protected = Subscribers Saved * ARPU * averageCustomerLifetimeMonths
   const clvProtected = subscribersSavedPerMonth * effectiveArpu * averageCustomerLifetimeMonths
 
+  // Lifetime Adjusted Revenue Uplift calculations
+  // Auth Uplift PSR = Target Auth Rate + (1-Target Auth Rate) × (Current Recovery Rate)
+  const authUpliftPSR = effectiveBillingTargetAuthRate + (1 - effectiveBillingTargetAuthRate) * currentFailedPaymentRecoveryRate
+  // Recovery Uplift PSR (same as stripePSR) = Target Auth Rate + (1-Target Auth Rate) × (Stripe Recovery Rate)
+  const recoveryUpliftPSR = stripePSR
+  
+  // ARR at Risk = (ARR/12) * Current PSR * (1-(Current PSR^12))/(1-Current PSR)
+  const arrAtRisk = currentPSR !== 1 
+    ? (recurringRevenueBase / 12) * currentPSR * (1 - Math.pow(currentPSR, 12)) / (1 - currentPSR)
+    : recurringRevenueBase
+  
+  // Lifetime Revenue with Auth Uplift PSR = (ARR/12) * Auth Uplift PSR * (1-(Auth Uplift PSR^12))/(1-Auth Uplift PSR)
+  const lifetimeRevenueAuthUplift = authUpliftPSR !== 1
+    ? (recurringRevenueBase / 12) * authUpliftPSR * (1 - Math.pow(authUpliftPSR, 12)) / (1 - authUpliftPSR)
+    : recurringRevenueBase
+  
+  // Revenue Uplift Attributed to Auth Rate Increase = Lifetime Revenue Auth Uplift - ARR at Risk
+  const lifetimeUpliftAuthAttribution = tabsEnabled.billing ? (lifetimeRevenueAuthUplift - arrAtRisk) * pivCardsPercentage : 0
+  
+  // Lifetime Revenue with Recovery Uplift PSR = (ARR/12) * Recovery Uplift PSR * (1-(Recovery Uplift PSR^12))/(1-Recovery Uplift PSR)
+  const lifetimeRevenueRecoveryUplift = recoveryUpliftPSR !== 1
+    ? (recurringRevenueBase / 12) * recoveryUpliftPSR * (1 - Math.pow(recoveryUpliftPSR, 12)) / (1 - recoveryUpliftPSR)
+    : recurringRevenueBase
+  
+  // Uplift Attributed to Billing Recovery = Lifetime Revenue Recovery Uplift - Lifetime Revenue Auth Uplift
+  const lifetimeUpliftRecoveryAttribution = tabsEnabled.billing ? (lifetimeRevenueRecoveryUplift - lifetimeRevenueAuthUplift) * pivCardsPercentage : 0
+  
+  // Total Lifetime Adjusted Revenue Uplift
+  const lifetimeAdjustedRevenueUplift = lifetimeUpliftAuthAttribution + lifetimeUpliftRecoveryAttribution
+
   // Scenario objects for UI compatibility
   const billing_scenario_A: BillingScenario = {
     revenue: recurringRevenueBase * (1 - currentInvoluntaryChurnYearly),
@@ -290,6 +320,15 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
       arrProtected,
       clvProtected,
       numberOfSubscribers: effectiveNumberOfSubscribers,
+      // Lifetime Adjusted Revenue Uplift
+      authUpliftPSR,
+      recoveryUpliftPSR,
+      arrAtRisk,
+      lifetimeRevenueAuthUplift,
+      lifetimeRevenueRecoveryUplift,
+      lifetimeUpliftAuthAttribution,
+      lifetimeUpliftRecoveryAttribution,
+      lifetimeAdjustedRevenueUplift,
     },
     threeDS: {
       revenue: SCARevenueGain,
