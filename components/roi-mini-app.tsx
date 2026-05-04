@@ -1556,38 +1556,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                       />
                       <p className="text-xs text-gray-400 mt-1">Default: {fc(results.billing.arpu || 0, inputs)} (ARR / Subscribers)</p>
                     </div>
-                    
-                    <div className="mb-3">
-                      <div className="flex items-center gap-2 mb-1">
-                        <label className="block text-sm font-medium text-gray-700">
-                          Average Customer Lifetime (months)
-                          <span className="ml-1 text-xs text-gray-400">(fixed)</span>
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => setShowAverageCustomerLifetimeBreakdown((v) => !v)}
-                          className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showAverageCustomerLifetimeBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
-                        >?</button>
-                      </div>
-                      <div className="w-full px-3 py-2 text-sm bg-gray-100 border border-gray-200 rounded-lg text-gray-600">
-                        {inputs.averageCustomerLifetimeMonths || 24}
-                      </div>
-                      {showAverageCustomerLifetimeBreakdown && (
-                        <div className="mt-2 bg-white border border-gray-200 rounded-lg p-3">
-                          <div className="space-y-1.5 text-xs">
-                            <p className="text-gray-700 font-medium mb-2">How This Value Was Determined</p>
-                            <div className="text-gray-600 leading-relaxed mb-2">
-                              This is a standard industry assumption for recurring business customer retention. It represents the average duration a customer relationship lasts before churn occurs.
-                            </div>
-                            <div className="flex justify-between bg-gray-50 rounded px-2 py-1.5 border border-gray-100">
-                              <span className="font-semibold text-gray-800">Average Customer Lifetime</span>
-                              <span className="font-bold text-gray-700">{inputs.averageCustomerLifetimeMonths || 24} months</span>
-                            </div>
-                            <p className="text-gray-500 text-[11px] mt-2">This assumption is used to calculate the total lifetime value of customers saved by improved payment processing.</p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
                   </div>
                 </div>
               </Card>
@@ -1813,8 +1781,13 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                             <div className="space-y-1.5 text-xs">
                               <div className="flex justify-between"><span className="text-gray-600">Subscribers Saved (per month)</span><span className="font-medium text-gray-800">{Math.round(results.billing.subscribersSavedPerMonth).toLocaleString()}</span></div>
                               <div className="flex justify-between"><span className="text-gray-600">x ARPU (Annual)</span><span className="font-medium text-gray-800">{fc(results.billing.arpu, inputs)}</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">x Average Customer Lifetime (months)</span><span className="font-medium text-gray-800">{inputs.averageCustomerLifetimeMonths || 24}</span></div>
-                              <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                              <div className="flex justify-between"><span className="text-gray-600">x Average Customer Lifetime (months)</span><span className="font-medium text-gray-800">{Math.round((inputs.averageCustomerLifetimeMonths || 24))}</span></div>
+                              <div className="bg-gray-50 rounded px-2 py-1.5 border border-gray-100 mt-2">
+                                <p className="text-gray-600 font-medium mb-1">How Average Customer Lifetime is calculated:</p>
+                                <div className="flex justify-between"><span className="text-gray-600">Monthly Involuntary Churn Rate</span><span className="font-medium text-gray-800">{formatPercentage(results.billing.involuntaryChurnReductionMonthly)}</span></div>
+                                <div className="flex justify-between mt-1"><span className="text-gray-600">Average Lifetime = 1 / Churn Rate</span><span className="font-medium text-gray-800">{Math.round((inputs.averageCustomerLifetimeMonths || 24))} months</span></div>
+                              </div>
+                              <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100 mt-2">
                                 <span className="font-semibold text-indigo-800">= CLV Protected</span>
                                 <span className="font-bold text-indigo-600">{fc(results.billing.clvProtected, inputs)}</span>
                               </div>
