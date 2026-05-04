@@ -1834,17 +1834,17 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                       </div>
 
                       {/* Lifetime Adjusted Revenue Uplift */}
-                      <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg px-4 py-3 border border-indigo-100">
+                      <div className="bg-gray-50 rounded-lg px-4 py-3">
                         <div className="flex justify-between items-center">
                           <div className="flex items-center gap-2">
-                            <p className="text-sm text-indigo-800 font-semibold">Lifetime Adjusted Revenue Uplift</p>
+                            <p className="text-sm text-gray-700 font-medium">Lifetime Adjusted Revenue Uplift</p>
                             <button
                               type="button"
                               onClick={() => setShowLifetimeUpliftInfo((v) => !v)}
-                              className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showLifetimeUpliftInfo ? "bg-indigo-600 border-indigo-600 text-white" : "border-indigo-400 text-indigo-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                              className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showLifetimeUpliftInfo ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
                             >?</button>
                           </div>
-                          <p suppressHydrationWarning className="font-bold text-indigo-700">{fc(results.billing.lifetimeAdjustedRevenueUplift, inputs)}</p>
+                          <p suppressHydrationWarning className="font-bold text-gray-700">{fc(results.billing.lifetimeAdjustedRevenueUplift, inputs)}</p>
                         </div>
                         {showLifetimeUpliftInfo && (
                           <div className="mt-3 bg-white border border-indigo-100 rounded-lg p-3">
