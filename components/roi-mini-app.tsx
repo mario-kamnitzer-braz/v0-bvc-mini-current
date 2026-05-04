@@ -1854,37 +1854,130 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           </div>
                           {showLifetimeUpliftAuthBreakdown && (
                             <div className="mt-2 bg-gray-50 border border-gray-100 rounded-lg p-3">
-                              <div className="space-y-2 text-xs">
-                                <div className="border-b border-gray-200 pb-2">
-                                  <p className="font-medium text-gray-700 mb-1.5">Auth Uplift PSR:</p>
-                                  <div className="flex justify-between text-gray-600 mb-1"><span>Target Auth Rate</span><span>{formatPercentage(results.billing.effectiveBillingTargetAuthRate)}</span></div>
-                                  <div className="flex justify-between text-gray-600 mb-1"><span>+ (1 - Target Auth Rate) × Current Recovery Rate</span><span>+ {formatPercentage((1 - results.billing.effectiveBillingTargetAuthRate) * results.billing.currentFailedPaymentRecoveryRate)}</span></div>
-                                  <div className="flex justify-between bg-white rounded px-2 py-1 border border-gray-200">
-                                    <span className="text-gray-700">= Auth Uplift PSR</span>
-                                    <span className="font-medium text-gray-800">{formatPercentage(results.billing.authUpliftPSR)}</span>
+                              <div className="space-y-3 text-xs">
+                                {/* Step 1: Auth Uplift PSR */}
+                                <div className="border-b border-gray-200 pb-3">
+                                  <p className="font-medium text-gray-700 mb-2">Step 1: Calculate Auth Uplift PSR</p>
+                                  <div className="space-y-1 pl-2 border-l-2 border-gray-200">
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>Target Auth Rate</span>
+                                      <span>{formatPercentage(results.billing.effectiveBillingTargetAuthRate)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>(1 - Target Auth Rate)</span>
+                                      <span>{formatPercentage(1 - results.billing.effectiveBillingTargetAuthRate)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>Current Recovery Rate</span>
+                                      <span>{formatPercentage(results.billing.currentFailedPaymentRecoveryRate)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>(1 - Target Auth) x Current Recovery</span>
+                                      <span>{formatPercentage((1 - results.billing.effectiveBillingTargetAuthRate) * results.billing.currentFailedPaymentRecoveryRate)}</span>
+                                    </div>
+                                  </div>
+                                  <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
+                                    <span className="text-gray-700 font-medium">Auth Uplift PSR</span>
+                                    <span className="font-semibold text-gray-800">{formatPercentage(results.billing.authUpliftPSR)}</span>
                                   </div>
                                 </div>
                                 
-                                <div className="border-b border-gray-200 pb-2">
-                                  <p className="font-medium text-gray-700 mb-1.5">ARR at Risk (Current):</p>
-                                  <div className="flex justify-between text-gray-600 mb-1"><span>(ARR/12) × Current PSR × (1-PSR^12)/(1-PSR)</span></div>
-                                  <div className="flex justify-between text-gray-600 mb-1"><span>= ({fc(results.billing.monthlyRecurringRevenue, inputs)}) × {formatPercentage(results.billing.currentPSR)} × ...</span></div>
-                                  <div className="flex justify-between bg-white rounded px-2 py-1 border border-gray-200">
-                                    <span className="text-gray-700">= ARR at Risk</span>
-                                    <span className="font-medium text-gray-800">{fc(results.billing.arrAtRisk, inputs)}</span>
+                                {/* Step 2: Current PSR */}
+                                <div className="border-b border-gray-200 pb-3">
+                                  <p className="font-medium text-gray-700 mb-2">Step 2: Calculate Current PSR</p>
+                                  <div className="space-y-1 pl-2 border-l-2 border-gray-200">
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>Current Auth Rate</span>
+                                      <span>{formatPercentage(results.billing.effectiveBillingCurrentAuthRate)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>(1 - Current Auth Rate)</span>
+                                      <span>{formatPercentage(1 - results.billing.effectiveBillingCurrentAuthRate)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>Current Recovery Rate</span>
+                                      <span>{formatPercentage(results.billing.currentFailedPaymentRecoveryRate)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>(1 - Current Auth) x Current Recovery</span>
+                                      <span>{formatPercentage((1 - results.billing.effectiveBillingCurrentAuthRate) * results.billing.currentFailedPaymentRecoveryRate)}</span>
+                                    </div>
+                                  </div>
+                                  <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
+                                    <span className="text-gray-700 font-medium">Current PSR</span>
+                                    <span className="font-semibold text-gray-800">{formatPercentage(results.billing.currentPSR)}</span>
                                   </div>
                                 </div>
                                 
+                                {/* Step 3: ARR at Risk */}
+                                <div className="border-b border-gray-200 pb-3">
+                                  <p className="font-medium text-gray-700 mb-2">Step 3: Calculate ARR at Risk</p>
+                                  <div className="space-y-1 pl-2 border-l-2 border-gray-200">
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>ARR / 12 (Monthly)</span>
+                                      <span>{fc(results.billing.monthlyRecurringRevenue, inputs)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>Current PSR</span>
+                                      <span>{formatPercentage(results.billing.currentPSR)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>Current PSR ^ 12</span>
+                                      <span>{(Math.pow(results.billing.currentPSR, 12)).toFixed(4)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>(1 - PSR^12) / (1 - PSR)</span>
+                                      <span>{((1 - Math.pow(results.billing.currentPSR, 12)) / (1 - results.billing.currentPSR)).toFixed(4)}</span>
+                                    </div>
+                                  </div>
+                                  <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
+                                    <span className="text-gray-700 font-medium">ARR at Risk</span>
+                                    <span className="font-semibold text-gray-800">{fc(results.billing.arrAtRisk, inputs)}</span>
+                                  </div>
+                                </div>
+                                
+                                {/* Step 4: Lifetime Revenue with Auth Uplift */}
+                                <div className="border-b border-gray-200 pb-3">
+                                  <p className="font-medium text-gray-700 mb-2">Step 4: Lifetime Revenue with Auth Uplift</p>
+                                  <div className="space-y-1 pl-2 border-l-2 border-gray-200">
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>ARR / 12 (Monthly)</span>
+                                      <span>{fc(results.billing.monthlyRecurringRevenue, inputs)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>Auth Uplift PSR</span>
+                                      <span>{formatPercentage(results.billing.authUpliftPSR)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>Auth PSR ^ 12</span>
+                                      <span>{(Math.pow(results.billing.authUpliftPSR, 12)).toFixed(4)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>(1 - PSR^12) / (1 - PSR)</span>
+                                      <span>{((1 - Math.pow(results.billing.authUpliftPSR, 12)) / (1 - results.billing.authUpliftPSR)).toFixed(4)}</span>
+                                    </div>
+                                  </div>
+                                  <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
+                                    <span className="text-gray-700 font-medium">Lifetime Revenue (Auth)</span>
+                                    <span className="font-semibold text-gray-800">{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
+                                  </div>
+                                </div>
+                                
+                                {/* Step 5: Final Calculation */}
                                 <div>
-                                  <p className="font-medium text-gray-700 mb-1.5">Lifetime Revenue with Auth Uplift:</p>
-                                  <div className="flex justify-between text-gray-600 mb-1"><span>(ARR/12) × Auth PSR × (1-PSR^12)/(1-PSR)</span></div>
-                                  <div className="flex justify-between bg-white rounded px-2 py-1 border border-gray-200 mb-1">
-                                    <span className="text-gray-700">= Lifetime Revenue (Auth)</span>
-                                    <span className="font-medium text-gray-800">{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
+                                  <p className="font-medium text-gray-700 mb-2">Step 5: Auth Attribution</p>
+                                  <div className="space-y-1 pl-2 border-l-2 border-gray-200">
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>Lifetime Revenue (Auth)</span>
+                                      <span>{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>- ARR at Risk</span>
+                                      <span>- {fc(results.billing.arrAtRisk, inputs)}</span>
+                                    </div>
                                   </div>
-                                  <div className="flex justify-between text-gray-600 mb-1"><span>- ARR at Risk</span><span>{fc(results.billing.arrAtRisk, inputs)}</span></div>
-                                  <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
-                                    <span className="font-semibold text-indigo-800">= Auth Attribution</span>
+                                  <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100 mt-2">
+                                    <span className="font-semibold text-indigo-800">Auth Attribution</span>
                                     <span className="font-bold text-indigo-600">{fc(results.billing.lifetimeUpliftAuthAttribution, inputs)}</span>
                                   </div>
                                 </div>
@@ -1908,26 +2001,76 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           </div>
                           {showLifetimeUpliftRecoveryBreakdown && (
                             <div className="mt-2 bg-gray-50 border border-gray-100 rounded-lg p-3">
-                              <div className="space-y-2 text-xs">
-                                <div className="border-b border-gray-200 pb-2">
-                                  <p className="font-medium text-gray-700 mb-1.5">Recovery Uplift PSR (Auth + Recovery):</p>
-                                  <div className="flex justify-between text-gray-600 mb-1"><span>Target Auth Rate</span><span>{formatPercentage(results.billing.effectiveBillingTargetAuthRate)}</span></div>
-                                  <div className="flex justify-between text-gray-600 mb-1"><span>+ (1 - Target Auth Rate) × Stripe Recovery Rate</span><span>+ {formatPercentage((1 - results.billing.effectiveBillingTargetAuthRate) * results.billing.stripeFailedPaymentRecoveryRate)}</span></div>
-                                  <div className="flex justify-between bg-white rounded px-2 py-1 border border-gray-200">
-                                    <span className="text-gray-700">= Recovery Uplift PSR</span>
-                                    <span className="font-medium text-gray-800">{formatPercentage(results.billing.recoveryUpliftPSR)}</span></div>
+                              <div className="space-y-3 text-xs">
+                                {/* Step 1: Recovery Uplift PSR */}
+                                <div className="border-b border-gray-200 pb-3">
+                                  <p className="font-medium text-gray-700 mb-2">Step 1: Calculate Recovery Uplift PSR</p>
+                                  <div className="space-y-1 pl-2 border-l-2 border-gray-200">
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>Target Auth Rate</span>
+                                      <span>{formatPercentage(results.billing.effectiveBillingTargetAuthRate)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>(1 - Target Auth Rate)</span>
+                                      <span>{formatPercentage(1 - results.billing.effectiveBillingTargetAuthRate)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>Stripe Recovery Rate</span>
+                                      <span>{formatPercentage(results.billing.stripeFailedPaymentRecoveryRate)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>(1 - Target Auth) x Stripe Recovery</span>
+                                      <span>{formatPercentage((1 - results.billing.effectiveBillingTargetAuthRate) * results.billing.stripeFailedPaymentRecoveryRate)}</span>
+                                    </div>
+                                  </div>
+                                  <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
+                                    <span className="text-gray-700 font-medium">Recovery Uplift PSR</span>
+                                    <span className="font-semibold text-gray-800">{formatPercentage(results.billing.recoveryUpliftPSR)}</span>
+                                  </div>
                                 </div>
                                 
-                                <div>
-                                  <p className="font-medium text-gray-700 mb-1.5">Lifetime Revenue with Recovery Uplift:</p>
-                                  <div className="flex justify-between text-gray-600 mb-1"><span>(ARR/12) × Recovery PSR × (1-PSR^12)/(1-PSR)</span></div>
-                                  <div className="flex justify-between bg-white rounded px-2 py-1 border border-gray-200 mb-1">
-                                    <span className="text-gray-700">= Lifetime Revenue (Recovery)</span>
-                                    <span className="font-medium text-gray-800">{fc(results.billing.lifetimeRevenueRecoveryUplift, inputs)}</span>
+                                {/* Step 2: Lifetime Revenue with Recovery Uplift */}
+                                <div className="border-b border-gray-200 pb-3">
+                                  <p className="font-medium text-gray-700 mb-2">Step 2: Lifetime Revenue with Recovery Uplift</p>
+                                  <div className="space-y-1 pl-2 border-l-2 border-gray-200">
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>ARR / 12 (Monthly)</span>
+                                      <span>{fc(results.billing.monthlyRecurringRevenue, inputs)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>Recovery Uplift PSR</span>
+                                      <span>{formatPercentage(results.billing.recoveryUpliftPSR)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>Recovery PSR ^ 12</span>
+                                      <span>{(Math.pow(results.billing.recoveryUpliftPSR, 12)).toFixed(4)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>(1 - PSR^12) / (1 - PSR)</span>
+                                      <span>{((1 - Math.pow(results.billing.recoveryUpliftPSR, 12)) / (1 - results.billing.recoveryUpliftPSR)).toFixed(4)}</span>
+                                    </div>
                                   </div>
-                                  <div className="flex justify-between text-gray-600 mb-1"><span>- Lifetime Revenue (Auth)</span><span>{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span></div>
-                                  <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
-                                    <span className="font-semibold text-indigo-800">= Recovery Attribution</span>
+                                  <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
+                                    <span className="text-gray-700 font-medium">Lifetime Revenue (Recovery)</span>
+                                    <span className="font-semibold text-gray-800">{fc(results.billing.lifetimeRevenueRecoveryUplift, inputs)}</span>
+                                  </div>
+                                </div>
+                                
+                                {/* Step 3: Final Calculation */}
+                                <div>
+                                  <p className="font-medium text-gray-700 mb-2">Step 3: Recovery Attribution</p>
+                                  <div className="space-y-1 pl-2 border-l-2 border-gray-200">
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>Lifetime Revenue (Recovery)</span>
+                                      <span>{fc(results.billing.lifetimeRevenueRecoveryUplift, inputs)}</span>
+                                    </div>
+                                    <div className="flex justify-between text-gray-600">
+                                      <span>- Lifetime Revenue (Auth)</span>
+                                      <span>- {fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
+                                    </div>
+                                  </div>
+                                  <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100 mt-2">
+                                    <span className="font-semibold text-indigo-800">Recovery Attribution</span>
                                     <span className="font-bold text-indigo-600">{fc(results.billing.lifetimeUpliftRecoveryAttribution, inputs)}</span>
                                   </div>
                                 </div>
