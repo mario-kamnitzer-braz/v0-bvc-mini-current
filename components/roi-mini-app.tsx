@@ -182,6 +182,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   const [showAverageCustomerLifetimeBreakdown, setShowAverageCustomerLifetimeBreakdown] = useState(false)
   const [showLifetimeUpliftAuthBreakdown, setShowLifetimeUpliftAuthBreakdown] = useState(false)
   const [showLifetimeUpliftRecoveryBreakdown, setShowLifetimeUpliftRecoveryBreakdown] = useState(false)
+  const [showLifetimeUpliftInfo, setShowLifetimeUpliftInfo] = useState(false)
 
   // Case study states
   const [caseStudyUserName, setCaseStudyUserName] = useState("")
@@ -1835,9 +1836,23 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                       {/* Lifetime Adjusted Revenue Uplift */}
                       <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg px-4 py-3 border border-indigo-100">
                         <div className="flex justify-between items-center">
-                          <p className="text-sm text-indigo-800 font-semibold">Lifetime Adjusted Revenue Uplift</p>
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm text-indigo-800 font-semibold">Lifetime Adjusted Revenue Uplift</p>
+                            <button
+                              type="button"
+                              onClick={() => setShowLifetimeUpliftInfo((v) => !v)}
+                              className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showLifetimeUpliftInfo ? "bg-indigo-600 border-indigo-600 text-white" : "border-indigo-400 text-indigo-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                            >?</button>
+                          </div>
                           <p suppressHydrationWarning className="font-bold text-indigo-700">{fc(results.billing.lifetimeAdjustedRevenueUplift, inputs)}</p>
                         </div>
+                        {showLifetimeUpliftInfo && (
+                          <div className="mt-3 bg-white border border-indigo-100 rounded-lg p-3">
+                            <p className="text-xs text-gray-700 leading-relaxed">
+                              Lifetime-Adjusted Revenue Uplift captures the compounding effect of recovered subscribers generating revenue for the remainder of the year, whereas linear uplift assumes each month's recovery is independent from its subsequent cash flow streams in the year.
+                            </p>
+                          </div>
+                        )}
                         
                         {/* Sub-component: Attributed to Auth Rate Increase */}
                         <div className="mt-3 bg-white rounded-lg px-3 py-2 border border-gray-200">
