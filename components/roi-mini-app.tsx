@@ -1510,24 +1510,42 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     </div>
                     Key Assumptions
                   </h4>
-                  <div className="flex items-end gap-3">
-                    <div className="flex-1">
-                      <InputGroup
-                        label="Current Auth Rate (%)"
-                        value={getInputValue("billingCurrentAuthRate", true, 1)}
-                        onChange={(e) => handleOneDecimalPercentageInputChange(e, "billingCurrentAuthRate")}
-                        isPercentage={true}
-                        tooltip={`Default: ${((inputs.currentAuthRate || 0) * 100).toFixed(1)}% (from Auth tab). The authorization rate for recurring payments on your current processor.`}
-                      />
+                  <div className="flex items-start gap-3">
+                    <div className="flex-1 mb-6">
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">
+                        Current Auth Rate (%)
+                        <span className="ml-1 text-xs text-gray-400 font-normal">(from Auth tab)</span>
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={inputs.billingCurrentAuthRate > 0 ? (inputs.billingCurrentAuthRate * 100).toFixed(1) : ""}
+                          onChange={(e) => handleOneDecimalPercentageInputChange(e, "billingCurrentAuthRate")}
+                          placeholder={((inputs.currentAuthRate || 0) * 100).toFixed(1)}
+                          className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg text-gray-800 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                        />
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">%</span>
+                      </div>
+                      <p className="text-xs text-gray-400 mt-1">Default: {((inputs.currentAuthRate || 0) * 100).toFixed(1)}%</p>
                     </div>
-                    <div className="flex-1">
-                      <InputGroup
-                        label="Target Auth Rate (%)"
-                        value={getInputValue("billingAuthRateOnStripe", true, 1)}
-                        onChange={(e) => handleOneDecimalPercentageInputChange(e, "billingAuthRateOnStripe")}
-                        isPercentage={true}
-                        tooltip={`Default: ${(((inputs.currentAuthRate || 0) + (inputs.authRateUplift || 0)) * 100).toFixed(1)}% (Auth Rate + Auth Rate Uplift). The estimated authorization rate for recurring payments under the target scenario.`}
-                      />
+                    <div className="flex-1 mb-6">
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">
+                        Target Auth Rate (%)
+                        <span className="ml-1 text-xs text-gray-400 font-normal">(from Auth tab)</span>
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={inputs.billingAuthRateOnStripe > 0 ? (inputs.billingAuthRateOnStripe * 100).toFixed(1) : ""}
+                          onChange={(e) => handleOneDecimalPercentageInputChange(e, "billingAuthRateOnStripe")}
+                          placeholder={(((inputs.currentAuthRate || 0) + (inputs.authRateUplift || 0)) * 100).toFixed(1)}
+                          className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg text-gray-800 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                        />
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">%</span>
+                      </div>
+                      <p className="text-xs text-gray-400 mt-1">Default: {(((inputs.currentAuthRate || 0) + (inputs.authRateUplift || 0)) * 100).toFixed(1)}%</p>
                     </div>
                   </div>
                   
