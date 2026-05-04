@@ -1472,8 +1472,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   <div className="flex-1 mb-6">
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Annual Recurring Revenue</label>
                     <div className="relative">
-                      <div className="w-full px-3 py-2 text-sm bg-gray-100 border border-gray-200 rounded-lg text-gray-700 font-semibold h-[42px] flex items-center">
-                        {fc((inputs.annualRevenue || 0) * (inputs.recurringRevenueFraction || 0), inputs)}
+                      <div className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gray-50 text-gray-700 font-semibold flex items-center">
+                        {fc((inputs.annualRevenue || 0) * (inputs.recursingRevenueFraction || 0), inputs)}
                       </div>
                     </div>
                   </div>
@@ -1488,9 +1488,9 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         value={inputs.billingCurrentAuthRate > 0 ? (inputs.billingCurrentAuthRate * 100).toFixed(1) : ""}
                         onChange={(e) => handleOneDecimalPercentageInputChange(e, "billingCurrentAuthRate")}
                         placeholder={((inputs.currentAuthRate || 0) * 100).toFixed(1)}
-                        className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg text-gray-800 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 hover:border-gray-300"
                       />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">%</span>
+                      <span className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-500 font-medium">%</span>
                     </div>
                   </div>
                   <div className="flex-1 mb-6">
@@ -1502,9 +1502,9 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         value={inputs.billingAuthRateOnStripe > 0 ? (inputs.billingAuthRateOnStripe * 100).toFixed(1) : ""}
                         onChange={(e) => handleOneDecimalPercentageInputChange(e, "billingAuthRateOnStripe")}
                         placeholder={(((inputs.currentAuthRate || 0) + (inputs.authRateUplift || 0)) * 100).toFixed(1)}
-                        className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg text-gray-800 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 hover:border-gray-300"
                       />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">%</span>
+                      <span className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-500 font-medium">%</span>
                     </div>
                   </div>
                 </div>
@@ -1552,7 +1552,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         value={inputs.numberOfSubscribers || ""}
                         onChange={(e) => handleInputChange(e, "numberOfSubscribers")}
                         placeholder={Math.round(results.billing.numberOfSubscribers || 0).toLocaleString()}
-                        className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg text-gray-800 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 hover:border-gray-300"
                       />
                     </div>
                     
@@ -1565,7 +1565,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         value={inputs.arpu || ""}
                         onChange={(e) => handleInputChange(e, "arpu")}
                         placeholder={fc(results.billing.arpu || 0, inputs)}
-                        className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg text-gray-800 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-white text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 hover:border-gray-300"
                       />
                     </div>
                   </div>
