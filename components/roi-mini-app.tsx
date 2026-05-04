@@ -175,6 +175,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   // Billing breakdown states
   const [showBillingAuthBreakdown, setShowBillingAuthBreakdown] = useState(false)
   const [showBillingRecoveryBreakdown, setShowBillingRecoveryBreakdown] = useState(false)
+  const [showIncrementalRevenueInfo, setShowIncrementalRevenueInfo] = useState(false)
   const [showChurnReductionBreakdown, setShowChurnReductionBreakdown] = useState(false)
   const [showSubscribersSavedBreakdown, setShowSubscribersSavedBreakdown] = useState(false)
   const [showARRProtectedBreakdown, setShowARRProtectedBreakdown] = useState(false)
@@ -1596,11 +1597,25 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-2">
                         <span className="font-medium text-gray-700">Incremental Revenue</span>
+                        {tabsEnabled.billing && (
+                          <button
+                            type="button"
+                            onClick={() => setShowIncrementalRevenueInfo((v) => !v)}
+                            className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showIncrementalRevenueInfo ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                          >?</button>
+                        )}
                       </div>
                       <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
                         {tabsEnabled.billing ? fc(results.billing.revenue, inputs) : "$0 (Disabled)"}
                       </p>
                     </div>
+                    {showIncrementalRevenueInfo && tabsEnabled.billing && (
+                      <div className="mt-2 bg-gray-50 border border-gray-200 rounded-lg p-3">
+                        <p className="text-xs text-gray-700 leading-relaxed">
+                          Revenue Uplift based on the month of recovery only (on an annualized basis), excluding the benefit of subsequent payments in the year.
+                        </p>
+                      </div>
+                    )}
                     {/* Sub-items with individual breakdowns */}
                     <div className="mt-2 ml-4 space-y-2">
                       {/* Auth Rate Uplift */}
