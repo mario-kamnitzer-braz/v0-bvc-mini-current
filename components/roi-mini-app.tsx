@@ -1879,20 +1879,12 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                       <span>{formatPercentage(results.billing.effectiveBillingTargetAuthRate)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>(1 - Target Auth Rate)</span>
-                                      <span>{formatPercentage(1 - results.billing.effectiveBillingTargetAuthRate)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-gray-600">
-                                      <span>Current Recovery Rate</span>
-                                      <span>{formatPercentage(results.billing.currentFailedPaymentRecoveryRate)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-gray-600">
-                                      <span>(1 - Target Auth) x Current Recovery</span>
-                                      <span>{formatPercentage((1 - results.billing.effectiveBillingTargetAuthRate) * results.billing.currentFailedPaymentRecoveryRate)}</span>
+                                      <span>+ (1 - {formatPercentage(results.billing.effectiveBillingTargetAuthRate)}) × {formatPercentage(results.billing.currentFailedPaymentRecoveryRate)}</span>
+                                      <span>+ {formatPercentage((1 - results.billing.effectiveBillingTargetAuthRate) * results.billing.currentFailedPaymentRecoveryRate)}</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">Auth Uplift PSR</span>
+                                    <span className="text-gray-700 font-medium">= Auth Uplift PSR</span>
                                     <span className="font-semibold text-gray-800">{formatPercentage(results.billing.authUpliftPSR)}</span>
                                   </div>
                                 </div>
@@ -1906,20 +1898,12 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                       <span>{formatPercentage(results.billing.effectiveBillingCurrentAuthRate)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>(1 - Current Auth Rate)</span>
-                                      <span>{formatPercentage(1 - results.billing.effectiveBillingCurrentAuthRate)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-gray-600">
-                                      <span>Current Recovery Rate</span>
-                                      <span>{formatPercentage(results.billing.currentFailedPaymentRecoveryRate)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-gray-600">
-                                      <span>(1 - Current Auth) x Current Recovery</span>
-                                      <span>{formatPercentage((1 - results.billing.effectiveBillingCurrentAuthRate) * results.billing.currentFailedPaymentRecoveryRate)}</span>
+                                      <span>+ (1 - {formatPercentage(results.billing.effectiveBillingCurrentAuthRate)}) × {formatPercentage(results.billing.currentFailedPaymentRecoveryRate)}</span>
+                                      <span>+ {formatPercentage((1 - results.billing.effectiveBillingCurrentAuthRate) * results.billing.currentFailedPaymentRecoveryRate)}</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">Current PSR</span>
+                                    <span className="text-gray-700 font-medium">= Current PSR</span>
                                     <span className="font-semibold text-gray-800">{formatPercentage(results.billing.currentPSR)}</span>
                                   </div>
                                 </div>
@@ -2026,20 +2010,12 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                       <span>{formatPercentage(results.billing.effectiveBillingTargetAuthRate)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>(1 - Target Auth Rate)</span>
-                                      <span>{formatPercentage(1 - results.billing.effectiveBillingTargetAuthRate)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-gray-600">
-                                      <span>Stripe Recovery Rate</span>
-                                      <span>{formatPercentage(results.billing.stripeFailedPaymentRecoveryRate)}</span>
-                                    </div>
-                                    <div className="flex justify-between text-gray-600">
-                                      <span>(1 - Target Auth) x Stripe Recovery</span>
-                                      <span>{formatPercentage((1 - results.billing.effectiveBillingTargetAuthRate) * results.billing.stripeFailedPaymentRecoveryRate)}</span>
+                                      <span>+ (1 - {formatPercentage(results.billing.effectiveBillingTargetAuthRate)}) × {formatPercentage(results.billing.stripeFailedPaymentRecoveryRate)}</span>
+                                      <span>+ {formatPercentage((1 - results.billing.effectiveBillingTargetAuthRate) * results.billing.stripeFailedPaymentRecoveryRate)}</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">Recovery Uplift PSR</span>
+                                    <span className="text-gray-700 font-medium">= Recovery Uplift PSR</span>
                                     <span className="font-semibold text-gray-800">{formatPercentage(results.billing.recoveryUpliftPSR)}</span>
                                   </div>
                                 </div>
