@@ -1966,10 +1966,10 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                       <span>Pro-Forma Lifetime Adjusted Revenue</span>
                                       <span>{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
                                     </div>
-                                    <div className="flex justify-between text-gray-600">
-                                      <span>− Lifetime Adjusted Revenue</span>
-                                      <span>− {fc(results.billing.arrAtRisk, inputs)}</span>
-                                    </div>
+                                  <div className="flex justify-between text-gray-600">
+                                    <span>− Baseline Lifetime Adj. Revenue</span>
+                                    <span>− {fc(results.billing.arrAtRisk, inputs)}</span>
+                                  </div>
                                   </div>
                                   <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100 mt-2">
                                     <span className="font-semibold text-indigo-800">= Lifetime-Adjusted Revenue Uplift (Auth)</span>
