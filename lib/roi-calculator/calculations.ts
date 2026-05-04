@@ -99,6 +99,10 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
     SCAStripeAuth,
   } = safeInputs
 
+  // Set default billing auth rates from Auth tab if not overridden
+  const effectiveBillingCurrentAuthRate = billingCurrentAuthRate > 0 ? billingCurrentAuthRate : currentAuthRate
+  const effectiveBillingTargetAuthRate = billingAuthRateOnStripe > 0 ? billingAuthRateOnStripe : (currentAuthRate + authRateUplift)
+
   // 1. Conversion
   const checkoutRevenueGain = tabsEnabled.conversion
     ? annualRevenue * checkoutSessionVolume * checkoutConversionUplift
@@ -141,8 +145,8 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const monthlyRecurringRevenue = recurringRevenueBase / 12
 
   // Payment Success Rate (PSR) = Auth Rate + (1 - Auth Rate) * Recovery Ratio
-  const currentPSR = billingCurrentAuthRate + (1 - billingCurrentAuthRate) * currentFailedPaymentRecoveryRate
-  const stripePSR = billingAuthRateOnStripe + (1 - billingAuthRateOnStripe) * stripeFailedPaymentRecoveryRate
+  const currentPSR = effectiveBillingCurrentAuthRate + (1 - effectiveBillingCurrentAuthRate) * currentFailedPaymentRecoveryRate
+  const stripePSR = effectiveBillingTargetAuthRate + (1 - effectiveBillingTargetAuthRate) * stripeFailedPaymentRecoveryRate
 
   // Failed Payments / month = 1 - PSR
   const currentFailedPaymentsMonthly = 1 - currentPSR
@@ -162,12 +166,12 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const totalBillingUpliftARR = tabsEnabled.billing ? (atRiskARRCurrent - atRiskARRStripe) * pivCardsPercentage : 0
 
   // Auth Uplift = PIV × %Cards × %RecurringBilling / CurrentAuthRate × (TargetAuthRate - CurrentAuthRate)
-  const billingAuthAttribution = tabsEnabled.billing && billingCurrentAuthRate > 0
-    ? annualRevenue * pivCardsPercentage * recurringRevenueFraction / billingCurrentAuthRate * (billingAuthRateOnStripe - billingCurrentAuthRate)
+  const billingAuthAttribution = tabsEnabled.billing && effectiveBillingCurrentAuthRate > 0
+    ? annualRevenue * pivCardsPercentage * recurringRevenueFraction / effectiveBillingCurrentAuthRate * (effectiveBillingTargetAuthRate - effectiveBillingCurrentAuthRate)
     : 0
 
   // Recovery Uplift = ( (PIV × %Cards × %Recurring × (1 - CurrentAuthRate)) - AuthUplifRevenue ) × (StripeRecoveryRatio - CurrentRecoveryRatio)
-  const failedPaymentPool = annualRevenue * pivCardsPercentage * recurringRevenueFraction * (1 - billingCurrentAuthRate)
+  const failedPaymentPool = annualRevenue * pivCardsPercentage * recurringRevenueFraction * (1 - effectiveBillingCurrentAuthRate)
   const billingRecoveryAttribution = tabsEnabled.billing
     ? (failedPaymentPool - billingAuthAttribution) * (stripeFailedPaymentRecoveryRate - currentFailedPaymentRecoveryRate)
     : 0

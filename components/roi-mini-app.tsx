@@ -1510,20 +1510,26 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     </div>
                     Key Assumptions
                   </h4>
-                  <InputGroup
-                    label="Current Authorization Rate for Billing (%)"
-                    value={getInputValue("billingCurrentAuthRate", true, 1)}
-                    onChange={(e) => handleOneDecimalPercentageInputChange(e, "billingCurrentAuthRate")}
-                    isPercentage={true}
-                    tooltip="The authorization rate for recurring payments on your current processor."
-                  />
-                  <InputGroup
-                    label="Auth Rate for Billing (Target) (%)"
-                    value={getInputValue("billingAuthRateOnStripe", true, 1)}
-                    onChange={(e) => handleOneDecimalPercentageInputChange(e, "billingAuthRateOnStripe")}
-                    isPercentage={true}
-                    tooltip="The estimated authorization rate for recurring payments under the target scenario."
-                  />
+                  <div className="flex items-end gap-3">
+                    <div className="flex-1">
+                      <InputGroup
+                        label="Current Auth Rate (%)"
+                        value={getInputValue("billingCurrentAuthRate", true, 1)}
+                        onChange={(e) => handleOneDecimalPercentageInputChange(e, "billingCurrentAuthRate")}
+                        isPercentage={true}
+                        tooltip={`Default: ${((inputs.currentAuthRate || 0) * 100).toFixed(1)}% (from Auth tab). The authorization rate for recurring payments on your current processor.`}
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <InputGroup
+                        label="Target Auth Rate (%)"
+                        value={getInputValue("billingAuthRateOnStripe", true, 1)}
+                        onChange={(e) => handleOneDecimalPercentageInputChange(e, "billingAuthRateOnStripe")}
+                        isPercentage={true}
+                        tooltip={`Default: ${(((inputs.currentAuthRate || 0) + (inputs.authRateUplift || 0)) * 100).toFixed(1)}% (Auth Rate + Auth Rate Uplift). The estimated authorization rate for recurring payments under the target scenario.`}
+                      />
+                    </div>
+                  </div>
                   
                   {/* Auto-calculated fields with override */}
                   <div className="mt-4 pt-4 border-t border-gray-100">

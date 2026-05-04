@@ -86,8 +86,8 @@ export const DEFAULT_INPUTS = {
   recurringRevenueFraction: 0.95,
   currentFailedPaymentRecoveryRate: 0.3,
   stripeFailedPaymentRecoveryRate: 0.3,
-  billingCurrentAuthRate: 0.9,
-  billingAuthRateOnStripe: 0.91,
+  billingCurrentAuthRate: 0, // Will default to currentAuthRate from Auth tab
+  billingAuthRateOnStripe: 0, // Will default to currentAuthRate + authRateUplift
   subscriptionAOV: 150,
   numberOfSubscribers: 0, // Will be auto-calculated from PIV × %Recurring / AOV / 12
   arpu: 0, // Will be auto-calculated from ARR / Subscribers
