@@ -1573,14 +1573,15 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                       {showAverageCustomerLifetimeBreakdown && (
                         <div className="mt-2 bg-white border border-gray-200 rounded-lg p-3">
                           <div className="space-y-1.5 text-xs">
-                            <p className="text-gray-700 font-medium mb-2">Used in CLV Protected Calculation</p>
-                            <div className="flex justify-between"><span className="text-gray-600">Subscribers Saved (per month)</span><span className="font-medium text-gray-800">{Math.round(results.billing.subscribersSavedPerMonth).toLocaleString()}</span></div>
-                            <div className="flex justify-between"><span className="text-gray-600">x ARPU (Annual)</span><span className="font-medium text-gray-800">{fc(results.billing.arpu, inputs)}</span></div>
-                            <div className="flex justify-between"><span className="text-gray-600">x Average Customer Lifetime (months)</span><span className="font-medium text-gray-800">{inputs.averageCustomerLifetimeMonths || 24}</span></div>
-                            <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
-                              <span className="font-semibold text-indigo-800">= CLV Protected</span>
-                              <span className="font-bold text-indigo-600">{fc(results.billing.clvProtected, inputs)}</span>
+                            <p className="text-gray-700 font-medium mb-2">How This Value Was Determined</p>
+                            <div className="text-gray-600 leading-relaxed mb-2">
+                              This is a standard industry assumption for recurring business customer retention. It represents the average duration a customer relationship lasts before churn occurs.
                             </div>
+                            <div className="flex justify-between bg-gray-50 rounded px-2 py-1.5 border border-gray-100">
+                              <span className="font-semibold text-gray-800">Average Customer Lifetime</span>
+                              <span className="font-bold text-gray-700">{inputs.averageCustomerLifetimeMonths || 24} months</span>
+                            </div>
+                            <p className="text-gray-500 text-[11px] mt-2">This assumption is used to calculate the total lifetime value of customers saved by improved payment processing.</p>
                           </div>
                         </div>
                       )}
