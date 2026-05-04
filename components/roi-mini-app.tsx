@@ -1772,67 +1772,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         )}
                       </div>
 
-                      {/* ARR Protected */}
-                      <div className="bg-gray-50 rounded-lg px-4 py-3">
-                        <div className="flex justify-between items-center">
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm text-gray-700 font-medium">ARR Protected</p>
-                            <button
-                              type="button"
-                              onClick={() => setShowARRProtectedBreakdown((v) => !v)}
-                              className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showARRProtectedBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
-                            >?</button>
-                          </div>
-                          <p suppressHydrationWarning className="font-semibold text-gray-800">{fc(results.billing.arrProtected, inputs)}</p>
-                        </div>
-                        {showARRProtectedBreakdown && (
-                          <div className="mt-2 bg-white border border-gray-200 rounded-lg p-3">
-                            <div className="space-y-1.5 text-xs">
-                              <div className="flex justify-between"><span className="text-gray-600">Subscribers Saved (per month)</span><span className="font-medium text-gray-800">{Math.round(results.billing.subscribersSavedPerMonth).toLocaleString()}</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">x ARPU (Annual)</span><span className="font-medium text-gray-800">{fc(results.billing.arpu, inputs)}</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">x 12 months</span><span className="font-medium text-gray-800">12</span></div>
-                              <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
-                                <span className="font-semibold text-indigo-800">= ARR Protected</span>
-                                <span className="font-bold text-indigo-600">{fc(results.billing.arrProtected, inputs)}</span>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Customer Lifetime Value Protected */}
-                      <div className="bg-gray-50 rounded-lg px-4 py-3">
-                        <div className="flex justify-between items-center">
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm text-gray-700 font-medium">Customer Lifetime Value Protected</p>
-                            <button
-                              type="button"
-                              onClick={() => setShowCLVProtectedBreakdown((v) => !v)}
-                              className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showCLVProtectedBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
-                            >?</button>
-                          </div>
-                          <p suppressHydrationWarning className="font-semibold text-gray-800">{fc(results.billing.clvProtected, inputs)}</p>
-                        </div>
-                        {showCLVProtectedBreakdown && (
-                          <div className="mt-2 bg-white border border-gray-200 rounded-lg p-3">
-                            <div className="space-y-1.5 text-xs">
-                              <div className="flex justify-between"><span className="text-gray-600">Subscribers Saved (per month)</span><span className="font-medium text-gray-800">{Math.round(results.billing.subscribersSavedPerMonth).toLocaleString()}</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">x ARPU (Annual)</span><span className="font-medium text-gray-800">{fc(results.billing.arpu, inputs)}</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">x Average Customer Lifetime (months)</span><span className="font-medium text-gray-800">{Math.round((inputs.averageCustomerLifetimeMonths || 24))}</span></div>
-                              <div className="bg-gray-50 rounded px-2 py-1.5 border border-gray-100 mt-2">
-                                <p className="text-gray-600 font-medium mb-1">How Average Customer Lifetime is calculated:</p>
-                                <div className="flex justify-between"><span className="text-gray-600">Monthly Involuntary Churn Rate</span><span className="font-medium text-gray-800">{formatPercentage(results.billing.involuntaryChurnReductionMonthly)}</span></div>
-                                <div className="flex justify-between mt-1"><span className="text-gray-600">Average Lifetime = 1 / Churn Rate</span><span className="font-medium text-gray-800">{Math.round((inputs.averageCustomerLifetimeMonths || 24))} months</span></div>
-                              </div>
-                              <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100 mt-2">
-                                <span className="font-semibold text-indigo-800">= CLV Protected</span>
-                                <span className="font-bold text-indigo-600">{fc(results.billing.clvProtected, inputs)}</span>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
                       {/* Lifetime Adjusted Revenue Uplift */}
                       <div className="bg-gray-50 rounded-lg px-4 py-3">
                         <div className="flex justify-between items-center">
@@ -2070,6 +2009,68 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           )}
                         </div>
                       </div>
+
+                      {/* ARR Protected */}
+                      <div className="bg-gray-50 rounded-lg px-4 py-3">
+                        <div className="flex justify-between items-center">
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm text-gray-700 font-medium">ARR Protected</p>
+                            <button
+                              type="button"
+                              onClick={() => setShowARRProtectedBreakdown((v) => !v)}
+                              className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showARRProtectedBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                            >?</button>
+                          </div>
+                          <p suppressHydrationWarning className="font-semibold text-gray-800">{fc(results.billing.arrProtected, inputs)}</p>
+                        </div>
+                        {showARRProtectedBreakdown && (
+                          <div className="mt-2 bg-white border border-gray-200 rounded-lg p-3">
+                            <div className="space-y-1.5 text-xs">
+                              <div className="flex justify-between"><span className="text-gray-600">Subscribers Saved (per month)</span><span className="font-medium text-gray-800">{Math.round(results.billing.subscribersSavedPerMonth).toLocaleString()}</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x ARPU (Annual)</span><span className="font-medium text-gray-800">{fc(results.billing.arpu, inputs)}</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x 12 months</span><span className="font-medium text-gray-800">12</span></div>
+                              <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                                <span className="font-semibold text-indigo-800">= ARR Protected</span>
+                                <span className="font-bold text-indigo-600">{fc(results.billing.arrProtected, inputs)}</span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Customer Lifetime Value Protected */}
+                      <div className="bg-gray-50 rounded-lg px-4 py-3">
+                        <div className="flex justify-between items-center">
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm text-gray-700 font-medium">Customer Lifetime Value Protected</p>
+                            <button
+                              type="button"
+                              onClick={() => setShowCLVProtectedBreakdown((v) => !v)}
+                              className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showCLVProtectedBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                            >?</button>
+                          </div>
+                          <p suppressHydrationWarning className="font-semibold text-gray-800">{fc(results.billing.clvProtected, inputs)}</p>
+                        </div>
+                        {showCLVProtectedBreakdown && (
+                          <div className="mt-2 bg-white border border-gray-200 rounded-lg p-3">
+                            <div className="space-y-1.5 text-xs">
+                              <div className="flex justify-between"><span className="text-gray-600">Subscribers Saved (per month)</span><span className="font-medium text-gray-800">{Math.round(results.billing.subscribersSavedPerMonth).toLocaleString()}</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x ARPU (Annual)</span><span className="font-medium text-gray-800">{fc(results.billing.arpu, inputs)}</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x Average Customer Lifetime (months)</span><span className="font-medium text-gray-800">{Math.round((inputs.averageCustomerLifetimeMonths || 24))}</span></div>
+                              <div className="bg-gray-50 rounded px-2 py-1.5 border border-gray-100 mt-2">
+                                <p className="text-gray-600 font-medium mb-1">How Average Customer Lifetime is calculated:</p>
+                                <div className="flex justify-between"><span className="text-gray-600">Monthly Involuntary Churn Rate</span><span className="font-medium text-gray-800">{formatPercentage(results.billing.involuntaryChurnReductionMonthly)}</span></div>
+                                <div className="flex justify-between mt-1"><span className="text-gray-600">Average Lifetime = 1 / Churn Rate</span><span className="font-medium text-gray-800">{Math.round((inputs.averageCustomerLifetimeMonths || 24))} months</span></div>
+                              </div>
+                              <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100 mt-2">
+                                <span className="font-semibold text-indigo-800">= CLV Protected</span>
+                                <span className="font-bold text-indigo-600">{fc(results.billing.clvProtected, inputs)}</span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
                     </div>
                   </div>
                 )}
