@@ -1737,7 +1737,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                 </div>
                               </div>
                               
-                              <div className="border-b border-gray-100 pb-2">
+                              <div>
                                 <p className="font-medium text-gray-700 mb-1.5">Stripe Failed Payment Rate:</p>
                                 <div className="flex justify-between text-gray-600 mb-1"><span>Target Auth Rate</span><span>{formatPercentage(results.billing.effectiveBillingTargetAuthRate)}</span></div>
                                 <div className="flex justify-between text-gray-600 mb-1"><span>× (1 - Stripe Recovery Rate)</span><span>× {formatPercentage(1 - (results.billing.stripeFailedPaymentRecoveryRate || 0))}</span></div>
@@ -1748,7 +1748,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                               </div>
                             </div>
                           </div>
-                        </div>
+                        )}
                       </div>
                     </div>
                   </div>
