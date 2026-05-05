@@ -1755,10 +1755,10 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                 )}
               </div>
             </div>
-              </Card>
-            </Section>
-          </>
-        )
+          </Card>
+        </Section>
+      </>
+    )
 
       default:
         return null
