@@ -1746,92 +1746,17 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                   <span className="font-medium text-gray-800">{formatPercentage(results.billing.stripeFailedPaymentsMonthly)}</span>
                                 </div>
                               </div>
-  
-  {activeSection === "caseStudy" && (
-        <div className="min-h-screen bg-gray-50">
-          <div className="w-full px-6 py-8">
-            <div className="w-full max-w-7xl mx-auto">
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-                <div className="space-y-6">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">User Name</label>
-                    <input
-                      type="text"
-                      value={caseStudyUserName}
-                      onChange={(e) => setCaseStudyUserName(e.target.value)}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="Enter your name"
-                    />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
                   </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Relevant Value Driver</label>
-                    <select
-                      value={caseStudyMetric}
-                      onChange={(e) => setCaseStudyMetric(e.target.value)}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-blue-500"
-                    >
-                      <option value="conversion">Checkout Conversion</option>
-                      <option value="auth">Auth Uplift</option>
-                      <option value="fraud">Fraud & Disputes</option>
-                      <option value="billing">Billing</option>
-                      <option value="threeDS">SCA/3DS Conversion</option>
-                    </select>
-                  </div>
-
-                  <div className="flex flex-col">
-                    <label className="text-sm font-medium text-gray-700 mb-2">Relevant Country/Region</label>
-                    <select
-                      value={caseStudyGeography}
-                      onChange={(e) => setCaseStudyGeography(e.target.value)}
-                      className="px-4 py-2 border-2 border-gray-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white font-medium"
-                    >
-                      <option value="Global">Global</option>
-                      <option value="US/Canada">US/Canada</option>
-                      <option value="LATAM">LATAM</option>
-                      <option value="UK/Ireland">UK/Ireland</option>
-                      <option value="EU">EU</option>
-                      <option value="EMEA">EMEA</option>
-                      <option value="APAC">APAC</option>
-                      <option value="Australia/New Zealand">Australia/New Zealand</option>
-                      <option value="Japan">Japan</option>
-                    </select>
-                  </div>
-
-                  <InputGroup
-                    label="Industry Description"
-                    value={caseStudyIndustry}
-                    onChange={(e) => setCaseStudyIndustry(e.target.value)}
-                    type="text"
-                    tooltip="Describe the industry or vertical for more relevant case study results."
-                    placeholder="e.g., SaaS, E-commerce, Fintech, Healthcare"
-                  />
-
-                  <div className="mt-6">
-                    <CaseStudySearch
-                      userName={caseStudyUserName}
-                      metric={caseStudyMetric}
-                      geography={caseStudyGeography}
-                      industry={caseStudyIndustry}
-                    />
-                  </div>
-                </div>
+                )}
               </div>
             </div>
-          </div>
-        </div>
-      )}
-
-      {activeSection === "valueNarrative" && (
-        <Section>
-          <Card>
-            <CardTitle icon={FileText}>Value Narrative Builder</CardTitle>
-            <p className="text-gray-600 mb-4">Build compelling value narratives for your business case.</p>
-            <div className="p-4 bg-gray-50 rounded-lg">
-              <p className="text-sm text-gray-500">Value Narrative Builder functionality coming soon...</p>
-            </div>
-          </Card>
-        </Section>
+          )}
+        </>
       )}
 
       {activeSection === "productQualifier" && (
