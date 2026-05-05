@@ -1757,6 +1757,13 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
           </>
         )
 
+      default:
+        return null
+    }
+  }
+
+  return (
+    <div className="w-full">
       {activeSection === "productQualifier" && (
         <Section>
           <Card>
@@ -1768,6 +1775,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
           </Card>
         </Section>
       )}
+
+      {activeSection === "caseStudy" && renderContent()}
 
       {activeSection === "roiMini" && (
         <>
@@ -1808,6 +1817,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
               5. SCA/3DS Conversion
             </TabButton>
           </div>
+
+          {renderContent()}
 
           {activeTab === "summary" && (
             <HeaderWithActions
