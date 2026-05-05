@@ -1754,9 +1754,10 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                 )}
               </div>
             </div>
-          )}
+          </Card>
+        </Section>
         </>
-      )}
+        )
 
       {activeSection === "productQualifier" && (
         <Section>
