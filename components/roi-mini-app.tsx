@@ -2442,67 +2442,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
               </div>
 
               <div className="flex justify-center items-center gap-4 pt-4 border-t">
-                <a
-                  href="https://stripe.highspot.com/items/68ed3bfa192737121d346844?lfrm=rhp.0#1"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-indigo-600 hover:text-indigo-800 transition-colors"
-                >
-                  <FileText className="h-4 w-4" />
-                  Quick Guide
-                </a>
-
-                <a
-                  href="https://stripe.highspot.com/items/68afd94eb52e0661cc8e1d99?lfrm=rhp.0#1"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-indigo-600 hover:text-indigo-800 transition-colors"
-                >
-                  <FileText className="h-4 w-4" />
-                  User Input Template
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <HelpCircle className="h-4 w-4 text-gray-400 hover:text-gray-600" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Optional: Use this template to collect information from the user to run this analysis</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </a>
-
-                {/* <!-- Google Sheets Version button --> */}
-                <a
-                  href="https://stripe.highspot.com/items/68ee8c1c71ab496e6073e9e5?lfrm=shp.0"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-indigo-600 hover:text-indigo-800 transition-colors"
-                >
-                  <FileText className="h-4 w-4" />
-                  Google Sheets Version
-                </a>
-
-                <a
-                  href="https://stripe.highspot.com/items/68b01c29b52e06b68243c788?lfrm=shp.0"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-sm text-indigo-600 hover:text-indigo-800 transition-colors"
-                >
-                  <Play className="h-4 w-4" />
-                  Demo Recording
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <HelpCircle className="h-4 w-4 text-gray-400 hover:text-gray-600" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Video recording of Academy X training on this calculator (20min)</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-                </a>
-
                 <button
                   onClick={() => copyProjectURL(inputs, tabsEnabled, "Revenue", activeTab)}
                   className="flex items-center gap-2 text-sm text-green-600 hover:text-green-800 transition-colors font-medium"
