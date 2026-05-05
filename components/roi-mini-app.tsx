@@ -1747,6 +1747,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                 </div>
                               </div>
                             </div>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1828,8 +1829,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
               loading={zapierExportLoading}
             />
           )}
-
-          <div>{renderContent()}</div>
         </>
       )}
     </div>
