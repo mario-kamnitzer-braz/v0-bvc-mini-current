@@ -9,6 +9,7 @@ import {
   Zap,
   CheckCircle,
   Shield,
+  ShieldCheck,
   DollarSign,
   TrendingUp,
   Presentation,
