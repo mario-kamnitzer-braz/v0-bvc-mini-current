@@ -2,7 +2,6 @@
 
 import { useState, useEffect, Suspense } from "react"
 import { Sidebar } from "@/components/sidebar"
-import { ValueNarrativeBuilder } from "@/components/value-narrative-builder"
 import { StripeQualifier } from "@/components/stripe-qualifier"
 import { ROIMiniApp } from "@/components/roi-mini-app"
 
@@ -45,8 +44,6 @@ function HomeContent() {
     switch (activeApp) {
       case "roi-mini":
         return <ROIMiniApp />
-      case "value-narrative":
-        return <ValueNarrativeBuilder />
       case "caseStudy":
         return <ROIMiniApp initialSection="caseStudy" />
       case "stripe-qualifier":
