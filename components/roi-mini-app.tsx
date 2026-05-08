@@ -1719,6 +1719,41 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   <div className="mt-6 pt-5 border-t border-gray-100">
                     <h4 className="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Additional Metrics</h4>
                     <div className="space-y-3">
+                      {/* ARPU */}
+                      <ResultDisplay
+                        label="Average Revenue Per User (ARPU)"
+                        value={formatCurrency(results.billing.arpu || 0, inputs)}
+                        tooltip="Average revenue generated per subscriber."
+                      />
+
+                      {/* Number of Subscribers */}
+                      <ResultDisplay
+                        label="Number of Subscribers"
+                        value={Math.round(results.billing.numberOfSubscribers || 0).toString()}
+                        tooltip="Total number of active subscribers."
+                      />
+
+                      {/* Subscribers Saved (per month) */}
+                      <ResultDisplay
+                        label="Subscribers Saved (per month)"
+                        value={Math.round(results.billing.subscribersSavedPerMonth || 0).toString()}
+                        tooltip="Number of subscribers retained monthly due to improved payment success."
+                      />
+
+                      {/* ARR Protected */}
+                      <ResultDisplay
+                        label="ARR Protected"
+                        value={formatCurrency(results.billing.arrProtected || 0, inputs)}
+                        tooltip="Annual Recurring Revenue protected from churn."
+                      />
+
+                      {/* CLV Protected */}
+                      <ResultDisplay
+                        label="CLV Protected"
+                        value={formatCurrency(results.billing.clvProtected || 0, inputs)}
+                        tooltip="Customer Lifetime Value protected from involuntary churn."
+                      />
+
                       {/* Involuntary Churn Reduction (monthly) */}
                       <div className="bg-gray-50 rounded-lg px-4 py-3">
                         <div className="flex justify-between items-center">
