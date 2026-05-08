@@ -1723,11 +1723,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           <p className="text-sm text-gray-700 font-medium">Lifetime Adjusted Revenue Uplift</p>
                           <button
                             type="button"
-                            onClick={() => {
-                              console.log("[v0] Lifetime Uplift button clicked, current state:", showLifetimeUpliftInfo)
-                              setShowLifetimeUpliftInfo((v) => !v)
-                            }}
-                            className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showLifetimeUpliftInfo ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                            onClick={() => setShowLifetimeUpliftInfo((v) => !v)}
+                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center cursor-pointer transition-colors z-10 ${showLifetimeUpliftInfo ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500 hover:bg-indigo-50"}`}
                           >?</button>
                         </div>
                         <p suppressHydrationWarning className="font-semibold text-gray-800">{formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs)}</p>
@@ -1742,7 +1739,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                 <button
                                   type="button"
                                   onClick={() => setShowLifetimeUpliftAuthBreakdown((v) => !v)}
-                                  className={`w-3.5 h-3.5 rounded-full border text-[9px] font-bold flex items-center justify-center transition-colors ${showLifetimeUpliftAuthBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                                  className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center cursor-pointer transition-colors z-10 ${showLifetimeUpliftAuthBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500 hover:bg-indigo-50"}`}
                                 >?</button>
                               </div>
                               <p suppressHydrationWarning className="text-xs font-semibold text-gray-700">{formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs)}</p>
@@ -1766,7 +1763,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                 <button
                                   type="button"
                                   onClick={() => setShowLifetimeUpliftRecoveryBreakdown((v) => !v)}
-                                  className={`w-3.5 h-3.5 rounded-full border text-[9px] font-bold flex items-center justify-center transition-colors ${showLifetimeUpliftRecoveryBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                                  className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center cursor-pointer transition-colors z-10 ${showLifetimeUpliftRecoveryBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500 hover:bg-indigo-50"}`}
                                 >?</button>
                               </div>
                               <p suppressHydrationWarning className="text-xs font-semibold text-gray-700">{formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs)}</p>
@@ -1835,11 +1832,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                             <p className="text-sm text-gray-700 font-medium">Involuntary Churn Reduction (monthly)</p>
                             <button
                               type="button"
-                            onClick={() => {
-                              console.log("[v0] Churn Reduction button clicked, current state:", showChurnReductionBreakdown)
-                              setShowChurnReductionBreakdown((v) => !v)
-                            }}
-                            className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showChurnReductionBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                            onClick={() => setShowChurnReductionBreakdown((v) => !v)}
+                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center cursor-pointer transition-colors z-10 ${showChurnReductionBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500 hover:bg-indigo-50"}`}
                           >?</button>
                           </div>
                           <p suppressHydrationWarning className="font-semibold text-gray-800">{formatPercentage(results.billing.involuntaryChurnReductionMonthly)}</p>
