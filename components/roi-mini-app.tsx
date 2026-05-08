@@ -209,7 +209,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
       auth: true,
       fraud: true,
       billing: true,
-      threeDS: true, // keep key for compatibility; UI will show SCA
     }
 
     if (typeof window !== "undefined") {
@@ -242,7 +241,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
           auth: "auth_disable",
           billing: "billing_disable",
           fraud: "fraud_disable",
-          threeDS: "sca_disable",
         }
 
         const propName = propMap[tab]
@@ -1759,108 +1757,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
       </>
     )
 
-      case "threeDS":
-        return (
-          <>
-            <Section>
-              <Card>
-                <CardHeader title="SCA/3DS Conversion" icon={ShieldCheck} />
-                <CardContent>
-                  <div className="space-y-6">
-                    {/* Current Rate */}
-                    <div>
-                      <InputGroup
-                        label="Current SCA/3DS Authorization Rate"
-                        value={inputs.SCACurrentAuthentication}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                          setInputs({ ...inputs, SCACurrentAuthentication: Number(e.target.value) })
-                        }
-                        isPercentage
-                        tooltip="Your current 3DS authentication rate, by payment method and region."
-                      />
-                    </div>
-
-                    {/* Stripe Rate */}
-                    <div>
-                      <InputGroup
-                        label="Stripe SCA/3DS Authorization Rate"
-                        value={inputs.SCAStripeAuth}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                          setInputs({ ...inputs, SCAStripeAuth: Number(e.target.value) })
-                        }
-                        isPercentage
-                        tooltip="Stripe's expected 3DS authentication rate based on industry benchmarks."
-                        disabled
-                      />
-                    </div>
-
-                    {/* PIV Subject to SCA */}
-                    <div>
-                      <InputGroup
-                        label="PIV Subject to SCA/3DS"
-                        value={inputs.SCAPIVSubjectToSCA}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                          setInputs({ ...inputs, SCAPIVSubjectToSCA: Number(e.target.value) })
-                        }
-                        isPercentage
-                        tooltip="Percentage of your payment intent volume subject to SCA/3DS rules."
-                      />
-                    </div>
-
-                    {/* Current Success Rate */}
-                    <div>
-                      <InputGroup
-                        label="Current 3DS Success Rate"
-                        value={inputs.SCACurrentSuccess}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                          setInputs({ ...inputs, SCACurrentSuccess: Number(e.target.value) })
-                        }
-                        isPercentage
-                        tooltip="Your current successful 3DS authentication completion rate."
-                      />
-                    </div>
-
-                    {/* Stripe Success Rate */}
-                    <div>
-                      <InputGroup
-                        label="Stripe 3DS Success Rate"
-                        value={inputs.SCAStripeSuccess}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                          setInputs({ ...inputs, SCAStripeSuccess: Number(e.target.value) })
-                        }
-                        isPercentage
-                        tooltip="Stripe's expected 3DS success rate based on industry benchmarks."
-                        disabled
-                      />
-                    </div>
-
-                    {/* Results */}
-                    {tabsEnabled.threeDS && (
-                      <div className="border-t pt-6 mt-6">
-                        <ResultDisplay
-                          label="SCA/3DS Conversion Uplift"
-                          value={formatPercentage(results.threeDS?.calc?.SCAtotalConversionUplift || 0)}
-                          tooltip="Percentage improvement in conversion from optimizing 3DS flows."
-                        />
-                        <ResultDisplay
-                          label="Incremental Annual Revenue"
-                          value={formatCurrency(results.threeDS.revenue, inputs)}
-                          tooltip="Annual revenue uplift from improved 3DS conversion."
-                        />
-                        <ResultDisplay
-                          label="Gross Profit Impact"
-                          value={formatCurrency(results.threeDS.profit, inputs)}
-                          tooltip="Gross profit impact from SCA/3DS optimization."
-                        />
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </Section>
-          </>
-        )
-
       default:
         return null
     }
@@ -1912,13 +1808,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
               enabled={tabsEnabled.billing}
             >
               4. Billing
-            </TabButton>
-            <TabButton
-              onClick={() => setActiveTab("threeDS")}
-              isActive={activeTab === "threeDS"}
-              enabled={tabsEnabled.threeDS}
-            >
-              5. SCA/3DS Conversion
             </TabButton>
           </div>
 
