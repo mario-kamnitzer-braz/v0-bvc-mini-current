@@ -130,7 +130,8 @@ export function WaterfallChart({ results, tabsEnabled, currency }: WaterfallChar
     runningTotal += billingRecoveryValue
   }
 
-  const totalValue = results.total.revenue
+  // Use runningTotal (sum of all bars) as the total to ensure consistency
+  const totalValue = runningTotal
   waterfallData.push({
     label: "Total\nBenefits",
     value: totalValue,
