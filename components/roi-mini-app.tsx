@@ -1723,7 +1723,10 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           <p className="text-sm text-gray-700 font-medium">Lifetime Adjusted Revenue Uplift</p>
                           <button
                             type="button"
-                            onClick={() => setShowLifetimeUpliftInfo((v) => !v)}
+                            onClick={() => {
+                              console.log("[v0] Lifetime Uplift button clicked, current state:", showLifetimeUpliftInfo)
+                              setShowLifetimeUpliftInfo((v) => !v)
+                            }}
                             className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showLifetimeUpliftInfo ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
                           >?</button>
                         </div>
@@ -1832,9 +1835,12 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                             <p className="text-sm text-gray-700 font-medium">Involuntary Churn Reduction (monthly)</p>
                             <button
                               type="button"
-                              onClick={() => setShowChurnReductionBreakdown((v) => !v)}
-                              className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showChurnReductionBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
-                            >?</button>
+                            onClick={() => {
+                              console.log("[v0] Churn Reduction button clicked, current state:", showChurnReductionBreakdown)
+                              setShowChurnReductionBreakdown((v) => !v)
+                            }}
+                            className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showChurnReductionBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                          >?</button>
                           </div>
                           <p suppressHydrationWarning className="font-semibold text-gray-800">{formatPercentage(results.billing.involuntaryChurnReductionMonthly)}</p>
                         </div>
