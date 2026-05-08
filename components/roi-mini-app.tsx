@@ -23,7 +23,6 @@ import {
   Share2,
 } from "lucide-react"
 import { WaterfallChart } from "@/components/waterfall-chart"
-import { ConversionDistributionChart } from "@/components/conversion-distribution-chart"
 import { CaseStudySearch } from "@/components/case-study-search"
 import { Button } from "@/components/ui/button"
 import {
@@ -807,7 +806,17 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   colorStops={gaugeColorStops}
                   max={10}
                 />
-                <ConversionDistributionChart />
+                <div className="mt-3">
+                  <a
+                    href="https://stripe.highspot.com/items/69cc569eba5437a8b31ef1e0?lfrm=srp.0"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-indigo-600 transition-colors"
+                  >
+                    <HelpCircle size={14} />
+                    <span className="font-medium">User Research Data</span>
+                  </a>
+                </div>
                 <div className="mt-8 pt-6 border-t border-gray-100">
                   <h4 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
                     <div className="w-6 h-6 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center mr-2">
