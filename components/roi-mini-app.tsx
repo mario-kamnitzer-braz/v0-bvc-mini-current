@@ -1740,6 +1740,73 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         tooltip="Number of subscribers retained monthly due to improved payment success."
                       />
 
+                      {/* Lifetime Adjusted Revenue Uplift */}
+                      <div className="bg-gray-50 rounded-lg px-4 py-3">
+                        <div className="flex justify-between items-center">
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm text-gray-700 font-medium">Lifetime Adjusted Revenue Uplift</p>
+                            <button
+                              type="button"
+                              onClick={() => setShowLifetimeUpliftInfo((v) => !v)}
+                              className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showLifetimeUpliftInfo ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                            >?</button>
+                          </div>
+                          <p suppressHydrationWarning className="font-semibold text-gray-800">{formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs)}</p>
+                        </div>
+                        {showLifetimeUpliftInfo && (
+                          <div className="mt-2 space-y-2">
+                            {/* Auth Attribution */}
+                            <div className="bg-white border border-gray-200 rounded-lg p-3">
+                              <div className="flex justify-between items-center">
+                                <div className="flex items-center gap-2">
+                                  <p className="text-xs text-gray-600 font-medium">Attributed to Auth Rate Increase</p>
+                                  <button
+                                    type="button"
+                                    onClick={() => setShowLifetimeUpliftAuthBreakdown((v) => !v)}
+                                    className={`w-3.5 h-3.5 rounded-full border text-[9px] font-bold flex items-center justify-center transition-colors ${showLifetimeUpliftAuthBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                                  >?</button>
+                                </div>
+                                <p suppressHydrationWarning className="text-xs font-semibold text-gray-700">{formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs)}</p>
+                              </div>
+                              {showLifetimeUpliftAuthBreakdown && (
+                                <div className="mt-2 pt-2 border-t border-gray-100 text-xs space-y-1">
+                                  <div className="flex justify-between text-gray-600"><span>Baseline Lifetime Adj. Revenue</span><span>{formatCurrency(results.billing.baselineLifetimeAdjustedRevenue || 0, inputs)}</span></div>
+                                  <div className="flex justify-between text-gray-600"><span>Pro-Forma (Auth Only)</span><span>{formatCurrency(results.billing.lifetimeRevenueAuthUplift || 0, inputs)}</span></div>
+                                  <div className="flex justify-between bg-gray-50 rounded px-2 py-1 border border-gray-100">
+                                    <span className="text-gray-700">= Auth Uplift Attribution</span>
+                                    <span className="font-medium text-gray-800">{formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs)}</span>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                            {/* Recovery Attribution */}
+                            <div className="bg-white border border-gray-200 rounded-lg p-3">
+                              <div className="flex justify-between items-center">
+                                <div className="flex items-center gap-2">
+                                  <p className="text-xs text-gray-600 font-medium">Attributed to Billing Recovery</p>
+                                  <button
+                                    type="button"
+                                    onClick={() => setShowLifetimeUpliftRecoveryBreakdown((v) => !v)}
+                                    className={`w-3.5 h-3.5 rounded-full border text-[9px] font-bold flex items-center justify-center transition-colors ${showLifetimeUpliftRecoveryBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                                  >?</button>
+                                </div>
+                                <p suppressHydrationWarning className="text-xs font-semibold text-gray-700">{formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs)}</p>
+                              </div>
+                              {showLifetimeUpliftRecoveryBreakdown && (
+                                <div className="mt-2 pt-2 border-t border-gray-100 text-xs space-y-1">
+                                  <div className="flex justify-between text-gray-600"><span>Pro-Forma (Auth + Recovery)</span><span>{formatCurrency(results.billing.lifetimeRevenueRecoveryUplift || 0, inputs)}</span></div>
+                                  <div className="flex justify-between text-gray-600"><span>Minus Pro-Forma (Auth Only)</span><span>- {formatCurrency(results.billing.lifetimeRevenueAuthUplift || 0, inputs)}</span></div>
+                                  <div className="flex justify-between bg-gray-50 rounded px-2 py-1 border border-gray-100">
+                                    <span className="text-gray-700">= Recovery Uplift Attribution</span>
+                                    <span className="font-medium text-gray-800">{formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs)}</span>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
                       {/* ARR Protected */}
                       <ResultDisplay
                         label="ARR Protected"
