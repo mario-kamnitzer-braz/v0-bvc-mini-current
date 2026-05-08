@@ -273,7 +273,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
               if (typeof defaultValue === "string") {
                 (initialInputs as any)[key] = typeof savedValue === "string" ? savedValue : defaultValue
               } else if (typeof defaultValue === "number") {
-                const numVal: number = Number(savedValue)
+                const numVal = Number(savedValue as string)
                 (initialInputs as any)[key] = !isNaN(numVal) ? numVal : defaultValue
               } else {
                 (initialInputs as any)[key] = savedValue
@@ -565,7 +565,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                 <InputGroup
                   label="User Name"
                   value={caseStudyUserName}
-                  onChange={(e) => setCaseStudyUserName(e.target.value)}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCaseStudyUserName(e.target.value)}
                   tooltip="Enter your name for the case study search."
                 />
 
@@ -575,7 +575,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   </label>
                   <select
                     value={caseStudyMetric}
-                    onChange={(e) => setCaseStudyMetric(e.target.value)}
+                    onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCaseStudyMetric(e.target.value)}
                     className="px-4 py-2 border-2 border-gray-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white font-medium"
                   >
                     <option value="conversion">Checkout Conversion</option>

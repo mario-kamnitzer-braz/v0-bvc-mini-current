@@ -55,6 +55,17 @@ export const InputGroup = ({
   isPercentage = false,
   tooltip,
   disabled = false,
+  placeholder,
+}: {
+  label: any
+  value: any
+  onChange: any
+  type?: string
+  step?: string
+  isPercentage?: boolean
+  tooltip: any
+  disabled?: boolean
+  placeholder?: string
 }) => (
   <div className="mb-6">
     <label className="block text-sm font-semibold text-gray-700 mb-2 flex items-center">
@@ -78,6 +89,7 @@ export const InputGroup = ({
         value={value}
         onChange={onChange}
         disabled={disabled}
+        placeholder={placeholder}
         className={`w-full px-4 py-3 border-2 border-gray-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 ${disabled ? "bg-gray-50 text-gray-500" : "bg-white hover:border-gray-300"}`}
       />
       {isPercentage && (
