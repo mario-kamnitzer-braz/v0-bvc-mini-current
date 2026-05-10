@@ -196,12 +196,10 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const involuntaryChurnReductionMonthly = currentFailedPaymentsMonthly - stripeFailedPaymentsMonthly
   // Subscribers Saved per month = Churn Reduction * Number of Subscribers
   const subscribersSavedPerMonth = involuntaryChurnReductionMonthly * effectiveNumberOfSubscribers
-  // Calculate Average Customer Lifetime from churn rate: 1 / Churn Rate
-  const calculatedAverageCustomerLifetimeMonths = involuntaryChurnReductionMonthly > 0 ? 1 / involuntaryChurnReductionMonthly : averageCustomerLifetimeMonths
-  // ARR Protected = Subscribers Saved * ARPU * 12
-  const arrProtected = subscribersSavedPerMonth * effectiveArpu * 12
-  // Customer Lifetime Value Protected = Subscribers Saved * ARPU (monthly) * Average Customer Lifetime (months)
-  const clvProtected = subscribersSavedPerMonth * (effectiveArpu / 12) * calculatedAverageCustomerLifetimeMonths
+  // ARR Protected = Subscribers Saved Per Month × Annual ARPU (no need to multiply by 12, ARPU is already annualized)
+  const arrProtected = subscribersSavedPerMonth * effectiveArpu
+  // Customer Lifetime Value Protected = Subscribers Saved Per Month × Monthly ARPU × Average Customer Lifetime (months)
+  const clvProtected = subscribersSavedPerMonth * (effectiveArpu / 12) * averageCustomerLifetimeMonths
 
   // Lifetime Adjusted Revenue Uplift calculations
   // Auth Uplift PSR = Target Auth Rate + (1-Target Auth Rate) × (Current Recovery Rate)
@@ -319,7 +317,6 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
       arpu: effectiveArpu,
       involuntaryChurnReductionMonthly,
       subscribersSavedPerMonth,
-      calculatedAverageCustomerLifetimeMonths,
       arrProtected,
       clvProtected,
       numberOfSubscribers: effectiveNumberOfSubscribers,
