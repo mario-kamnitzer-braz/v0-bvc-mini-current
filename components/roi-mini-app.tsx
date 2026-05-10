@@ -2068,11 +2068,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                               <div className="space-y-1.5 text-xs">
                                 <div className="flex justify-between"><span className="text-gray-600">Subscribers Saved (per month)</span><span className="font-medium text-gray-800">{Math.round(results.billing.subscribersSavedPerMonth).toLocaleString()}</span></div>
                                 <div className="flex justify-between"><span className="text-gray-600">x ARPU (Monthly)</span><span className="font-medium text-gray-800">{fc((results.billing.arpu || 0) / 12, inputs)}</span></div>
-                                <div className="flex justify-between"><span className="text-gray-600">x Average Customer Lifetime (months)</span><span className="font-medium text-gray-800">{Math.round((inputs.averageCustomerLifetimeMonths || 24))}</span></div>
+                                <div className="flex justify-between"><span className="text-gray-600">x Average Customer Lifetime (months)</span><span className="font-medium text-gray-800">{Math.round(results.billing.calculatedAverageCustomerLifetimeMonths || 24)}</span></div>
                                 <div className="bg-gray-50 rounded px-2 py-1.5 border border-gray-100 mt-2">
                                   <p className="text-gray-600 font-medium mb-1">How Average Customer Lifetime is calculated:</p>
                                   <div className="flex justify-between"><span className="text-gray-600">Monthly Involuntary Churn Rate</span><span className="font-medium text-gray-800">{formatPercentage(results.billing.involuntaryChurnReductionMonthly)}</span></div>
-                                  <div className="flex justify-between mt-1"><span className="text-gray-600">Average Lifetime = 1 / Churn Rate</span><span className="font-medium text-gray-800">{Math.round((inputs.averageCustomerLifetimeMonths || 24))} months</span></div>
+                                  <div className="flex justify-between mt-1"><span className="text-gray-600">Average Lifetime = 1 / Churn Rate</span><span className="font-medium text-gray-800">{Math.round(results.billing.calculatedAverageCustomerLifetimeMonths || 24)} months</span></div>
                                 </div>
                                 <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100 mt-2">
                                   <span className="font-semibold text-indigo-800">= CLV Protected</span>
