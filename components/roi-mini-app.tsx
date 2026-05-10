@@ -1771,11 +1771,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         )}
                       </div>
 
-                      {/* Lifetime Adjusted Revenue Uplift */}
+                      {/* 12-Month Retention-Adjusted Revenue Uplift */}
                       <div className="bg-gray-50 rounded-lg px-4 py-3">
                         <div className="flex justify-between items-center">
                           <div className="flex items-center gap-2">
-                            <p className="text-sm text-gray-700 font-medium">Lifetime Adjusted Revenue Uplift</p>
+                            <p className="text-sm text-gray-700 font-medium">12-Month Retention-Adjusted Revenue Uplift</p>
                             <button
                               type="button"
                               onClick={() => setShowLifetimeUpliftInfo((v) => !v)}
@@ -1785,9 +1785,9 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           <p suppressHydrationWarning className="font-bold text-gray-700">{fc(results.billing.lifetimeAdjustedRevenueUplift, inputs)}</p>
                         </div>
                         {showLifetimeUpliftInfo && (
-                          <div className="mt-3 bg-white border border-indigo-100 rounded-lg p-3">
-                            <p className="text-xs text-gray-700 leading-relaxed">
-                              Lifetime-Adjusted Revenue Uplift multiplies each $1 of recovered payments by the expected number of successful payment months for the remainder of the year.
+                          <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
+                            <p className="text-xs text-blue-900 leading-relaxed">
+                              Estimates the revenue protected over the next 12 monthly billing cycles from higher payment success and recovery. The model accounts for the fact that a recovered payment can preserve future recurring payments, but applies monthly decay based on expected future payment success. While more complex, this is the most accurate revenue uplift figure.
                             </p>
                           </div>
                         )}
@@ -1854,9 +1854,9 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                   </div>
                                 </div>
                                 
-                                {/* Step 3: Baseline Lifetime Adjusted Revenue */}
+                                {/* Step 3: Baseline Retention-Adjusted Revenue */}
                                 <div className="border-b border-gray-200 pb-3">
-                                  <p className="font-medium text-gray-700 mb-2">Step 3: Calculate Baseline Lifetime Adjusted Revenue (12-month)</p>
+                                  <p className="font-medium text-gray-700 mb-2">Step 3: Calculate Baseline Retention-Adjusted Revenue</p>
                                   <div className="space-y-1.5 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
                                       <span>MRR</span>
@@ -1867,19 +1867,19 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                       <span>{formatPercentage(results.billing.currentPSR)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>× Exp. # of successful payment months per subscriber</span>
+                                      <span>× 12M revenue retention multiplier</span>
                                       <span>(1-(PSR^12))/(1-PSR)= {((1 - Math.pow(results.billing.currentPSR, 12)) / (1 - results.billing.currentPSR)).toFixed(2)}</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">Baseline Lifetime Adjusted Revenue</span>
+                                    <span className="text-gray-700 font-medium">Baseline Retention-Adjusted Revenue</span>
                                     <span className="font-semibold text-gray-800">{fc(results.billing.arrAtRisk, inputs)}</span>
                                   </div>
                                 </div>
                                 
-                                {/* Step 4: Pro-Forma Lifetime Adjusted Revenue (with Auth Uplift) */}
+                                {/* Step 4: Calculate Revenue with Auth Uplift */}
                                 <div className="border-b border-gray-200 pb-3">
-                                  <p className="font-medium text-gray-700 mb-2">Step 4: Calculate Pro-Forma Lifetime Adjusted Revenue (with Auth Uplift)</p>
+                                  <p className="font-medium text-gray-700 mb-2">Step 4: Calculate Revenue with Auth Uplift</p>
                                   <div className="space-y-1.5 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
                                       <span>MRR</span>
@@ -1890,12 +1890,12 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                       <span>{formatPercentage(results.billing.authUpliftPSR)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>× Exp. # of successful payment months per subscriber</span>
+                                      <span>× 12M revenue retention multiplier</span>
                                       <span>(1-(PSR^12))/(1-PSR)= {((1 - Math.pow(results.billing.authUpliftPSR, 12)) / (1 - results.billing.authUpliftPSR)).toFixed(2)}</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">Pro-Forma Lifetime Adjusted Revenue</span>
+                                    <span className="text-gray-700 font-medium">Revenue with Auth Uplift</span>
                                     <span className="font-semibold text-gray-800">{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
                                   </div>
                                 </div>
@@ -1905,16 +1905,16 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                   <p className="font-medium text-gray-700 mb-2">Step 5: Auth Rate Uplift Attribution</p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>Pro-Forma Lifetime Adjusted Revenue</span>
+                                      <span>Step 4</span>
                                       <span>{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
                                     </div>
                                   <div className="flex justify-between text-gray-600">
-                                    <span>− Baseline Lifetime Adj. Revenue</span>
+                                    <span>− Step 3</span>
                                     <span>− {fc(results.billing.arrAtRisk, inputs)}</span>
                                   </div>
                                   </div>
                                   <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100 mt-2">
-                                    <span className="font-semibold text-indigo-800">= Lifetime-Adjusted Revenue Uplift (Auth)</span>
+                                    <span className="font-semibold text-indigo-800">= 12-Month Retention-Adjusted Revenue Uplift (Auth)</span>
                                     <span className="font-bold text-indigo-600">{fc(results.billing.lifetimeUpliftAuthAttribution, inputs)}</span>
                                   </div>
                                 </div>
@@ -1962,9 +1962,9 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                   </div>
                                 </div>
                                 
-                                {/* Step 2: Pro-Forma Lifetime Adjusted Revenue (with Recovery Uplift) */}
+                                {/* Step 2: Calculate Revenue with Recovery Uplift */}
                                 <div className="border-b border-gray-200 pb-3">
-                                  <p className="font-medium text-gray-700 mb-2">Step 2: Calculate Pro-Forma Lifetime Adjusted Revenue (with Recovery Uplift)</p>
+                                  <p className="font-medium text-gray-700 mb-2">Step 2: Calculate Revenue with Recovery Uplift</p>
                                   <div className="space-y-1.5 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
                                       <span>MRR</span>
@@ -1975,12 +1975,12 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                       <span>{formatPercentage(results.billing.recoveryUpliftPSR)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>× Exp. # of successful payment months per subscriber</span>
+                                      <span>× 12M revenue retention multiplier</span>
                                       <span>(1-(PSR^12))/(1-PSR)= {((1 - Math.pow(results.billing.recoveryUpliftPSR, 12)) / (1 - results.billing.recoveryUpliftPSR)).toFixed(2)}</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">Pro-Forma Lifetime Adjusted Revenue</span>
+                                    <span className="text-gray-700 font-medium">Revenue with Recovery Uplift</span>
                                     <span className="font-semibold text-gray-800">{fc(results.billing.lifetimeRevenueRecoveryUplift, inputs)}</span>
                                   </div>
                                 </div>
@@ -1990,16 +1990,16 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                   <p className="font-medium text-gray-700 mb-2">Step 3: Billing Recovery Uplift Attribution</p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>Pro-Forma Lifetime Revenue (Recovery)</span>
+                                      <span>Step 2</span>
                                       <span>{fc(results.billing.lifetimeRevenueRecoveryUplift, inputs)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>− Pro-Forma Lifetime Revenue (Auth)</span>
+                                      <span>− Auth Uplift Step 4</span>
                                       <span>− {fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100 mt-2">
-                                    <span className="font-semibold text-indigo-800">= Lifetime-Adjusted Revenue Uplift (Recovery)</span>
+                                    <span className="font-semibold text-indigo-800">= 12-Month Retention-Adjusted Revenue Uplift (Recovery)</span>
                                     <span className="font-bold text-indigo-600">{fc(results.billing.lifetimeUpliftRecoveryAttribution, inputs)}</span>
                                   </div>
                                 </div>
