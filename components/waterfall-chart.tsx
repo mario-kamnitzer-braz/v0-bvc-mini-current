@@ -8,6 +8,7 @@ interface WaterfallChartProps {
     auth: { revenue: number; networkCostSavings: number }
     fraud: { revenue: number; disputeCostSavings: number; fraudLossPrevented: number }
     billing: { revenue: number; authAttribution: number; recoveryAttribution: number; costSavings: number }
+    threeDS: { revenue: number }
     total: { revenue: number }
   }
   tabsEnabled: {
@@ -15,6 +16,7 @@ interface WaterfallChartProps {
     auth: boolean
     fraud: boolean
     billing: boolean
+    threeDS: boolean
   }
   currency: string
 }
@@ -72,6 +74,17 @@ export function WaterfallChart({ results, tabsEnabled, currency }: WaterfallChar
     runningTotal += results.checkout.revenue
   }
 
+  // 3DS Conversion
+  if (tabsEnabled.threeDS && results.threeDS.revenue > 0) {
+    waterfallData.push({
+      label: "3DS\nConversion",
+      value: results.threeDS.revenue,
+      type: "growth",
+      startValue: runningTotal,
+    })
+    runningTotal += results.threeDS.revenue
+  }
+
   // Authorization Optimization (auth revenue + network cost savings + billing auth attribution)
   const combinedAuthValue =
     (tabsEnabled.auth ? results.auth.revenue + results.auth.networkCostSavings : 0) +
@@ -117,8 +130,7 @@ export function WaterfallChart({ results, tabsEnabled, currency }: WaterfallChar
     runningTotal += billingRecoveryValue
   }
 
-  // Use runningTotal (sum of all bars) as the total to ensure consistency
-  const totalValue = runningTotal
+  const totalValue = results.total.revenue
   waterfallData.push({
     label: "Total\nBenefits",
     value: totalValue,
@@ -251,7 +263,7 @@ export function WaterfallChart({ results, tabsEnabled, currency }: WaterfallChar
                 : 0
 
             return (
-              <g key={`${item.type}-${index}`} suppressHydrationWarning>
+              <g key={`${item.type}-${index}`}>
                 {/* Connection line */}
                 {showConnectionLine && prevItem && !isNaN(prevEndY) && !isNaN(y) && (
                   <line
@@ -262,12 +274,11 @@ export function WaterfallChart({ results, tabsEnabled, currency }: WaterfallChar
                     stroke="#D1D5DB"
                     strokeWidth={1}
                     strokeDasharray="3,3"
-                    suppressHydrationWarning
                   />
                 )}
 
                 {/* Bar */}
-                <rect x={x} y={y} width={barWidth} height={barHeight} fill={getColor(item.type)} rx={4} suppressHydrationWarning />
+                <rect x={x} y={y} width={barWidth} height={barHeight} fill={getColor(item.type)} rx={4} />
 
                 {/* Value label on bar */}
                 <text
@@ -276,13 +287,12 @@ export function WaterfallChart({ results, tabsEnabled, currency }: WaterfallChar
                   textAnchor="middle"
                   className="text-sm font-semibold"
                   fill={getTextColor(item.type)}
-                  suppressHydrationWarning
                 >
                   {formatMillions(safeValue, currency)}
                 </text>
 
                 {/* Category label */}
-                <text x={x + barWidth / 2} y={chartHeight + 60} textAnchor="middle" className="text-xs fill-gray-800" suppressHydrationWarning>
+                <text x={x + barWidth / 2} y={chartHeight + 60} textAnchor="middle" className="text-xs fill-gray-800">
                   {item.label &&
                     item.label.split("\n").map((line, lineIndex) => (
                       <tspan key={lineIndex} x={x + barWidth / 2} dy={lineIndex === 0 ? 0 : 12}>

@@ -26,6 +26,12 @@ export function Sidebar({ activeApp, onAppChange }: SidebarProps) {
       externalLink: "https://platforms-mini.vercel.app/",
     },
     {
+      id: "value-narrative",
+      label: "Value Narrative Builder",
+      icon: FileText,
+      description: "Generate compelling value narratives",
+    },
+    {
       id: "caseStudy",
       label: "Case Study Search",
       icon: Search,

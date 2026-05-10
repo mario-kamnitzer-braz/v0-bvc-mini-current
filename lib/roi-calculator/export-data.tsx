@@ -147,6 +147,7 @@ export function buildExportData(
     SUMMARY_FRAUD: formatCurrency(fraudSummaryValue, inputs),
     SUMMARY_BILLING_INCREMENTAL: formatCurrency((results.billing.authAttribution || 0) + (results.billing.recoveryAttribution || 0), inputs),
     SUMMARY_BILLING_LIFETIME_ADJ: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
+    SUMMARY_SCA: formatCurrency(results.threeDS.revenue, inputs),
     SUMMARY_TOTAL: formatCurrency(results.total.revenue, inputs),
   }
 }
