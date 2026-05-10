@@ -2058,19 +2058,26 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           <p suppressHydrationWarning className="font-semibold text-gray-800">{fc(results.billing.clvProtected, inputs)}</p>
                         </div>
                         {showCLVProtectedBreakdown && (
-                          <div className="mt-2 bg-white border border-gray-200 rounded-lg p-3">
-                            <div className="space-y-1.5 text-xs">
-                              <div className="flex justify-between"><span className="text-gray-600">Subscribers Saved (per month)</span><span className="font-medium text-gray-800">{Math.round(results.billing.subscribersSavedPerMonth).toLocaleString()}</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">x ARPU (Annual)</span><span className="font-medium text-gray-800">{fc(results.billing.arpu, inputs)}</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">x Average Customer Lifetime (months)</span><span className="font-medium text-gray-800">{Math.round((inputs.averageCustomerLifetimeMonths || 24))}</span></div>
-                              <div className="bg-gray-50 rounded px-2 py-1.5 border border-gray-100 mt-2">
-                                <p className="text-gray-600 font-medium mb-1">How Average Customer Lifetime is calculated:</p>
-                                <div className="flex justify-between"><span className="text-gray-600">Monthly Involuntary Churn Rate</span><span className="font-medium text-gray-800">{formatPercentage(results.billing.involuntaryChurnReductionMonthly)}</span></div>
-                                <div className="flex justify-between mt-1"><span className="text-gray-600">Average Lifetime = 1 / Churn Rate</span><span className="font-medium text-gray-800">{Math.round((inputs.averageCustomerLifetimeMonths || 24))} months</span></div>
-                              </div>
-                              <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100 mt-2">
-                                <span className="font-semibold text-indigo-800">= CLV Protected</span>
-                                <span className="font-bold text-indigo-600">{fc(results.billing.clvProtected, inputs)}</span>
+                          <div className="mt-2 space-y-3">
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                              <p className="text-xs text-blue-900 leading-relaxed">
+                                <span className="font-semibold">CLV protected</span> means the ARR saved during the average customer lifetime.
+                              </p>
+                            </div>
+                            <div className="bg-white border border-gray-200 rounded-lg p-3">
+                              <div className="space-y-1.5 text-xs">
+                                <div className="flex justify-between"><span className="text-gray-600">Subscribers Saved (per month)</span><span className="font-medium text-gray-800">{Math.round(results.billing.subscribersSavedPerMonth).toLocaleString()}</span></div>
+                                <div className="flex justify-between"><span className="text-gray-600">x ARPU (Monthly)</span><span className="font-medium text-gray-800">{fc((results.billing.arpu || 0) / 12, inputs)}</span></div>
+                                <div className="flex justify-between"><span className="text-gray-600">x Average Customer Lifetime (months)</span><span className="font-medium text-gray-800">{Math.round((inputs.averageCustomerLifetimeMonths || 24))}</span></div>
+                                <div className="bg-gray-50 rounded px-2 py-1.5 border border-gray-100 mt-2">
+                                  <p className="text-gray-600 font-medium mb-1">How Average Customer Lifetime is calculated:</p>
+                                  <div className="flex justify-between"><span className="text-gray-600">Monthly Involuntary Churn Rate</span><span className="font-medium text-gray-800">{formatPercentage(results.billing.involuntaryChurnReductionMonthly)}</span></div>
+                                  <div className="flex justify-between mt-1"><span className="text-gray-600">Average Lifetime = 1 / Churn Rate</span><span className="font-medium text-gray-800">{Math.round((inputs.averageCustomerLifetimeMonths || 24))} months</span></div>
+                                </div>
+                                <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100 mt-2">
+                                  <span className="font-semibold text-indigo-800">= CLV Protected</span>
+                                  <span className="font-bold text-indigo-600">{fc(results.billing.clvProtected, inputs)}</span>
+                                </div>
                               </div>
                             </div>
                           </div>
