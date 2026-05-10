@@ -1787,7 +1787,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         {showLifetimeUpliftInfo && (
                           <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
                             <p className="text-xs text-blue-900 leading-relaxed">
-                              Estimates the revenue protected over the next 12 monthly billing cycles from higher payment success and recovery. The model accounts for the fact that a recovered payment can preserve future recurring payments, but applies monthly decay based on expected future payment success. While more complex, this is the most accurate revenue uplift figure.
+                              Estimates the 12-month revenue impact of higher payment success and recovery, taking into consideration the future subsequent payments preserved. It applies monthly decay to avoid overstating the benefit.
                             </p>
                           </div>
                         )}
