@@ -8,7 +8,6 @@ interface WaterfallChartProps {
     auth: { revenue: number; networkCostSavings: number }
     fraud: { revenue: number; disputeCostSavings: number; fraudLossPrevented: number }
     billing: { revenue: number; authAttribution: number; recoveryAttribution: number; costSavings: number }
-    threeDS: { revenue: number }
     total: { revenue: number }
   }
   tabsEnabled: {
@@ -16,7 +15,6 @@ interface WaterfallChartProps {
     auth: boolean
     fraud: boolean
     billing: boolean
-    threeDS: boolean
   }
   currency: string
 }
@@ -72,17 +70,6 @@ export function WaterfallChart({ results, tabsEnabled, currency }: WaterfallChar
       startValue: runningTotal,
     })
     runningTotal += results.checkout.revenue
-  }
-
-  // 3DS Conversion
-  if (tabsEnabled.threeDS && results.threeDS.revenue > 0) {
-    waterfallData.push({
-      label: "3DS\nConversion",
-      value: results.threeDS.revenue,
-      type: "growth",
-      startValue: runningTotal,
-    })
-    runningTotal += results.threeDS.revenue
   }
 
   // Authorization Optimization (auth revenue + network cost savings + billing auth attribution)

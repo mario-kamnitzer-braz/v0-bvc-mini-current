@@ -208,7 +208,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
       auth: true,
       fraud: true,
       billing: true,
-      threeDS: true, // keep key for compatibility; UI will show SCA
     }
 
     if (typeof window !== "undefined") {
@@ -241,7 +240,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
           auth: "auth_disable",
           billing: "billing_disable",
           fraud: "fraud_disable",
-          threeDS: "sca_disable",
         }
 
         const propName = propMap[tab]
@@ -581,9 +579,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     <option value="conversion">Checkout Conversion</option>
                     <option value="auth">Auth Uplift</option>
                     <option value="fraud">Fraud & Disputes</option>
-                    <option value="billing">Billing</option>
-                    <option value="threeDS">SCA/3DS Conversion</option>
-                  </select>
+                <option value="billing">Billing</option>
+              </select>
                 </div>
 
                 <div className="flex flex-col">
@@ -671,19 +668,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           {fc(results.checkout.revenue, inputs)}
                         </span>
                         {!tabsEnabled.conversion && <span className="text-red-500 ml-2 text-xs">(Disabled)</span>}
-                      </li>
-                      <li
-                        className={`flex justify-between items-center p-2 rounded-lg ${
-                          !tabsEnabled.threeDS ? "opacity-50 line-through bg-red-50" : "bg-white"
-                        }`}
-                      >
-                        <span className={`font-medium ${!tabsEnabled.threeDS ? "text-red-600" : "text-gray-900"}`}>
-                          SCA Conversion:
-                        </span>
-                        <span suppressHydrationWarning className="font-bold text-indigo-600">
-                          {fc(results.threeDS.revenue, inputs)}
-                        </span>
-                        {!tabsEnabled.threeDS && <span className="text-red-500 ml-2 text-xs">(Disabled)</span>}
                       </li>
                       <li
                         className={`${
@@ -2122,237 +2106,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
           </>
         )
 
-      case "threeDS":
-        return (
-          <>
-            <Section>
-              <Card>
-                <CardTitleWithToggle
-                  icon={CheckCircle}
-                  tabKey="threeDS"
-                  enabled={tabsEnabled.threeDS}
-                  onToggle={toggleTab}
-                >
-                  5. SCA Conversion
-                </CardTitleWithToggle>
-                <InputGroup
-                  label="% Cards PIV subject to SCA"
-                  value={getInputValue("SCAPIVSubjectToSCA", true)}
-                  onChange={(e) => handlePercentageInputChange(e, "SCAPIVSubjectToSCA")}
-                  isPercentage={true}
-                  tooltip="Portion of total payment volume which is subject to SCA tests and calculations."
-                />
-                <div className="mt-6">
-                  <div className="grid grid-cols-3 gap-4 items-start">
-                    <div />
-                    <div className="text-sm font-semibold text-gray-700">Current</div>
-                    <div className="text-sm font-semibold text-gray-700">Target</div>
-                    {/* Authentication Rate */}
-                    <div className="text-sm font-medium text-gray-800 mt-2">Authentication Rate</div>
-                    <InputGroup
-                      label=""
-                      value={getInputValue("SCACurrentAuthentication", true)}
-                      onChange={(e) => handlePercentageInputChange(e, "SCACurrentAuthentication")}
-                      isPercentage={true}
-                      tooltip="Percent of PIV that goes through SCA authentication (current)."
-                    />
-                    <InputGroup
-                      label=""
-                      value={getInputValue("SCAStripeAuthentication", true)}
-                      onChange={(e) => handlePercentageInputChange(e, "SCAStripeAuthentication")}
-                      isPercentage={true}
-                      tooltip="Percent of PIV that goes through SCA authentication (target)."
-                    />
-                    {/* Success Rate */}
-                    <div className="text-sm font-medium text-gray-800 mt-2">Success Rate</div>
-                    <InputGroup
-                      label=""
-                      value={getInputValue("SCACurrentSuccess", true)}
-                      onChange={(e) => handlePercentageInputChange(e, "SCACurrentSuccess")}
-                      isPercentage={true}
-                      tooltip="Percent of authenticated volume that completes SCA successfully (current)."
-                    />
-                    <InputGroup
-                      label=""
-                      value={getInputValue("SCAStripeSuccess", true)}
-                      onChange={(e) => handlePercentageInputChange(e, "SCAStripeSuccess")}
-                      isPercentage={true}
-                      tooltip="Percent of authenticated volume that completes SCA successfully (target)."
-                    />
-                    {/* Authorization Rate */}
-                    <div className="text-sm font-medium text-gray-800 mt-2">Authorization Rate</div>
-                    <div /> {/* Empty cell for current column */}
-                    <InputGroup
-                      label=""
-                      value={getInputValue("SCAStripeAuth", true)}
-                      onChange={(e) => handlePercentageInputChange(e, "SCAStripeAuth")}
-                      isPercentage={true}
-                      tooltip="Target authorization rate after SCA optimization."
-                    />
-                  </div>
-                </div>
-              </Card>
-
-              <Card>
-                <div className="flex justify-between items-center mb-4">
-                  <CardTitle icon={DollarSign}>Results</CardTitle>
-                  <button
-                    onClick={() => toggleTab("threeDS")}
-                    className={`px-3 py-1 rounded-md text-sm font-medium transition-colors ${
-                      tabsEnabled.threeDS
-                        ? "bg-green-100 text-green-800 hover:bg-green-200"
-                        : "bg-red-100 text-red-800 hover:bg-red-200"
-                    }`}
-                  >
-                    {tabsEnabled.threeDS ? "Enabled" : "Disabled"}
-                  </button>
-                </div>
-                <div className="space-y-2">
-
-                  {/* Total SCA Conversion Uplift */}
-                  <div className="py-4 border-b border-gray-100">
-                    <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-700">Total SCA Conversion Uplift</span>
-                        {tabsEnabled.threeDS && (
-                          <button
-                            type="button"
-                            onClick={() => setShowSCAUpliftBreakdown((v) => !v)}
-                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showSCAUpliftBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
-                          >?</button>
-                        )}
-                      </div>
-                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
-                        {tabsEnabled.threeDS ? formatPercentage(results.threeDS.calc.SCAtotalConversionUplift) : "0.00% (Disabled)"}
-                      </p>
-                    </div>
-                    {showSCAUpliftBreakdown && tabsEnabled.threeDS && (
-                      <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
-                        <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
-                        <div className="space-y-2 text-xs">
-                          <div className="flex justify-between font-medium text-gray-700 pt-1"><span>Current State</span></div>
-                          <div className="flex justify-between pl-2"><span className="text-gray-600">SCA Authentication Rate (Current)</span><span className="font-medium text-gray-800">{((inputs.SCACurrentAuthentication || 0) * 100).toFixed(1)}%</span></div>
-                          <div className="flex justify-between pl-2"><span className="text-gray-600">x (1 − SCA Success Rate Current)</span><span className="font-medium text-gray-800">{((1 - (inputs.SCACurrentSuccess || 0)) * 100).toFixed(1)}%</span></div>
-                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
-                            <span className="font-semibold text-gray-800">= Current Friction Rate</span>
-                            <span className="font-bold text-gray-800">{formatPercentage((inputs.SCACurrentAuthentication || 0) * (1 - (inputs.SCACurrentSuccess || 0)))}</span>
-                          </div>
-                          <div className="flex justify-between font-medium text-gray-700 pt-1"><span>Stripe State</span></div>
-                          <div className="flex justify-between pl-2"><span className="text-gray-600">SCA Authentication Rate (Stripe)</span><span className="font-medium text-gray-800">{((inputs.SCAStripeAuthentication || 0) * 100).toFixed(1)}%</span></div>
-                          <div className="flex justify-between pl-2"><span className="text-gray-600">x (1 − SCA Success Rate Stripe)</span><span className="font-medium text-gray-800">{((1 - (inputs.SCAStripeSuccess || 0)) * 100).toFixed(1)}%</span></div>
-                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
-                            <span className="font-semibold text-gray-800">= Stripe Friction Rate</span>
-                            <span className="font-bold text-gray-800">{formatPercentage((inputs.SCAStripeAuthentication || 0) * (1 - (inputs.SCAStripeSuccess || 0)))}</span>
-                          </div>
-                          <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
-                            <span className="font-semibold text-indigo-800">= Total Conversion Uplift (Current − Stripe Friction)</span>
-                            <span className="font-bold text-indigo-600">{formatPercentage(results.threeDS.calc.SCAtotalConversionUplift)}</span>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Incremental Revenue */}
-                  <div className="py-4 border-b border-gray-100">
-                    <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-700">Incremental Revenue</span>
-                        {tabsEnabled.threeDS && (
-                          <button
-                            type="button"
-                            onClick={() => setShowSCARevBreakdown((v) => !v)}
-                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showSCARevBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
-                          >?</button>
-                        )}
-                      </div>
-                      <p suppressHydrationWarning className="font-bold text-xl text-indigo-600">
-                        {tabsEnabled.threeDS ? fc(results.threeDS.revenue, inputs) : "$0 (Disabled)"}
-                      </p>
-                    </div>
-                    {showSCARevBreakdown && tabsEnabled.threeDS && (
-                      <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
-                        <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
-                        <div className="space-y-2 text-xs">
-                          <div className="flex justify-between"><span className="text-gray-600">Total Conversion Uplift</span><span className="font-medium text-gray-800">{formatPercentage(results.threeDS.calc.SCAtotalConversionUplift)}</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">x PIV Subject to SCA</span><span className="font-medium text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.SCAPIVSubjectToSCA || 0), inputs)}</span></div>
-                          <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
-                            <span className="font-semibold text-gray-800">= SCA-Eligible Revenue at Risk</span>
-                            <span className="font-bold text-gray-800">{fc(results.threeDS.calc.SCAtotalConversionUplift * (inputs.annualRevenue || 0) * (inputs.SCAPIVSubjectToSCA || 0), inputs)}</span>
-                          </div>
-                          <div className="flex justify-between"><span className="text-gray-600">x SCA Auth Rate (Stripe)</span><span className="font-medium text-gray-800">{((inputs.SCAStripeAuth || 0) * 100).toFixed(1)}%</span></div>
-                          <div className="flex justify-between"><span className="text-gray-600">x % PIV is Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span></div>
-                          <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
-                            <span className="font-semibold text-indigo-800">= Incremental Revenue</span>
-                            <span className="font-bold text-indigo-600">{fc(results.threeDS.revenue, inputs)}</span>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Revenue + Cost Savings Uplift */}
-                  <div className="rounded-xl bg-purple-50 border border-purple-200 px-4 py-4 mt-2">
-                    <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-purple-900">Revenue + Cost Savings Uplift</span>
-                        {tabsEnabled.threeDS && (
-                          <button
-                            type="button"
-                            onClick={() => setShowSCAGPBreakdown((v) => !v)}
-                            className={`w-5 h-5 rounded-full border text-xs font-bold flex items-center justify-center transition-colors ${showSCAGPBreakdown ? "bg-purple-600 border-purple-600 text-white" : "border-purple-400 text-purple-400 hover:border-purple-600 hover:text-purple-600"}`}
-                          >?</button>
-                        )}
-                      </div>
-                      <p suppressHydrationWarning className="font-bold text-xl text-purple-700">
-                        {tabsEnabled.threeDS ? fc(results.threeDS.profit, inputs) : "$0 (Disabled)"}
-                      </p>
-                    </div>
-                    {showSCAGPBreakdown && tabsEnabled.threeDS && (
-                      <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
-                        <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
-                        <div className="space-y-2 text-xs">
-                          <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
-                            <span className="font-semibold text-indigo-800">= Incremental Revenue</span>
-                            <span className="font-bold text-indigo-600">{fc(results.threeDS.revenue, inputs)}</span>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                </div>
-                {/* removed CaseStudySearch component from threeDS tab */}
-              </Card>
-            </Section>
-
-            <div className="mt-8">
-              <Card>
-                <h4 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-                  <div className="w-6 h-6 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center mr-2">
-                    <TrendingUp size={14} className="text-white" />
-                  </div>
-                  Value Driver
-                </h4>
-                <p className="text-sm text-gray-600 leading-relaxed mb-4">
-                  A well-tuned SCA implementation balances security requirements with conversion optimization.
-                  Intelligent exemption strategy and authentication success improvements reduce drop-offs without
-                  sacrificing compliance.
-                </p>
-                <h4 className="text-lg font-semibold text-gray-800 mt-6 mb-3 flex items-center">
-                  <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center mr-2">
-                    <Calculator size={14} className="text-white" />
-                  </div>
-                  Related Capabilities
-                </h4>
-                <p className="text-sm text-gray-600 leading-relaxed">Core payments, Authentication flows.</p>
-              </Card>
-            </div>
-
-            <ProvideFeedbackButton />
-          </>
-        )
-
       default:
         return null
     }
@@ -2492,9 +2245,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                       <option value="conversion">Checkout Conversion</option>
                       <option value="auth">Auth Uplift</option>
                       <option value="fraud">Fraud & Disputes</option>
-                      <option value="billing">Billing</option>
-                      <option value="threeDS">SCA/3DS Conversion</option>
-                    </select>
+                <option value="billing">Billing</option>
+              </select>
                   </div>
 
                   <div className="flex flex-col">
@@ -2594,13 +2346,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
               enabled={tabsEnabled.billing}
             >
               4. Billing
-            </TabButton>
-            <TabButton
-              onClick={() => setActiveTab("threeDS")}
-              isActive={activeTab === "threeDS"}
-              enabled={tabsEnabled.threeDS}
-            >
-              5. SCA/3DS Conversion
             </TabButton>
           </div>
 
