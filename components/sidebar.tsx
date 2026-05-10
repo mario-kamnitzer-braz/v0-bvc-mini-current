@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Calculator, FileText, CheckCircle, ChevronLeft, ChevronRight, Search, Layers, ExternalLink } from "lucide-react"
+import { Calculator, Layers, ChevronLeft, ChevronRight, ExternalLink } from "lucide-react"
 
 interface SidebarProps {
   activeApp: string
@@ -24,24 +24,6 @@ export function Sidebar({ activeApp, onAppChange }: SidebarProps) {
       icon: Layers,
       description: "Value calculator",
       externalLink: "https://platforms-mini.vercel.app/",
-    },
-    {
-      id: "value-narrative",
-      label: "Value Narrative Builder",
-      icon: FileText,
-      description: "Generate compelling value narratives",
-    },
-    {
-      id: "caseStudy",
-      label: "Case Study Search",
-      icon: Search,
-      description: "Find relevant case studies",
-    },
-    {
-      id: "stripe-qualifier",
-      label: "Product Qualifier",
-      icon: CheckCircle,
-      description: "Assess product fit and qualification",
     },
   ]
 
