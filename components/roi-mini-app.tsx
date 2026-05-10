@@ -2033,7 +2033,6 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                               <div className="space-y-1.5 text-xs">
                                 <div className="flex justify-between"><span className="text-gray-600">Subscribers Saved (per month)</span><span className="font-medium text-gray-800">{Math.round(results.billing.subscribersSavedPerMonth).toLocaleString()}</span></div>
                                 <div className="flex justify-between"><span className="text-gray-600">x ARPU (Annual)</span><span className="font-medium text-gray-800">{fc(results.billing.arpu, inputs)}</span></div>
-                                <div className="flex justify-between"><span className="text-gray-600">x 12 months</span><span className="font-medium text-gray-800">12</span></div>
                                 <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
                                   <span className="font-semibold text-indigo-800">= ARR Protected</span>
                                   <span className="font-bold text-indigo-600">{fc(results.billing.arrProtected, inputs)}</span>
@@ -2061,7 +2060,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           <div className="mt-2 space-y-3">
                             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                               <p className="text-xs text-blue-900 leading-relaxed">
-                                <span className="font-semibold">CLV protected</span> means the ARR saved during the average customer lifetime.
+                                <span className="font-semibold">CLV protected</span> means the estimated lifetime revenue protected from customers who would otherwise have churned.
                               </p>
                             </div>
                             <div className="bg-white border border-gray-200 rounded-lg p-3">
