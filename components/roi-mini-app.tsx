@@ -1771,6 +1771,14 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         )}
                       </div>
 
+                      {/* CLV Extension (months) */}
+                      <div className="bg-gray-50 rounded-lg px-4 py-3">
+                        <div className="flex justify-between items-center">
+                          <p className="text-sm text-gray-700 font-medium">CLV Extension (months)</p>
+                          <p suppressHydrationWarning className="font-semibold text-gray-800">{Math.round((results.billing.clvExtensionMonths || 0) * 10) / 10}</p>
+                        </div>
+                      </div>
+
                       {/* 12-Month Retention-Adjusted Revenue Uplift */}
                       <div className="bg-gray-50 rounded-lg px-4 py-3">
                         <div className="flex justify-between items-center">

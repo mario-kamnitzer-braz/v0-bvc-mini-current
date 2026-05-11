@@ -196,6 +196,11 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const involuntaryChurnReductionMonthly = currentFailedPaymentsMonthly - stripeFailedPaymentsMonthly
   // Subscribers Saved per month = Churn Reduction * Number of Subscribers
   const subscribersSavedPerMonth = involuntaryChurnReductionMonthly * effectiveNumberOfSubscribers
+  // CLV Extension (months) = 1 / Pro Forma Monthly Churn - 1 / Baseline Monthly Churn
+  // Pro Forma Monthly Churn = stripeFailedPaymentsMonthly, Baseline Monthly Churn = currentFailedPaymentsMonthly
+  const clvExtensionMonths = (stripeFailedPaymentsMonthly > 0 && currentFailedPaymentsMonthly > 0)
+    ? (1 / stripeFailedPaymentsMonthly) - (1 / currentFailedPaymentsMonthly)
+    : 0
   // Annualized ARR Protected = Subscribers Saved Per Month × Monthly ARPU × 12 months
   const arrProtected = subscribersSavedPerMonth * (effectiveArpu / 12) * 12
   // Customer Lifetime Value Protected = Subscribers Saved Per Month × Monthly ARPU × Average Customer Lifetime (months)
@@ -317,6 +322,7 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
       arpu: effectiveArpu,
       involuntaryChurnReductionMonthly,
       subscribersSavedPerMonth,
+      clvExtensionMonths,
       arrProtected,
       clvProtected,
       numberOfSubscribers: effectiveNumberOfSubscribers,
