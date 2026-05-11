@@ -44,6 +44,7 @@ export function buildExportData(
     CONV_VOLUME: formatPercentage(inputs.checkoutSessionVolume || 0),
     CONV_UPLIFT: formatPercentage(inputs.checkoutConversionUplift || 0),
     CONV_REVENUE: formatCurrency(results.checkout.revenue, inputs),
+    CONVERSION_PROFIT: formatCurrency(results.checkout.profit, inputs),
 
     // ========================================
     // AUTHORIZATION OPTIMIZATION
@@ -54,6 +55,7 @@ export function buildExportData(
     AUTH_REVENUE: formatCurrency(results.auth.revenue, inputs),
     AUTH_NETWORK_COST_SAVINGS_RATE: formatPercentage(inputs.networkCostSavingsRate || 0),
     AUTH_NETWORK_COST_SAVINGS: formatCurrency(results.auth?.networkCostSavings || 0, inputs),
+    AUTH_PROFIT_TOTAL: formatCurrency(results.auth.profit, inputs),
 
     // ========================================
     // FRAUD & DISPUTES - INPUTS
@@ -74,6 +76,7 @@ export function buildExportData(
     FRAUD_LOSS_PREVENTED: formatCurrency(results.fraud.fraudLossPrevented, inputs),
     FRAUD_REVENUE_UPLIFT_PRECISION: formatCurrency(results.fraud.fraudBlockRevenueRecovered, inputs),
     FRAUD_REVENUE_COST_SAVINGS_TOTAL: formatCurrency(results.fraud.profit, inputs),
+    DISPFRAUD_PROFIT: formatCurrency(results.fraud.profit, inputs),
 
     // ========================================
     // BILLING - INPUTS
@@ -121,6 +124,7 @@ export function buildExportData(
     BILLING_ARPU: formatCurrency(results.billing.arpu || 0, inputs),
     BILLING_NUM_SUBSCRIBERS: Math.round(results.billing.numberOfSubscribers || 0),
     BILLING_INVOLUNTARY_CHURN_REDUCTION_MONTHLY: formatPercentage(results.billing.involuntaryChurnReductionMonthly || 0),
+    BILLING_PROFIT: formatCurrency(results.billing.profit, inputs),
 
     // ========================================
     // SCA / 3DS
