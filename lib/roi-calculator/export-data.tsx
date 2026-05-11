@@ -56,7 +56,7 @@ export function buildExportData(
     AUTH_NETWORK_COST_SAVINGS: formatCurrency(results.auth?.networkCostSavings || 0, inputs),
 
     // ========================================
-    // FRAUD & DISPUTES
+    // FRAUD & DISPUTES - INPUTS
     // ========================================
     FRAUD_CURRENT_RATE: formatPercentage(inputs.currentFraudRate || 0),
     FRAUD_RATE_REDUCTION: formatPercentage(inputs.fraudRateReduction || 0),
@@ -66,9 +66,14 @@ export function buildExportData(
     DISPUTE_CURRENT_RATE: formatPercentage(inputs.currentDisputeRate || 0),
     DISPUTE_RATE_REDUCTION: formatPercentage(inputs.disputeRateReduction || 0),
     DISPUTE_COST_PER: formatCurrency(inputs.costPerDispute || 0, inputs),
-    FRAUD_REVENUE: formatCurrency(results.fraud.revenue, inputs),
+    
+    // ========================================
+    // FRAUD & DISPUTES - OUTPUTS
+    // ========================================
+    FRAUD_DISPUTE_COST_SAVINGS: formatCurrency(results.fraud.disputeCostSavings, inputs),
     FRAUD_LOSS_PREVENTED: formatCurrency(results.fraud.fraudLossPrevented, inputs),
-    FRAUD_DISPUTE_SAVINGS: formatCurrency(results.fraud.disputeCostSavings, inputs),
+    FRAUD_REVENUE_UPLIFT_PRECISION: formatCurrency(results.fraud.fraudBlockRevenueRecovered, inputs),
+    FRAUD_REVENUE_COST_SAVINGS_TOTAL: formatCurrency(results.fraud.profit, inputs),
 
     // ========================================
     // BILLING - INPUTS
