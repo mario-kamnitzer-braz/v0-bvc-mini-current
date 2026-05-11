@@ -87,30 +87,23 @@ export function buildExportData(
     BILLING_RECOVERY_UPLIFT_PSR: formatPercentage(results.billing.recoveryUpliftPSR || 0),
     
     // ========================================
-    // BILLING - BASELINE LIFETIME ADJUSTED REVENUE (12-MONTH)
+    // BILLING - BASELINE RETENTION-ADJUSTED REVENUE (12-MONTH)
     // ========================================
     BILLING_MRR: formatCurrency(results.billing.monthlyRecurringRevenue || 0, inputs),
-    BILLING_BASELINE_LIFETIME_ADJ_REV: formatCurrency(results.billing.arrAtRisk || 0, inputs),
+    BILLING_BASELINE_RETENTION_ADJ_REV: formatCurrency(results.billing.arrAtRisk || 0, inputs),
     
     // ========================================
-    // BILLING - PRO-FORMA LIFETIME ADJUSTED REVENUE
+    // BILLING - PRO-FORMA RETENTION-ADJUSTED REVENUE
     // ========================================
-    BILLING_PROFORMA_LIFETIME_ADJ_REV_AUTH: formatCurrency(results.billing.lifetimeRevenueAuthUplift || 0, inputs),
-    BILLING_PROFORMA_LIFETIME_ADJ_REV_RECOVERY: formatCurrency(results.billing.lifetimeRevenueRecoveryUplift || 0, inputs),
+    BILLING_PROFORMA_RETENTION_ADJ_REV_AUTH: formatCurrency(results.billing.lifetimeRevenueAuthUplift || 0, inputs),
+    BILLING_PROFORMA_RETENTION_ADJ_REV_RECOVERY: formatCurrency(results.billing.lifetimeRevenueRecoveryUplift || 0, inputs),
     
     // ========================================
-    // BILLING - INCREMENTAL REVENUE (LINEAR / MONTHLY ANNUALIZED)
+    // BILLING - 12-MONTH RETENTION-ADJUSTED REVENUE UPLIFT
     // ========================================
-    BILLING_INCREMENTAL_REVENUE_TOTAL: formatCurrency((results.billing.authAttribution || 0) + (results.billing.recoveryAttribution || 0), inputs),
-    BILLING_INCREMENTAL_AUTH_ATTRIBUTION: formatCurrency(results.billing.authAttribution || 0, inputs),
-    BILLING_INCREMENTAL_RECOVERY_ATTRIBUTION: formatCurrency(results.billing.recoveryAttribution || 0, inputs),
-    
-    // ========================================
-    // BILLING - LIFETIME ADJUSTED REVENUE UPLIFT (COMPOUNDING)
-    // ========================================
-    BILLING_LIFETIME_ADJ_REV_UPLIFT_TOTAL: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
-    BILLING_LIFETIME_ADJ_REV_UPLIFT_AUTH: formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs),
-    BILLING_LIFETIME_ADJ_REV_UPLIFT_RECOVERY: formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs),
+    BILLING_12M_RETENTION_ADJ_UPLIFT_TOTAL: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
+    BILLING_12M_RETENTION_ADJ_UPLIFT_AUTH: formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs),
+    BILLING_12M_RETENTION_ADJ_UPLIFT_RECOVERY: formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs),
     
     // ========================================
     // BILLING - REVENUE UPLIFT (PRIMARY METRIC)
@@ -122,9 +115,6 @@ export function buildExportData(
     // ========================================
     BILLING_ARPU: formatCurrency(results.billing.arpu || 0, inputs),
     BILLING_NUM_SUBSCRIBERS: Math.round(results.billing.numberOfSubscribers || 0),
-    BILLING_SUBSCRIBERS_SAVED_MONTHLY: Math.round(results.billing.subscribersSavedPerMonth || 0),
-    BILLING_ARR_PROTECTED: formatCurrency(results.billing.arrProtected || 0, inputs),
-    BILLING_CLV_PROTECTED: formatCurrency(results.billing.clvProtected || 0, inputs),
     BILLING_INVOLUNTARY_CHURN_REDUCTION_MONTHLY: formatPercentage(results.billing.involuntaryChurnReductionMonthly || 0),
 
     // ========================================
