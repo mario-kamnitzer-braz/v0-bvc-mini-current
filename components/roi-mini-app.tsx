@@ -178,6 +178,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   const [showIncrementalRevenueInfo, setShowIncrementalRevenueInfo] = useState(false)
   const [showChurnReductionBreakdown, setShowChurnReductionBreakdown] = useState(false)
   const [showLifetimeUpliftInfo, setShowLifetimeUpliftInfo] = useState(false)
+  const [showLifetimeUpliftAuthBreakdown, setShowLifetimeUpliftAuthBreakdown] = useState(false)
+  const [showLifetimeUpliftRecoveryBreakdown, setShowLifetimeUpliftRecoveryBreakdown] = useState(false)
 
   // Case study states
   const [caseStudyUserName, setCaseStudyUserName] = useState("")
