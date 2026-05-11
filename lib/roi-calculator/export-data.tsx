@@ -61,7 +61,7 @@ export function buildExportData(
     FRAUD_CURRENT_RATE: formatPercentage(inputs.currentFraudRate || 0),
     FRAUD_RATE_REDUCTION: formatPercentage(inputs.fraudRateReduction || 0),
     FRAUD_BLOCK_CURRENT: formatPercentage(inputs.fraudBlockRate || 0),
-    FRAUD_BLOCK_REDUCTION: formatPercentage(inputs.fraudBlockReduction || 0),
+    FRAUD_BLOCK_PRECISION_INCREASE: formatPercentage(inputs.fraudBlockReduction || 0),
     FRAUD_AOV: formatCurrency(inputs.aov || 0, inputs),
     DISPUTE_CURRENT_RATE: formatPercentage(inputs.currentDisputeRate || 0),
     DISPUTE_RATE_REDUCTION: formatPercentage(inputs.disputeRateReduction || 0),

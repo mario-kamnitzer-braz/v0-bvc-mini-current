@@ -1214,7 +1214,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   tooltip="The percentage of legitimate transactions incorrectly blocked by your current fraud system."
                 />
                 <Gauge
-                  label="Fraud Block Rate Reduction"
+                            label="Increased Fraud Block Precision"
                   value={inputs.fraudBlockReduction || 0}
                   onChange={(e) => handleInputChange(e, "fraudBlockReduction", true)}
                   tooltip="Select the estimated reduction in false positives (legitimate transactions blocked)."
@@ -1334,11 +1334,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     )}
                   </div>
 
-                  {/* Revenue Recovered (Fewer Blocks) */}
-                  <div className="py-4 border-b border-gray-100">
-                    <div className="flex justify-between items-center">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-700">Revenue Recovered (Fewer Blocks)</span>
+                      {/* Revenue Uplift (Increased Precision) */}
+                      <div className="py-4 border-b border-gray-100">
+                        <div className="flex justify-between items-center">
+                          <div className="flex items-center gap-2">
+                            <span className="font-medium text-gray-700">Revenue Uplift (Increased Precision)</span>
                         {tabsEnabled.fraud && (
                           <button
                             type="button"
@@ -1358,10 +1358,10 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                           <div className="flex justify-between"><span className="text-gray-600">Total Pay-in Volume (PIV)</span><span className="font-medium text-gray-800">{fc(inputs.annualRevenue, inputs)}</span></div>
                           <div className="flex justify-between"><span className="text-gray-600">x Fraud Block Rate</span><span className="font-medium text-gray-800">{((inputs.fraudBlockRate || 0) * 100).toFixed(2)}%</span></div>
                           <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200">
-                            <span className="font-semibold text-gray-800">= Revenue Blocked (False Positives)</span>
+                                <span className="font-semibold text-gray-800">= Revenue Blocked</span>
                             <span className="font-bold text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.fraudBlockRate || 0), inputs)}</span>
                           </div>
-                          <div className="flex justify-between"><span className="text-gray-600">x Fraud Block Reduction</span><span className="font-medium text-gray-800">{((inputs.fraudBlockReduction || 0) * 100).toFixed(0)}%</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">x Increased Fraud Block Precision</span><span className="font-medium text-gray-800">{((inputs.fraudBlockReduction || 0) * 100).toFixed(0)}%</span></div>
                           <div className="flex justify-between"><span className="text-gray-600">x % PIV is Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(0)}%</span></div>
                           <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
                             <span className="font-semibold text-indigo-800">= Revenue Recovered</span>
@@ -1393,7 +1393,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                       <div className="mt-3 bg-gray-50 border border-gray-200 rounded-lg p-4">
                         <h4 className="font-semibold text-gray-800 text-sm mb-3 border-b border-gray-200 pb-2">Calculation Breakdown</h4>
                         <div className="space-y-2 text-xs">
-                          <div className="flex justify-between"><span className="text-gray-600">Revenue Recovered (Fewer Blocks)</span><span className="font-medium text-gray-800">{fc(results.fraud.fraudBlockRevenueRecovered, inputs)}</span></div>
+                                    <div className="flex justify-between"><span className="text-gray-600">Revenue Uplift (Increased Precision)</span><span className="font-medium text-gray-800">{fc(results.fraud.fraudBlockRevenueRecovered, inputs)}</span></div>
                           <div className="flex justify-between"><span className="text-gray-600">+ Dispute Cost Savings</span><span className="font-medium text-gray-800">{fc(results.fraud.disputeCostSavings, inputs)}</span></div>
                           <div className="flex justify-between"><span className="text-gray-600">+ Fraud Loss Prevented</span><span className="font-medium text-gray-800">{fc(results.fraud.fraudLossPrevented, inputs)}</span></div>
                           <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
