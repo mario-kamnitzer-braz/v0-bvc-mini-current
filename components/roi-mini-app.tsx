@@ -178,6 +178,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   const [showIncrementalRevenueInfo, setShowIncrementalRevenueInfo] = useState(false)
   const [showChurnReductionBreakdown, setShowChurnReductionBreakdown] = useState(false)
   const [showSubscribersSavedBreakdown, setShowSubscribersSavedBreakdown] = useState(false)
+  const [showCLVExtensionBreakdown, setShowCLVExtensionBreakdown] = useState(false)
   const [showARRProtectedBreakdown, setShowARRProtectedBreakdown] = useState(false)
   const [showCLVProtectedBreakdown, setShowCLVProtectedBreakdown] = useState(false)
   const [showAverageCustomerLifetimeBreakdown, setShowAverageCustomerLifetimeBreakdown] = useState(false)
@@ -1774,9 +1775,39 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                       {/* CLV Extension (months) */}
                       <div className="bg-gray-50 rounded-lg px-4 py-3">
                         <div className="flex justify-between items-center">
-                          <p className="text-sm text-gray-700 font-medium">CLV Extension (months)</p>
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm text-gray-700 font-medium">CLV Extension (months)</p>
+                            <button
+                              type="button"
+                              onClick={() => setShowCLVExtensionBreakdown((v) => !v)}
+                              className={`w-4 h-4 rounded-full border text-[10px] font-bold flex items-center justify-center transition-colors ${showCLVExtensionBreakdown ? "bg-indigo-600 border-indigo-600 text-white" : "border-gray-400 text-gray-400 hover:border-indigo-500 hover:text-indigo-500"}`}
+                            >?</button>
+                          </div>
                           <p suppressHydrationWarning className="font-semibold text-gray-800">{Math.round((results.billing.clvExtensionMonths || 0) * 10) / 10}</p>
                         </div>
+                        {showCLVExtensionBreakdown && (
+                          <div className="mt-2 space-y-3">
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                              <p className="text-xs text-blue-900 leading-relaxed">
+                                Average Customer Lifetime Value Extension in months due to lower involuntary churn.
+                              </p>
+                            </div>
+                            <div className="bg-white border border-gray-200 rounded-lg p-3">
+                              <div className="space-y-1.5 text-xs">
+                                <div className="flex justify-between"><span className="text-gray-600">Pro Forma Monthly Churn</span><span className="font-medium text-gray-800">{formatPercentage(results.billing.stripeFailedPaymentsMonthly)}</span></div>
+                                <div className="flex justify-between"><span className="text-gray-600">÷ Pro Forma Monthly Churn</span><span className="font-medium text-gray-800">{(results.billing.stripeFailedPaymentsMonthly > 0 ? (1 / (results.billing.stripeFailedPaymentsMonthly || 1)).toFixed(1) : '∞')} months</span></div>
+                                <div className="flex justify-between text-gray-600 mb-2 pb-2 border-b border-gray-100"><span className="text-gray-600">= 1 / Pro Forma Monthly Churn</span><span className="font-medium text-gray-800">{(results.billing.stripeFailedPaymentsMonthly > 0 ? (1 / (results.billing.stripeFailedPaymentsMonthly || 1)).toFixed(1) : '∞')} months</span></div>
+                                <div className="flex justify-between"><span className="text-gray-600">Baseline Monthly Churn</span><span className="font-medium text-gray-800">{formatPercentage(results.billing.currentFailedPaymentsMonthly)}</span></div>
+                                <div className="flex justify-between"><span className="text-gray-600">÷ Baseline Monthly Churn</span><span className="font-medium text-gray-800">{(results.billing.currentFailedPaymentsMonthly > 0 ? (1 / (results.billing.currentFailedPaymentsMonthly || 1)).toFixed(1) : '∞')} months</span></div>
+                                <div className="flex justify-between text-gray-600 mb-2 pb-2 border-b border-gray-100"><span className="text-gray-600">= 1 / Baseline Monthly Churn</span><span className="font-medium text-gray-800">{(results.billing.currentFailedPaymentsMonthly > 0 ? (1 / (results.billing.currentFailedPaymentsMonthly || 1)).toFixed(1) : '∞')} months</span></div>
+                                <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
+                                  <span className="font-semibold text-indigo-800">= CLV Extension</span>
+                                  <span className="font-bold text-indigo-600">{Math.round((results.billing.clvExtensionMonths || 0) * 10) / 10} months</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       {/* 12-Month Retention-Adjusted Revenue Uplift */}
