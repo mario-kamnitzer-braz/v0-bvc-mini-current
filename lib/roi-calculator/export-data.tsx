@@ -144,8 +144,8 @@ export function buildExportData(
     BILLING_INVOLUNTARY_CHURN_REDUCTION_MONTHLY: formatPercentage(results.billing.involuntaryChurnReductionMonthly || 0),
     Churn_m: formatPercentage(results.billing.involuntaryChurnReductionMonthly || 0),
     BILLING_PROFIT: formatCurrency(results.billing.profit, inputs),
-    Billing_Rev_Ratio: results.billing.stripeFailedPaymentRecoveryRate > 0 
-      ? `${Math.round((1 / (1 - results.billing.recoveryUpliftPSR)) * 10) / 10}x`
+    Billing_Rev_Ratio: results.billing.revenue > 0 
+      ? `${Math.round((results.billing.lifetimeAdjustedRevenueUplift / results.billing.revenue) * 10) / 10}x`
       : "N/A",
 
     // ========================================
