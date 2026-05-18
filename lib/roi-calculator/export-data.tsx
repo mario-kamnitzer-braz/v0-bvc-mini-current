@@ -58,6 +58,8 @@ export function buildExportData(
     AUTH_REVENUE: formatCurrency(results.auth.revenue, inputs),
     AUTH_NETWORK_COST_SAVINGS_RATE: formatPercentage(inputs.networkCostSavingsRate || 0),
     AUTH_NETWORK_COST_SAVINGS: formatCurrency(results.auth?.networkCostSavings || 0, inputs),
+    NT_SAVINGS: formatCurrency(results.auth?.networkCostSavings || 0, inputs),
+    NT_SAVINGS_PCT: formatPercentage(inputs.networkCostSavingsRate || 0),
     AUTH_PROFIT_TOTAL: formatCurrency(results.auth.profit, inputs),
 
     // ========================================
