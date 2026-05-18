@@ -124,7 +124,9 @@ export function buildExportData(
     BILLING_12M_RETENTION_ADJ_UPLIFT_TOTAL: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
     Billing_Protected: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
     BILLING_12M_RETENTION_ADJ_UPLIFT_AUTH: formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs),
+    Billing_Protected_Auth: formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs),
     BILLING_12M_RETENTION_ADJ_UPLIFT_RECOVERY: formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs),
+    Billing_Protected_Rec: formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs),
     
     // ========================================
     // BILLING - REVENUE UPLIFT (PRIMARY METRIC)
@@ -138,6 +140,7 @@ export function buildExportData(
     BILLING_ARPU: formatCurrency(results.billing.arpu || 0, inputs),
     BILLING_NUM_SUBSCRIBERS: Math.round(results.billing.numberOfSubscribers || 0),
     BILLING_INVOLUNTARY_CHURN_REDUCTION_MONTHLY: formatPercentage(results.billing.involuntaryChurnReductionMonthly || 0),
+    Churn_m: formatPercentage(results.billing.involuntaryChurnReductionMonthly || 0),
     BILLING_PROFIT: formatCurrency(results.billing.profit, inputs),
     Billing_Rev_Ratio: results.billing.stripeFailedPaymentRecoveryRate > 0 
       ? `${Math.round((1 / (1 - results.billing.recoveryUpliftPSR)) * 10) / 10}x`
