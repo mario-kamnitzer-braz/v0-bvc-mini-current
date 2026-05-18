@@ -1592,7 +1592,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     {showIncrementalRevenueInfo && tabsEnabled.billing && (
                       <div className="mt-2 bg-gray-50 border border-gray-200 rounded-lg p-3">
                         <p className="text-xs text-gray-700 leading-relaxed">
-                          Revenue Uplift based on the month of recovery only (on an annualized basis), excluding the benefit of subsequent payments in the year.
+                              Revenue impact based on monthly recovered payments (on an annualized basis), and ignores the benefit of subsequent payments protected.
                         </p>
                       </div>
                     )}
