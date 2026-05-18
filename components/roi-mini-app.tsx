@@ -1968,7 +1968,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100 mt-2">
-                                    <span className="font-semibold text-indigo-800">= 12-Month Retention-Adjusted Revenue Uplift (Recovery)</span>
+                                    <span className="font-semibold text-indigo-800">= 12-Month Revenue Protected</span>
                                     <span className="font-bold text-indigo-600">{fc(results.billing.lifetimeUpliftRecoveryAttribution, inputs)}</span>
                                   </div>
                                 </div>
