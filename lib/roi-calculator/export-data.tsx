@@ -1,7 +1,7 @@
 import type { ROIInputs } from "./constants"
 import type { ROIResults } from "./calculations"
 import type { TabsEnabled } from "./url-utils"
-import { formatCurrency, formatPercentage } from "./formatters"
+import { formatCurrency, formatPercentage, formatCurrencyActuals } from "./formatters"
 
 export interface ExportData {
   [key: string]: any
@@ -12,9 +12,17 @@ export function buildExportData(
   results: ROIResults,
   tabsEnabled: TabsEnabled,
   userEmail: string,
+  displayFormat: "actuals" | "millions" = "actuals",
 ): ExportData {
   const now = new Date()
   const formattedDate = now.toISOString().split("T")[0]
+  
+  // Use millions format based on displayFormat setting
+  const useMillions = displayFormat === "millions"
+  // Helper for formatting currency that respects notation
+  const fc = (value: number) => formatCurrency(value, inputs, useMillions)
+  // Helper for values that should always be actuals (AOV, cost per dispute, etc.)
+  const fcActuals = (value: number) => formatCurrencyActuals(value, inputs)
 
   const authRevenueTotal =
     (tabsEnabled.auth ? (results.auth?.revenue || 0) + (results.auth?.networkCostSavings || 0) : 0) +
@@ -36,7 +44,7 @@ export function buildExportData(
     // ========================================
     // GLOBAL INPUTS
     // ========================================
-    PIV: formatCurrency(inputs.annualRevenue || 0, inputs),
+    PIV: fc(inputs.annualRevenue || 0),
     PIV_CARDS: formatPercentage(inputs.pivCardsPercentage || 0),
     PIV_IS_CARDS: formatPercentage(inputs.pivCardsPercentage || 0),
     
@@ -46,8 +54,8 @@ export function buildExportData(
     CONV_VOLUME: formatPercentage(inputs.checkoutSessionVolume || 0),
     CONV_UPLIFT: formatPercentage(inputs.checkoutConversionUplift || 0),
     CONVERSION_UPLIFT: formatPercentage(inputs.checkoutConversionUplift || 0),
-    CONV_REVENUE: formatCurrency(results.checkout.revenue, inputs),
-    CONVERSION_PROFIT: formatCurrency(results.checkout.profit, inputs),
+    CONV_REVENUE: fc(results.checkout.revenue),
+    CONVERSION_PROFIT: fc(results.checkout.profit),
 
     // ========================================
     // AUTHORIZATION OPTIMIZATION
@@ -58,14 +66,14 @@ export function buildExportData(
     AUTH_UPLIFT_NONREC: formatPercentage(inputs.authRateUplift || 0),
     AUTH_NON_REC_VOL: formatPercentage(inputs.nonRecurringPaymentVolume || 0),
     NON_REC_VOL: formatPercentage(inputs.nonRecurringPaymentVolume || 0),
-    AUTH_REVENUE: formatCurrency(results.auth.revenue, inputs),
+    AUTH_REVENUE: fc(results.auth.revenue),
     AUTH_NETWORK_COST_SAVINGS_RATE: formatPercentage(inputs.networkCostSavingsRate || 0),
-    AUTH_NETWORK_COST_SAVINGS: formatCurrency(results.auth?.networkCostSavings || 0, inputs),
-    NT_SAVINGS: formatCurrency(results.auth?.networkCostSavings || 0, inputs),
+    AUTH_NETWORK_COST_SAVINGS: fc(results.auth?.networkCostSavings || 0),
+    NT_SAVINGS: fc(results.auth?.networkCostSavings || 0),
     NT_SAVINGS_PCT: formatPercentage(inputs.networkCostSavingsRate || 0),
     tokens_savings_pct: formatPercentage(inputs.networkCostSavingsRate || 0),
-    AUTH_PROFIT_TOTAL: formatCurrency(results.auth.profit, inputs),
-    AB_SAVING_AMT: formatCurrency(results.checkout?.revenue || 0, inputs),
+    AUTH_PROFIT_TOTAL: fc(results.auth.profit),
+    AB_SAVING_AMT: fc(results.checkout?.revenue || 0),
     CART_ABANDON: formatPercentage(inputs.checkoutSessionVolume || 0),
 
     // ========================================
@@ -79,31 +87,31 @@ export function buildExportData(
     block_current: formatPercentage(inputs.fraudBlockRate || 0),
     FRAUD_BLOCK_PRECISION_INCREASE: formatPercentage(inputs.fraudBlockReduction || 0),
     BLOCK_PRECISION: formatPercentage(inputs.fraudBlockReduction || 0),
-    FRAUD_AOV: formatCurrency(inputs.aov || 0, inputs),
+    FRAUD_AOV: fcActuals(inputs.aov || 0),
     DISPUTE_CURRENT_RATE: formatPercentage(inputs.currentDisputeRate || 0),
     current_disp_rate: formatPercentage(inputs.currentDisputeRate || 0),
     DISPUTE_RATE_REDUCTION: formatPercentage(inputs.disputeRateReduction || 0),
     DISPUTE_UPLIFT: formatPercentage(inputs.disputeRateReduction || 0),
-    DISPUTE_COST_PER: formatCurrency(inputs.costPerDispute || 0, inputs),
+    DISPUTE_COST_PER: fcActuals(inputs.costPerDispute || 0),
     
     // ========================================
     // FRAUD & DISPUTES - OUTPUTS
     // ========================================
-    FRAUD_DISPUTE_COST_SAVINGS: formatCurrency(results.fraud.disputeCostSavings, inputs),
-    DISPUTE_COST: formatCurrency(results.fraud.disputeCostSavings, inputs),
-    FRAUD_LOSS_PREVENTED: formatCurrency(results.fraud.fraudLossPrevented, inputs),
-    FRAUD_REVENUE: formatCurrency(results.fraud.fraudLossPrevented, inputs),
-    FRAUD_COST: formatCurrency(results.fraud.fraudLossPrevented, inputs),
-    FRAUD_REVENUE_UPLIFT_PRECISION: formatCurrency(results.fraud.fraudBlockRevenueRecovered, inputs),
-    FRAUD_REVENUE_COST_SAVINGS_TOTAL: formatCurrency(results.fraud.profit, inputs),
-    RADAR_VALUE: formatCurrency(results.fraud.profit, inputs),
-    DISPFRAUD_PROFIT: formatCurrency(results.fraud.profit, inputs),
+    FRAUD_DISPUTE_COST_SAVINGS: fc(results.fraud.disputeCostSavings),
+    DISPUTE_COST: fc(results.fraud.disputeCostSavings),
+    FRAUD_LOSS_PREVENTED: fc(results.fraud.fraudLossPrevented),
+    FRAUD_REVENUE: fc(results.fraud.fraudLossPrevented),
+    FRAUD_COST: fc(results.fraud.fraudLossPrevented),
+    FRAUD_REVENUE_UPLIFT_PRECISION: fc(results.fraud.fraudBlockRevenueRecovered),
+    FRAUD_REVENUE_COST_SAVINGS_TOTAL: fc(results.fraud.profit),
+    RADAR_VALUE: fc(results.fraud.profit),
+    DISPFRAUD_PROFIT: fc(results.fraud.profit),
 
     // ========================================
     // BILLING - INPUTS
     // ========================================
     BILLING_REC_REV_FRACTION: formatPercentage(inputs.recurringRevenueFraction || 0),
-    BILLING_AOV: formatCurrency((results.billing.arpu || 0) / 12, inputs),
+    BILLING_AOV: fcActuals((results.billing.arpu || 0) / 12),
     BILLING_CURRENT_AUTH_RATE: formatPercentage(results.billing.effectiveBillingCurrentAuthRate || 0),
     BILLING_TARGET_AUTH_RATE: formatPercentage(results.billing.effectiveBillingTargetAuthRate || 0),
     BILLING_CURRENT_RECOVERY_RATE: formatPercentage(results.billing.currentFailedPaymentRecoveryRate || 0),
@@ -121,44 +129,44 @@ export function buildExportData(
     // ========================================
     // BILLING - BASELINE RETENTION-ADJUSTED REVENUE (12-MONTH)
     // ========================================
-    BILLING_MRR: formatCurrency(results.billing.monthlyRecurringRevenue || 0, inputs),
-    BILLING_BASELINE_RETENTION_ADJ_REV: formatCurrency(results.billing.arrAtRisk || 0, inputs),
+    BILLING_MRR: fc(results.billing.monthlyRecurringRevenue || 0),
+    BILLING_BASELINE_RETENTION_ADJ_REV: fc(results.billing.arrAtRisk || 0),
     
     // ========================================
     // BILLING - PRO-FORMA RETENTION-ADJUSTED REVENUE
     // ========================================
-    BILLING_PROFORMA_RETENTION_ADJ_REV_AUTH: formatCurrency(results.billing.lifetimeRevenueAuthUplift || 0, inputs),
-    BILLING_PROFORMA_RETENTION_ADJ_REV_RECOVERY: formatCurrency(results.billing.lifetimeRevenueRecoveryUplift || 0, inputs),
+    BILLING_PROFORMA_RETENTION_ADJ_REV_AUTH: fc(results.billing.lifetimeRevenueAuthUplift || 0),
+    BILLING_PROFORMA_RETENTION_ADJ_REV_RECOVERY: fc(results.billing.lifetimeRevenueRecoveryUplift || 0),
     
     // ========================================
     // BILLING - 12-MONTH RETENTION-ADJUSTED REVENUE UPLIFT
     // ========================================
-    BILLING_12M_RETENTION_ADJ_UPLIFT_TOTAL: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
-    Billing_Protected: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
-    BILLING_PROTECTED: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
-    BILLING_12M_RETENTION_ADJ_UPLIFT_AUTH: formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs),
-    Billing_Protected_Auth: formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs),
-    BILLING_PROTECTED_AUTH: formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs),
-    BILLING_12M_RETENTION_ADJ_UPLIFT_RECOVERY: formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs),
-    Billing_Protected_Rec: formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs),
-    BILLING_PROTECTED_REC: formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs),
+    BILLING_12M_RETENTION_ADJ_UPLIFT_TOTAL: fc(results.billing.lifetimeAdjustedRevenueUplift || 0),
+    Billing_Protected: fc(results.billing.lifetimeAdjustedRevenueUplift || 0),
+    BILLING_PROTECTED: fc(results.billing.lifetimeAdjustedRevenueUplift || 0),
+    BILLING_12M_RETENTION_ADJ_UPLIFT_AUTH: fc(results.billing.lifetimeUpliftAuthAttribution || 0),
+    Billing_Protected_Auth: fc(results.billing.lifetimeUpliftAuthAttribution || 0),
+    BILLING_PROTECTED_AUTH: fc(results.billing.lifetimeUpliftAuthAttribution || 0),
+    BILLING_12M_RETENTION_ADJ_UPLIFT_RECOVERY: fc(results.billing.lifetimeUpliftRecoveryAttribution || 0),
+    Billing_Protected_Rec: fc(results.billing.lifetimeUpliftRecoveryAttribution || 0),
+    BILLING_PROTECTED_REC: fc(results.billing.lifetimeUpliftRecoveryAttribution || 0),
     
     // ========================================
     // BILLING - REVENUE UPLIFT (PRIMARY METRIC)
     // ========================================
-    BILLING_REVENUE_UPLIFT: formatCurrency(results.billing.revenue, inputs),
-    BILLING_REVENUE: formatCurrency(results.billing.revenue, inputs),
+    BILLING_REVENUE_UPLIFT: fc(results.billing.revenue),
+    BILLING_REVENUE: fc(results.billing.revenue),
     
     // ========================================
     // BILLING - ADDITIONAL METRICS
     // ========================================
-    BILLING_ARPU: formatCurrency(results.billing.arpu || 0, inputs),
+    BILLING_ARPU: fcActuals(results.billing.arpu || 0),
     BILLING_NUM_SUBSCRIBERS: Math.round(results.billing.numberOfSubscribers || 0),
     BILLING_NUM_Subscribers: Math.round(results.billing.numberOfSubscribers || 0),
-    BILLING_ARR_PROTECTED: formatCurrency(results.billing.arrProtected || 0, inputs),
+    BILLING_ARR_PROTECTED: fc(results.billing.arrProtected || 0),
     BILLING_INVOLUNTARY_CHURN_REDUCTION_MONTHLY: formatPercentage(results.billing.involuntaryChurnReductionMonthly || 0),
     Churn_m: formatPercentage(results.billing.involuntaryChurnReductionMonthly || 0),
-    BILLING_PROFIT: formatCurrency(results.billing.profit, inputs),
+    BILLING_PROFIT: fc(results.billing.profit),
     Billing_Rev_Ratio: results.billing.revenue > 0 
       ? `$${Math.round((results.billing.lifetimeAdjustedRevenueUplift / results.billing.revenue) * 10) / 10}`
       : "N/A",
@@ -173,23 +181,23 @@ export function buildExportData(
     SCA_STRIPE_SUCCESS: formatPercentage(inputs.SCAStripeSuccess || 0),
     SCA_STRIPE_AUTH: formatPercentage(inputs.SCAStripeAuth || 0),
     SCA_CONVERSION_UPLIFT: formatPercentage(results.threeDS.calc.SCAtotalConversionUplift || 0),
-    SCA_REVENUE: formatCurrency(results.threeDS.revenue, inputs),
+    SCA_REVENUE: fc(results.threeDS.revenue),
 
     // ========================================
     // SUMMARY TOTALS
     // ========================================
-    SUMMARY_CONVERSION: formatCurrency(results.checkout.revenue, inputs),
-    SUMMARY_AUTH: formatCurrency(authRevenueTotal, inputs),
-    SUMMARY_FRAUD: formatCurrency(fraudSummaryValue, inputs),
-    SUMMARY_BILLING_INCREMENTAL: formatCurrency((results.billing.authAttribution || 0) + (results.billing.recoveryAttribution || 0), inputs),
-    SUMMARY_BILLING_LIFETIME_ADJ: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
-    SUMMARY_SCA: formatCurrency(results.threeDS.revenue, inputs),
-    SUMMARY_REVENUE: formatCurrency(results.total.revenue, inputs),
-    REV_TOTAL: formatCurrency(results.total.revenue, inputs),
-    SUMMARY_COST_SAVINGS: formatCurrency(results.total.profit - results.total.revenue, inputs),
-    COSTS_TOTAL: formatCurrency(results.total.profit - results.total.revenue, inputs),
-    SUMMARY_TOTAL: formatCurrency(results.total.profit, inputs),
-    TOTAL_VALUE: formatCurrency(results.total.profit, inputs),
+    SUMMARY_CONVERSION: fc(results.checkout.revenue),
+    SUMMARY_AUTH: fc(authRevenueTotal),
+    SUMMARY_FRAUD: fc(fraudSummaryValue),
+    SUMMARY_BILLING_INCREMENTAL: fc((results.billing.authAttribution || 0) + (results.billing.recoveryAttribution || 0)),
+    SUMMARY_BILLING_LIFETIME_ADJ: fc(results.billing.lifetimeAdjustedRevenueUplift || 0),
+    SUMMARY_SCA: fc(results.threeDS.revenue),
+    SUMMARY_REVENUE: fc(results.total.revenue),
+    REV_TOTAL: fc(results.total.revenue),
+    SUMMARY_COST_SAVINGS: fc(results.total.profit - results.total.revenue),
+    COSTS_TOTAL: fc(results.total.profit - results.total.revenue),
+    SUMMARY_TOTAL: fc(results.total.profit),
+    TOTAL_VALUE: fc(results.total.profit),
   }
 }
 

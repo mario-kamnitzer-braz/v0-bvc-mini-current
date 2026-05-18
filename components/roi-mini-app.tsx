@@ -479,7 +479,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
     }
 
     // Build export data using imported utility
-    const exportData = buildExportData(inputs, results, tabsEnabled, userEmail)
+    const exportData = buildExportData(inputs, results, tabsEnabled, userEmail, displayFormat)
 
     setZapierExportLoading(true)
     try {
