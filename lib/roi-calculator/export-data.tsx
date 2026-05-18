@@ -60,19 +60,23 @@ export function buildExportData(
     AUTH_NETWORK_COST_SAVINGS: formatCurrency(results.auth?.networkCostSavings || 0, inputs),
     NT_SAVINGS: formatCurrency(results.auth?.networkCostSavings || 0, inputs),
     NT_SAVINGS_PCT: formatPercentage(inputs.networkCostSavingsRate || 0),
+    tokens_savings_pct: formatPercentage(inputs.networkCostSavingsRate || 0),
     AUTH_PROFIT_TOTAL: formatCurrency(results.auth.profit, inputs),
 
     // ========================================
     // FRAUD & DISPUTES - INPUTS
     // ========================================
     FRAUD_CURRENT_RATE: formatPercentage(inputs.currentFraudRate || 0),
+    current_fraud_rate: formatPercentage(inputs.currentFraudRate || 0),
     FRAUD_RATE_REDUCTION: formatPercentage(inputs.fraudRateReduction || 0),
     FRAUD_UPLIFT: formatPercentage(inputs.fraudRateReduction || 0),
     FRAUD_BLOCK_CURRENT: formatPercentage(inputs.fraudBlockRate || 0),
+    block_current: formatPercentage(inputs.fraudBlockRate || 0),
     FRAUD_BLOCK_PRECISION_INCREASE: formatPercentage(inputs.fraudBlockReduction || 0),
     BLOCK_PRECISION: formatPercentage(inputs.fraudBlockReduction || 0),
     FRAUD_AOV: formatCurrency(inputs.aov || 0, inputs),
     DISPUTE_CURRENT_RATE: formatPercentage(inputs.currentDisputeRate || 0),
+    current_disp_rate: formatPercentage(inputs.currentDisputeRate || 0),
     DISPUTE_RATE_REDUCTION: formatPercentage(inputs.disputeRateReduction || 0),
     DISPUTE_UPLIFT: formatPercentage(inputs.disputeRateReduction || 0),
     DISPUTE_COST_PER: formatCurrency(inputs.costPerDispute || 0, inputs),
