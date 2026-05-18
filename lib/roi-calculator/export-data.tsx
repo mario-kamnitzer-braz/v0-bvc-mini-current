@@ -28,6 +28,7 @@ export function buildExportData(
     // GLOBAL / PROJECT INFO
     // ========================================
     PROJ_NAME: inputs.userName || "Untitled Project",
+    PROJECT_ID: inputs.userName || "Untitled Project",
     USER_EMAIL: userEmail.trim(),
     DATE: formattedDate,
     CURRENCY: inputs.currency || "USD",
@@ -37,12 +38,14 @@ export function buildExportData(
     // ========================================
     PIV: formatCurrency(inputs.annualRevenue || 0, inputs),
     PIV_CARDS: formatPercentage(inputs.pivCardsPercentage || 0),
+    PIV_IS_CARDS: formatPercentage(inputs.pivCardsPercentage || 0),
     
     // ========================================
     // CHECKOUT CONVERSION
     // ========================================
     CONV_VOLUME: formatPercentage(inputs.checkoutSessionVolume || 0),
     CONV_UPLIFT: formatPercentage(inputs.checkoutConversionUplift || 0),
+    CONVERSION_UPLIFT: formatPercentage(inputs.checkoutConversionUplift || 0),
     CONV_REVENUE: formatCurrency(results.checkout.revenue, inputs),
     CONVERSION_PROFIT: formatCurrency(results.checkout.profit, inputs),
 
@@ -62,20 +65,27 @@ export function buildExportData(
     // ========================================
     FRAUD_CURRENT_RATE: formatPercentage(inputs.currentFraudRate || 0),
     FRAUD_RATE_REDUCTION: formatPercentage(inputs.fraudRateReduction || 0),
+    FRAUD_UPLIFT: formatPercentage(inputs.fraudRateReduction || 0),
     FRAUD_BLOCK_CURRENT: formatPercentage(inputs.fraudBlockRate || 0),
     FRAUD_BLOCK_PRECISION_INCREASE: formatPercentage(inputs.fraudBlockReduction || 0),
+    BLOCK_PRECISION: formatPercentage(inputs.fraudBlockReduction || 0),
     FRAUD_AOV: formatCurrency(inputs.aov || 0, inputs),
     DISPUTE_CURRENT_RATE: formatPercentage(inputs.currentDisputeRate || 0),
     DISPUTE_RATE_REDUCTION: formatPercentage(inputs.disputeRateReduction || 0),
+    DISPUTE_UPLIFT: formatPercentage(inputs.disputeRateReduction || 0),
     DISPUTE_COST_PER: formatCurrency(inputs.costPerDispute || 0, inputs),
     
     // ========================================
     // FRAUD & DISPUTES - OUTPUTS
     // ========================================
     FRAUD_DISPUTE_COST_SAVINGS: formatCurrency(results.fraud.disputeCostSavings, inputs),
+    DISPUTE_COST: formatCurrency(results.fraud.disputeCostSavings, inputs),
     FRAUD_LOSS_PREVENTED: formatCurrency(results.fraud.fraudLossPrevented, inputs),
+    FRAUD_REVENUE: formatCurrency(results.fraud.fraudLossPrevented, inputs),
+    FRAUD_COST: formatCurrency(results.fraud.fraudLossPrevented, inputs),
     FRAUD_REVENUE_UPLIFT_PRECISION: formatCurrency(results.fraud.fraudBlockRevenueRecovered, inputs),
     FRAUD_REVENUE_COST_SAVINGS_TOTAL: formatCurrency(results.fraud.profit, inputs),
+    RADAR_VALUE: formatCurrency(results.fraud.profit, inputs),
     DISPFRAUD_PROFIT: formatCurrency(results.fraud.profit, inputs),
 
     // ========================================
@@ -85,7 +95,9 @@ export function buildExportData(
     BILLING_CURRENT_AUTH_RATE: formatPercentage(results.billing.effectiveBillingCurrentAuthRate || 0),
     BILLING_TARGET_AUTH_RATE: formatPercentage(results.billing.effectiveBillingTargetAuthRate || 0),
     BILLING_CURRENT_RECOVERY_RATE: formatPercentage(results.billing.currentFailedPaymentRecoveryRate || 0),
+    C_REC: formatPercentage(results.billing.currentFailedPaymentRecoveryRate || 0),
     BILLING_STRIPE_RECOVERY_RATE: formatPercentage(results.billing.stripeFailedPaymentRecoveryRate || 0),
+    S_REC: formatPercentage(results.billing.stripeFailedPaymentRecoveryRate || 0),
     
     // ========================================
     // BILLING - PSR (PAYMENT SUCCESS RATE)
@@ -110,6 +122,7 @@ export function buildExportData(
     // BILLING - 12-MONTH RETENTION-ADJUSTED REVENUE UPLIFT
     // ========================================
     BILLING_12M_RETENTION_ADJ_UPLIFT_TOTAL: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
+    Billing_Protected: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
     BILLING_12M_RETENTION_ADJ_UPLIFT_AUTH: formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs),
     BILLING_12M_RETENTION_ADJ_UPLIFT_RECOVERY: formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs),
     
@@ -117,6 +130,7 @@ export function buildExportData(
     // BILLING - REVENUE UPLIFT (PRIMARY METRIC)
     // ========================================
     BILLING_REVENUE_UPLIFT: formatCurrency(results.billing.revenue, inputs),
+    BILLING_REVENUE: formatCurrency(results.billing.revenue, inputs),
     
     // ========================================
     // BILLING - ADDITIONAL METRICS
@@ -125,6 +139,9 @@ export function buildExportData(
     BILLING_NUM_SUBSCRIBERS: Math.round(results.billing.numberOfSubscribers || 0),
     BILLING_INVOLUNTARY_CHURN_REDUCTION_MONTHLY: formatPercentage(results.billing.involuntaryChurnReductionMonthly || 0),
     BILLING_PROFIT: formatCurrency(results.billing.profit, inputs),
+    Billing_Rev_Ratio: results.billing.stripeFailedPaymentRecoveryRate > 0 
+      ? `${Math.round((1 / (1 - results.billing.recoveryUpliftPSR)) * 10) / 10}x`
+      : "N/A",
 
     // ========================================
     // SCA / 3DS
@@ -148,8 +165,11 @@ export function buildExportData(
     SUMMARY_BILLING_LIFETIME_ADJ: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
     SUMMARY_SCA: formatCurrency(results.threeDS.revenue, inputs),
     SUMMARY_REVENUE: formatCurrency(results.total.revenue, inputs),
+    REV_TOTAL: formatCurrency(results.total.revenue, inputs),
     SUMMARY_COST_SAVINGS: formatCurrency(results.total.profit - results.total.revenue, inputs),
+    COSTS_TOTAL: formatCurrency(results.total.profit - results.total.revenue, inputs),
     SUMMARY_TOTAL: formatCurrency(results.total.profit, inputs),
+    TOTAL_VALUE: formatCurrency(results.total.profit, inputs),
   }
 }
 
