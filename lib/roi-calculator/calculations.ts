@@ -183,8 +183,10 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
 
   // Additional billing metrics
   // Auto-calculate numberOfSubscribers if not provided: PIV × %Recurring / AOV / 12
-  const calculatedNumberOfSubscribers = subscriptionAOV > 0 
-    ? (annualRevenue * recurringRevenueFraction) / subscriptionAOV / 12
+  // Use subscriptionAOV if provided, otherwise fall back to general aov
+  const effectiveSubscriptionAOV = subscriptionAOV > 0 ? subscriptionAOV : aov
+  const calculatedNumberOfSubscribers = effectiveSubscriptionAOV > 0 
+    ? (annualRevenue * recurringRevenueFraction) / effectiveSubscriptionAOV / 12
     : 0
   const effectiveNumberOfSubscribers = numberOfSubscribers > 0 ? numberOfSubscribers : calculatedNumberOfSubscribers
   
