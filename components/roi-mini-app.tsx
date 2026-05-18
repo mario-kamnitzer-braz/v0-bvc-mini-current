@@ -1572,11 +1572,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                 </div>
                 <div className="space-y-2">
 
-                  {/* Incremental Revenue (with sub-items for auth + recovery attribution) */}
+                  {/* Revenue Recovered (with sub-items for auth + recovery attribution) */}
                   <div className="py-4 border-b border-gray-100">
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-700">Incremental Revenue</span>
+                        <span className="font-medium text-gray-700">Revenue Recovered</span>
                         {tabsEnabled.billing && (
                           <button
                             type="button"
@@ -1674,10 +1674,10 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     </div>
                   </div>
 
-                  {/* Revenue Uplift */}
+                  {/* Revenue Recovered */}
                   <div className="rounded-xl bg-purple-50 border border-purple-200 px-4 py-4 mt-2">
                     <div className="flex justify-between items-center">
-                      <span className="font-semibold text-purple-900">Revenue Uplift</span>
+                      <span className="font-semibold text-purple-900">Revenue Recovered</span>
                       <p suppressHydrationWarning className="font-bold text-xl text-purple-700">
                         {tabsEnabled.billing ? fc(results.billing.profit, inputs) : "$0 (Disabled)"}
                       </p>
@@ -1740,11 +1740,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         )}
                       </div>
 
-                      {/* 12-Month Retention-Adjusted Revenue Uplift */}
+                      {/* 12-Month Revenue Protected */}
                       <div className="bg-gray-50 rounded-lg px-4 py-3">
                         <div className="flex justify-between items-center">
                           <div className="flex items-center gap-2">
-                            <p className="text-sm text-gray-700 font-medium">12-Month Retention-Adjusted Revenue Uplift</p>
+                            <p className="text-sm text-gray-700 font-medium">12-Month Revenue Protected</p>
                             <button
                               type="button"
                               onClick={() => setShowLifetimeUpliftInfo((v) => !v)}
@@ -1756,7 +1756,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         {showLifetimeUpliftInfo && (
                           <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
                             <p className="text-xs text-blue-900 leading-relaxed">
-                              Estimates the 12-month revenue impact of higher payment success and recovery, taking into consideration the future subsequent payments preserved. It applies monthly decay to avoid overstating the benefit.
+                              Estimates the 12-month revenue impact of higher payment success (auth) and payments recovered, taking into consideration the future subsequent payments protected. It applies monthly decay to avoid overstating the benefit.
                             </p>
                           </div>
                         )}
