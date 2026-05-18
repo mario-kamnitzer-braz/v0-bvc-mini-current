@@ -1756,7 +1756,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         {showLifetimeUpliftInfo && (
                           <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
                             <p className="text-xs text-blue-900 leading-relaxed">
-                              Estimates the 12-month revenue impact of higher payment success (auth) and payments recovered, taking into consideration the future subsequent payments protected. It applies monthly decay to avoid overstating the benefit.
+                              Estimates the 12-month revenue impact of higher payment success (auth) and payments recovered, taking into consideration the future subsequent payments protected.
                             </p>
                           </div>
                         )}
