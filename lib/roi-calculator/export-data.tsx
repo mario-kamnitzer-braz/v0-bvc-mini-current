@@ -53,8 +53,11 @@ export function buildExportData(
     // AUTHORIZATION OPTIMIZATION
     // ========================================
     AUTH_CURRENT_RATE: formatPercentage(inputs.currentAuthRate || 0),
+    CURRENT_AUTH_NONREC: formatPercentage(inputs.currentAuthRate || 0),
     AUTH_UPLIFT: formatPercentage(inputs.authRateUplift || 0),
+    AUTH_UPLIFT_NONREC: formatPercentage(inputs.authRateUplift || 0),
     AUTH_NON_REC_VOL: formatPercentage(inputs.nonRecurringPaymentVolume || 0),
+    NON_REC_VOL: formatPercentage(inputs.nonRecurringPaymentVolume || 0),
     AUTH_REVENUE: formatCurrency(results.auth.revenue, inputs),
     AUTH_NETWORK_COST_SAVINGS_RATE: formatPercentage(inputs.networkCostSavingsRate || 0),
     AUTH_NETWORK_COST_SAVINGS: formatCurrency(results.auth?.networkCostSavings || 0, inputs),
@@ -62,6 +65,8 @@ export function buildExportData(
     NT_SAVINGS_PCT: formatPercentage(inputs.networkCostSavingsRate || 0),
     tokens_savings_pct: formatPercentage(inputs.networkCostSavingsRate || 0),
     AUTH_PROFIT_TOTAL: formatCurrency(results.auth.profit, inputs),
+    AB_SAVING_AMT: formatCurrency(results.checkout?.revenue || 0, inputs),
+    CART_ABANDON: formatPercentage(inputs.checkoutSessionVolume || 0),
 
     // ========================================
     // FRAUD & DISPUTES - INPUTS
@@ -98,6 +103,7 @@ export function buildExportData(
     // BILLING - INPUTS
     // ========================================
     BILLING_REC_REV_FRACTION: formatPercentage(inputs.recurringRevenueFraction || 0),
+    BILLING_AOV: formatCurrency((results.billing.arpu || 0) / 12, inputs),
     BILLING_CURRENT_AUTH_RATE: formatPercentage(results.billing.effectiveBillingCurrentAuthRate || 0),
     BILLING_TARGET_AUTH_RATE: formatPercentage(results.billing.effectiveBillingTargetAuthRate || 0),
     BILLING_CURRENT_RECOVERY_RATE: formatPercentage(results.billing.currentFailedPaymentRecoveryRate || 0),
@@ -129,10 +135,13 @@ export function buildExportData(
     // ========================================
     BILLING_12M_RETENTION_ADJ_UPLIFT_TOTAL: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
     Billing_Protected: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
+    BILLING_PROTECTED: formatCurrency(results.billing.lifetimeAdjustedRevenueUplift || 0, inputs),
     BILLING_12M_RETENTION_ADJ_UPLIFT_AUTH: formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs),
     Billing_Protected_Auth: formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs),
+    BILLING_PROTECTED_AUTH: formatCurrency(results.billing.lifetimeUpliftAuthAttribution || 0, inputs),
     BILLING_12M_RETENTION_ADJ_UPLIFT_RECOVERY: formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs),
     Billing_Protected_Rec: formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs),
+    BILLING_PROTECTED_REC: formatCurrency(results.billing.lifetimeUpliftRecoveryAttribution || 0, inputs),
     
     // ========================================
     // BILLING - REVENUE UPLIFT (PRIMARY METRIC)
@@ -145,6 +154,8 @@ export function buildExportData(
     // ========================================
     BILLING_ARPU: formatCurrency(results.billing.arpu || 0, inputs),
     BILLING_NUM_SUBSCRIBERS: Math.round(results.billing.numberOfSubscribers || 0),
+    BILLING_NUM_Subscribers: Math.round(results.billing.numberOfSubscribers || 0),
+    BILLING_ARR_PROTECTED: formatCurrency(results.billing.arrProtected || 0, inputs),
     BILLING_INVOLUNTARY_CHURN_REDUCTION_MONTHLY: formatPercentage(results.billing.involuntaryChurnReductionMonthly || 0),
     Churn_m: formatPercentage(results.billing.involuntaryChurnReductionMonthly || 0),
     BILLING_PROFIT: formatCurrency(results.billing.profit, inputs),
