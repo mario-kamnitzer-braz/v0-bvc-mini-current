@@ -145,7 +145,7 @@ export function buildExportData(
     Churn_m: formatPercentage(results.billing.involuntaryChurnReductionMonthly || 0),
     BILLING_PROFIT: formatCurrency(results.billing.profit, inputs),
     Billing_Rev_Ratio: results.billing.revenue > 0 
-      ? `${Math.round((results.billing.lifetimeAdjustedRevenueUplift / results.billing.revenue) * 10) / 10}x`
+      ? `$${Math.round((results.billing.lifetimeAdjustedRevenueUplift / results.billing.revenue) * 10) / 10}`
       : "N/A",
 
     // ========================================
