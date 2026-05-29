@@ -1861,9 +1861,16 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                       <span>{formatPercentage(results.billing.currentPSR)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>× Repeat-billing multiplier <span className="text-gray-400">({results.billing.billingCyclesPerYear} cycles/yr)</span></span>
+                                      <span>× Repeat-billing multiplier</span>
                                       <span>{(((1 - Math.pow(results.billing.currentPSR, results.billing.billingCyclesPerYear)) / (1 - results.billing.currentPSR)) / results.billing.billingCyclesPerYear).toFixed(2)}×</span>
                                     </div>
+                                    <p className="text-gray-400 leading-relaxed pt-0.5">
+                                      Of the {results.billing.billingCyclesPerYear} billing {results.billing.billingCyclesPerYear === 1 ? "cycle" : "cycles"} in a year, a payment that succeeds keeps billing in later cycles
+                                      (each surviving at {formatPercentage(results.billing.currentPSR)}), so revenue compounds across the window. We average that effect per cycle:
+                                      {" "}(1 − {formatPercentage(results.billing.currentPSR)}<sup>{results.billing.billingCyclesPerYear}</sup>) ÷ (1 − {formatPercentage(results.billing.currentPSR)}) ÷ {results.billing.billingCyclesPerYear}
+                                      {" "}= {((1 - Math.pow(results.billing.currentPSR, results.billing.billingCyclesPerYear)) / (1 - results.billing.currentPSR)).toFixed(2)} ÷ {results.billing.billingCyclesPerYear}
+                                      {" "}= {(((1 - Math.pow(results.billing.currentPSR, results.billing.billingCyclesPerYear)) / (1 - results.billing.currentPSR)) / results.billing.billingCyclesPerYear).toFixed(2)}×.
+                                    </p>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
                                     <span className="text-gray-700 font-medium">Baseline 12-month revenue</span>
@@ -1888,9 +1895,15 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                       <span>{formatPercentage(results.billing.authUpliftPSR)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>× Repeat-billing multiplier <span className="text-gray-400">({results.billing.billingCyclesPerYear} cycles/yr)</span></span>
+                                      <span>× Repeat-billing multiplier</span>
                                       <span>{(((1 - Math.pow(results.billing.authUpliftPSR, results.billing.billingCyclesPerYear)) / (1 - results.billing.authUpliftPSR)) / results.billing.billingCyclesPerYear).toFixed(2)}×</span>
                                     </div>
+                                    <p className="text-gray-400 leading-relaxed pt-0.5">
+                                      Same averaging as Step 3, now at the higher success rate of {formatPercentage(results.billing.authUpliftPSR)} per cycle:
+                                      {" "}(1 − {formatPercentage(results.billing.authUpliftPSR)}<sup>{results.billing.billingCyclesPerYear}</sup>) ÷ (1 − {formatPercentage(results.billing.authUpliftPSR)}) ÷ {results.billing.billingCyclesPerYear}
+                                      {" "}= {((1 - Math.pow(results.billing.authUpliftPSR, results.billing.billingCyclesPerYear)) / (1 - results.billing.authUpliftPSR)).toFixed(2)} ÷ {results.billing.billingCyclesPerYear}
+                                      {" "}= {(((1 - Math.pow(results.billing.authUpliftPSR, results.billing.billingCyclesPerYear)) / (1 - results.billing.authUpliftPSR)) / results.billing.billingCyclesPerYear).toFixed(2)}×.
+                                    </p>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
                                     <span className="text-gray-700 font-medium">12-month revenue with Stripe auth</span>
