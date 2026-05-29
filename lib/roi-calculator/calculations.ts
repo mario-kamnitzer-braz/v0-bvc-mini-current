@@ -338,6 +338,8 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
       atRiskARRStripe,
       monthlyRecurringRevenue,
       billingCyclesPerYear,
+      billingAuthAttempts,
+      recurringRevenueBase,
       // Additional metrics
       arpu: effectiveArpu,
       involuntaryChurnReductionMonthly,

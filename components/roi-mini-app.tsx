@@ -1842,62 +1842,74 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                   </div>
                                 </div>
                                 
-                                {/* Step 3: Baseline Retention-Adjusted Revenue */}
+                                {/* Step 3: Baseline revenue collected over 12 months */}
                                 <div className="border-b border-gray-200 pb-3">
-                                  <p className="font-medium text-gray-700 mb-2">Step 3: Calculate Baseline Retention-Adjusted Revenue</p>
+                                  <p className="font-medium text-gray-700 mb-1">Step 3: Revenue collected over 12 months — today</p>
+                                  <p className="text-gray-500 mb-2 leading-relaxed">
+                                    Gross the recurring revenue up to the full amount we attempt to bill each year, then re-apply
+                                    today&apos;s success rate. The multiplier accounts for the fact that a saved payment keeps billing in
+                                    later cycles within the 12-month window.
+                                  </p>
                                   <div className="space-y-1.5 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>MRR</span>
-                                      <span>{fc(results.billing.monthlyRecurringRevenue, inputs)}</span>
+                                      <span>Annual billing attempts <span className="text-gray-400">(recurring revenue ÷ today&apos;s PSR)</span></span>
+                                      <span>{fc(results.billing.billingAuthAttempts, inputs)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>× Baseline PSR</span>
+                                      <span>× Today&apos;s PSR</span>
                                       <span>{formatPercentage(results.billing.currentPSR)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>× 12M revenue retention multiplier</span>
-                                      <span>(1-(PSR^12))/(1-PSR)= {((1 - Math.pow(results.billing.currentPSR, 12)) / (1 - results.billing.currentPSR)).toFixed(2)}</span>
+                                      <span>× Repeat-billing multiplier <span className="text-gray-400">({results.billing.billingCyclesPerYear} cycles/yr)</span></span>
+                                      <span>{(((1 - Math.pow(results.billing.currentPSR, results.billing.billingCyclesPerYear)) / (1 - results.billing.currentPSR)) / results.billing.billingCyclesPerYear).toFixed(2)}×</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">Baseline Retention-Adjusted Revenue</span>
+                                    <span className="text-gray-700 font-medium">Baseline 12-month revenue</span>
                                     <span className="font-semibold text-gray-800">{fc(results.billing.arrAtRisk, inputs)}</span>
                                   </div>
                                 </div>
                                 
-                                {/* Step 4: Calculate Revenue with Auth Uplift */}
+                                {/* Step 4: Revenue collected over 12 months with Stripe's higher auth rate */}
                                 <div className="border-b border-gray-200 pb-3">
-                                  <p className="font-medium text-gray-700 mb-2">Step 4: Calculate Revenue with Auth Uplift</p>
+                                  <p className="font-medium text-gray-700 mb-1">Step 4: Revenue collected over 12 months — with Stripe&apos;s auth rate</p>
+                                  <p className="text-gray-500 mb-2 leading-relaxed">
+                                    Same calculation as Step 3, but using the higher payment success rate Stripe unlocks from improved
+                                    authorization. More payments clear, so more revenue is collected and retained.
+                                  </p>
                                   <div className="space-y-1.5 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>MRR</span>
-                                      <span>{fc(results.billing.monthlyRecurringRevenue, inputs)}</span>
+                                      <span>Annual billing attempts <span className="text-gray-400">(same as Step 3)</span></span>
+                                      <span>{fc(results.billing.billingAuthAttempts, inputs)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>× Auth Uplift PSR</span>
+                                      <span>× PSR with Stripe auth uplift</span>
                                       <span>{formatPercentage(results.billing.authUpliftPSR)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>× 12M revenue retention multiplier</span>
-                                      <span>(1-(PSR^12))/(1-PSR)= {((1 - Math.pow(results.billing.authUpliftPSR, 12)) / (1 - results.billing.authUpliftPSR)).toFixed(2)}</span>
+                                      <span>× Repeat-billing multiplier <span className="text-gray-400">({results.billing.billingCyclesPerYear} cycles/yr)</span></span>
+                                      <span>{(((1 - Math.pow(results.billing.authUpliftPSR, results.billing.billingCyclesPerYear)) / (1 - results.billing.authUpliftPSR)) / results.billing.billingCyclesPerYear).toFixed(2)}×</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">Revenue with Auth Uplift</span>
+                                    <span className="text-gray-700 font-medium">12-month revenue with Stripe auth</span>
                                     <span className="font-semibold text-gray-800">{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
                                   </div>
                                 </div>
                                 
                                 {/* Step 5: Auth Rate Uplift Attribution */}
                                 <div>
-                                  <p className="font-medium text-gray-700 mb-2">Step 5: Auth Rate Uplift Attribution</p>
+                                  <p className="font-medium text-gray-700 mb-1">Step 5: Revenue protected by the auth-rate increase</p>
+                                  <p className="text-gray-500 mb-2 leading-relaxed">
+                                    The difference between the two scenarios is the revenue Stripe protects through a higher auth rate alone.
+                                  </p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>Step 4</span>
+                                      <span>Step 4 <span className="text-gray-400">(with Stripe auth)</span></span>
                                       <span>{fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
                                     </div>
                                   <div className="flex justify-between text-gray-600">
-                                    <span>− Step 3</span>
+                                    <span>− Step 3 <span className="text-gray-400">(today)</span></span>
                                     <span>− {fc(results.billing.arrAtRisk, inputs)}</span>
                                   </div>
                                   </div>
@@ -1952,37 +1964,45 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                 
                                 {/* Step 2: Calculate Revenue with Recovery Uplift */}
                                 <div className="border-b border-gray-200 pb-3">
-                                  <p className="font-medium text-gray-700 mb-2">Step 2: Calculate Revenue with Recovery Uplift</p>
+                                  <p className="font-medium text-gray-700 mb-1">Step 2: Revenue collected over 12 months — with Stripe&apos;s recovery</p>
+                                  <p className="text-gray-500 mb-2 leading-relaxed">
+                                    Same 12-month calculation, now adding Stripe&apos;s smart retries on top of the auth uplift. Recovered
+                                    payments keep billing in later cycles, so the multiplier compounds them across the year.
+                                  </p>
                                   <div className="space-y-1.5 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>MRR</span>
-                                      <span>{fc(results.billing.monthlyRecurringRevenue, inputs)}</span>
+                                      <span>Annual billing attempts <span className="text-gray-400">(same base)</span></span>
+                                      <span>{fc(results.billing.billingAuthAttempts, inputs)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>× Recovery Uplift PSR</span>
+                                      <span>× PSR with auth + recovery uplift</span>
                                       <span>{formatPercentage(results.billing.recoveryUpliftPSR)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>× 12M revenue retention multiplier</span>
-                                      <span>(1-(PSR^12))/(1-PSR)= {((1 - Math.pow(results.billing.recoveryUpliftPSR, 12)) / (1 - results.billing.recoveryUpliftPSR)).toFixed(2)}</span>
+                                      <span>× Repeat-billing multiplier <span className="text-gray-400">({results.billing.billingCyclesPerYear} cycles/yr)</span></span>
+                                      <span>{(((1 - Math.pow(results.billing.recoveryUpliftPSR, results.billing.billingCyclesPerYear)) / (1 - results.billing.recoveryUpliftPSR)) / results.billing.billingCyclesPerYear).toFixed(2)}×</span>
                                     </div>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
-                                    <span className="text-gray-700 font-medium">Revenue with Recovery Uplift</span>
+                                    <span className="text-gray-700 font-medium">12-month revenue with auth + recovery</span>
                                     <span className="font-semibold text-gray-800">{fc(results.billing.lifetimeRevenueRecoveryUplift, inputs)}</span>
                                   </div>
                                 </div>
                                 
                                 {/* Step 3: Billing Recovery Uplift Attribution */}
                                 <div>
-                                  <p className="font-medium text-gray-700 mb-2">Step 3: Billing Recovery Uplift Attribution</p>
+                                  <p className="font-medium text-gray-700 mb-1">Step 3: Revenue protected by recovery alone</p>
+                                  <p className="text-gray-500 mb-2 leading-relaxed">
+                                    Subtract the auth-only scenario (Step 4 above) so we don&apos;t double-count it. What remains is the
+                                    revenue protected specifically by Stripe&apos;s payment recovery.
+                                  </p>
                                   <div className="space-y-1 pl-2 border-l-2 border-gray-200">
                                     <div className="flex justify-between text-gray-600">
-                                      <span>Step 2</span>
+                                      <span>Step 2 <span className="text-gray-400">(auth + recovery)</span></span>
                                       <span>{fc(results.billing.lifetimeRevenueRecoveryUplift, inputs)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>− Auth Uplift Step 4</span>
+                                      <span>− Auth uplift <span className="text-gray-400">(Step 4 above)</span></span>
                                       <span>− {fc(results.billing.lifetimeRevenueAuthUplift, inputs)}</span>
                                     </div>
                                   </div>
