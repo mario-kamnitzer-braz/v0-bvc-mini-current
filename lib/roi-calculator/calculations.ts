@@ -222,25 +222,31 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   // Recovery Uplift PSR (same as stripePSR) = Target Auth Rate + (1-Target Auth Rate) × (Stripe Recovery Rate)
   const recoveryUpliftPSR = stripePSR
   
+  // Gross up settled recurring PIV to Auth Attempts: Attempts = PIV / Current PSR (baseline success rate).
+  // This is the key step that ties the 12-Month Revenue Protected metric back to Revenue Recovered.
+  // Applying each scenario's PSR to the SAME attempts base means status-quo collected PIV = recurringRevenueBase,
+  // and at annual billing (N=1) the auth/recovery uplifts equal the Revenue Recovered figures exactly.
+  const billingAuthAttempts = currentPSR > 0 ? recurringRevenueBase / currentPSR : recurringRevenueBase
+
   // 12-month window with N billing cycles inside it (N = billingCyclesPerYear).
-  // Each term sums per-cycle revenue (ARR/N) across N cycles, with churn compounding each cycle.
-  // ARR at Risk = (ARR/N) * Current PSR * (1-(Current PSR^N))/(1-Current PSR)
+  // Each scenario applies its PSR to per-cycle Auth Attempts (Attempts/N), summed across N cycles with churn compounding.
+  // ARR at Risk = (Attempts/N) * Current PSR * (1-(Current PSR^N))/(1-Current PSR)
   const arrAtRisk = currentPSR !== 1 
-    ? (recurringRevenueBase / billingCyclesPerYear) * currentPSR * (1 - Math.pow(currentPSR, billingCyclesPerYear)) / (1 - currentPSR)
-    : recurringRevenueBase
+    ? (billingAuthAttempts / billingCyclesPerYear) * currentPSR * (1 - Math.pow(currentPSR, billingCyclesPerYear)) / (1 - currentPSR)
+    : billingAuthAttempts
   
-  // Lifetime Revenue with Auth Uplift PSR = (ARR/N) * Auth Uplift PSR * (1-(Auth Uplift PSR^N))/(1-Auth Uplift PSR)
+  // Lifetime Revenue with Auth Uplift PSR = (Attempts/N) * Auth Uplift PSR * (1-(Auth Uplift PSR^N))/(1-Auth Uplift PSR)
   const lifetimeRevenueAuthUplift = authUpliftPSR !== 1
-    ? (recurringRevenueBase / billingCyclesPerYear) * authUpliftPSR * (1 - Math.pow(authUpliftPSR, billingCyclesPerYear)) / (1 - authUpliftPSR)
-    : recurringRevenueBase
+    ? (billingAuthAttempts / billingCyclesPerYear) * authUpliftPSR * (1 - Math.pow(authUpliftPSR, billingCyclesPerYear)) / (1 - authUpliftPSR)
+    : billingAuthAttempts
   
   // Revenue Uplift Attributed to Auth Rate Increase = Lifetime Revenue Auth Uplift - ARR at Risk
   const lifetimeUpliftAuthAttribution = tabsEnabled.billing ? (lifetimeRevenueAuthUplift - arrAtRisk) * pivCardsPercentage : 0
   
-  // Lifetime Revenue with Recovery Uplift PSR = (ARR/N) * Recovery Uplift PSR * (1-(Recovery Uplift PSR^N))/(1-Recovery Uplift PSR)
+  // Lifetime Revenue with Recovery Uplift PSR = (Attempts/N) * Recovery Uplift PSR * (1-(Recovery Uplift PSR^N))/(1-Recovery Uplift PSR)
   const lifetimeRevenueRecoveryUplift = recoveryUpliftPSR !== 1
-    ? (recurringRevenueBase / billingCyclesPerYear) * recoveryUpliftPSR * (1 - Math.pow(recoveryUpliftPSR, billingCyclesPerYear)) / (1 - recoveryUpliftPSR)
-    : recurringRevenueBase
+    ? (billingAuthAttempts / billingCyclesPerYear) * recoveryUpliftPSR * (1 - Math.pow(recoveryUpliftPSR, billingCyclesPerYear)) / (1 - recoveryUpliftPSR)
+    : billingAuthAttempts
   
   // Uplift Attributed to Billing Recovery = Lifetime Revenue Recovery Uplift - Lifetime Revenue Auth Uplift
   const lifetimeUpliftRecoveryAttribution = tabsEnabled.billing ? (lifetimeRevenueRecoveryUplift - lifetimeRevenueAuthUplift) * pivCardsPercentage : 0
