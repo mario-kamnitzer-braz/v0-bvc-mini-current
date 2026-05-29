@@ -1595,7 +1595,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   <div className="py-4 border-b border-gray-100">
                     <div className="flex justify-between items-center">
                       <div className="flex items-center gap-2">
-                        <span className="font-medium text-gray-700">Revenue Recovered</span>
+                        <span className="font-medium text-gray-700">Payments Recovered</span>
                         {tabsEnabled.billing && (
                           <button
                             type="button"
@@ -1697,7 +1697,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   {/* Revenue Recovered */}
                   <div className="rounded-xl bg-purple-50 border border-purple-200 px-4 py-4 mt-2">
                     <div className="flex justify-between items-center">
-                      <span className="font-semibold text-purple-900">Revenue Recovered</span>
+                      <span className="font-semibold text-purple-900">Payments Recovered</span>
                       <p suppressHydrationWarning className="font-bold text-xl text-purple-700">
                         {tabsEnabled.billing ? fc(results.billing.profit, inputs) : "$0 (Disabled)"}
                       </p>
