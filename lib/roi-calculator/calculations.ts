@@ -1,4 +1,5 @@
 import type { ROIInputs } from "./constants"
+import { getBillingCyclesPerYear } from "./constants"
 import type { TabsEnabled } from "./url-utils"
 
 export interface BillingScenario {
@@ -83,6 +84,7 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
     fraudBlockRate,
     fraudBlockReduction,
     recurringRevenueFraction,
+    billingFrequency,
     currentFailedPaymentRecoveryRate,
     stripeFailedPaymentRecoveryRate,
     billingCurrentAuthRate,
@@ -140,27 +142,32 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const fraudRevenueGain = fraudBlockRevenueRecovered
   const fraudProfitGain = fraudBlockRevenueRecovered + disputeCostSavings + fraudLossPrevented
 
-  // 4. Billing Revenue Recovery (simplified - always monthly)
+  // 4. Billing Revenue Recovery
+  // N = number of billing cycles per year (monthly=12, quarterly=4, semi-annual=2, annual=1)
+  const billingCyclesPerYear = getBillingCyclesPerYear(billingFrequency)
   const recurringRevenueBase = annualRevenue * recurringRevenueFraction
+  // True MRR for display (always monthly, independent of billing frequency)
   const monthlyRecurringRevenue = recurringRevenueBase / 12
+  // Revenue collected per billing cycle (depends on frequency)
+  const perCycleRecurringRevenue = recurringRevenueBase / billingCyclesPerYear
 
   // Payment Success Rate (PSR) = Auth Rate + (1 - Auth Rate) * Recovery Ratio
   const currentPSR = effectiveBillingCurrentAuthRate + (1 - effectiveBillingCurrentAuthRate) * currentFailedPaymentRecoveryRate
   const stripePSR = effectiveBillingTargetAuthRate + (1 - effectiveBillingTargetAuthRate) * stripeFailedPaymentRecoveryRate
 
-  // Failed Payments / month = 1 - PSR
+  // Failed Payments / cycle = 1 - PSR
   const currentFailedPaymentsMonthly = 1 - currentPSR
   const stripeFailedPaymentsMonthly = 1 - stripePSR
 
-  // Involuntary Churn / year = 1 - (1 - monthly churn)^12
-  const currentInvoluntaryChurnYearly = 1 - Math.pow(currentPSR, 12)
-  const stripeInvoluntaryChurnYearly = 1 - Math.pow(stripePSR, 12)
+  // Involuntary Churn / year = 1 - PSR^N (N = cycles per year)
+  const currentInvoluntaryChurnYearly = 1 - Math.pow(currentPSR, billingCyclesPerYear)
+  const stripeInvoluntaryChurnYearly = 1 - Math.pow(stripePSR, billingCyclesPerYear)
 
-  // At Risk Revenue (Current) = MRR * Failed Payments rate, annualized
-  const atRiskMRRCurrent = monthlyRecurringRevenue * currentFailedPaymentsMonthly
-  const atRiskARRCurrent = atRiskMRRCurrent * 12
-  const atRiskMRRStripe = monthlyRecurringRevenue * stripeFailedPaymentsMonthly
-  const atRiskARRStripe = atRiskMRRStripe * 12
+  // At Risk Revenue (Current) = per-cycle revenue * Failed Payments rate, annualized over N cycles
+  const atRiskMRRCurrent = perCycleRecurringRevenue * currentFailedPaymentsMonthly
+  const atRiskARRCurrent = atRiskMRRCurrent * billingCyclesPerYear
+  const atRiskMRRStripe = perCycleRecurringRevenue * stripeFailedPaymentsMonthly
+  const atRiskARRStripe = atRiskMRRStripe * billingCyclesPerYear
 
   // Total Uplift = At Risk Current - At Risk Stripe
   const totalBillingUpliftARR = tabsEnabled.billing ? (atRiskARRCurrent - atRiskARRStripe) * pivCardsPercentage : 0
@@ -182,11 +189,12 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const billingProfitGainWithCostSavings = billingProfitGain // No manual recovery cost savings anymore
 
   // Additional billing metrics
-  // Auto-calculate numberOfSubscribers if not provided: PIV × %Recurring / AOV / 12
+  // Auto-calculate numberOfSubscribers if not provided: PIV × %Recurring / (AOV × cyclesPerYear)
+  // AOV is the per-charge amount, so annual revenue per subscriber = AOV × N
   // Use subscriptionAOV if provided, otherwise fall back to general aov
   const effectiveSubscriptionAOV = subscriptionAOV > 0 ? subscriptionAOV : aov
   const calculatedNumberOfSubscribers = effectiveSubscriptionAOV > 0 
-    ? (annualRevenue * recurringRevenueFraction) / effectiveSubscriptionAOV / 12
+    ? (annualRevenue * recurringRevenueFraction) / effectiveSubscriptionAOV / billingCyclesPerYear
     : 0
   const effectiveNumberOfSubscribers = numberOfSubscribers > 0 ? numberOfSubscribers : calculatedNumberOfSubscribers
   
@@ -194,18 +202,18 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const calculatedArpu = effectiveNumberOfSubscribers > 0 ? recurringRevenueBase / effectiveNumberOfSubscribers : 0
   const effectiveArpu = arpu > 0 ? arpu : calculatedArpu
   
-  // Involuntary Churn Reduction (monthly) = currentPSR failure rate - stripePSR failure rate
+  // Involuntary Churn Reduction (per cycle) = currentPSR failure rate - stripePSR failure rate
   const involuntaryChurnReductionMonthly = currentFailedPaymentsMonthly - stripeFailedPaymentsMonthly
-  // Subscribers Saved per month = Churn Reduction * Number of Subscribers
+  // Subscribers Saved per cycle = Churn Reduction * Number of Subscribers
   const subscribersSavedPerMonth = involuntaryChurnReductionMonthly * effectiveNumberOfSubscribers
-  // CLV Extension (months) = 1 / Pro Forma Monthly Churn - 1 / Baseline Monthly Churn
-  // Pro Forma Monthly Churn = stripeFailedPaymentsMonthly, Baseline Monthly Churn = currentFailedPaymentsMonthly
+  // CLV Extension (cycles) = 1 / Pro Forma cycle churn - 1 / Baseline cycle churn, then convert cycles → months
+  const monthsPerCycle = 12 / billingCyclesPerYear
   const clvExtensionMonths = (stripeFailedPaymentsMonthly > 0 && currentFailedPaymentsMonthly > 0)
-    ? (1 / stripeFailedPaymentsMonthly) - (1 / currentFailedPaymentsMonthly)
+    ? ((1 / stripeFailedPaymentsMonthly) - (1 / currentFailedPaymentsMonthly)) * monthsPerCycle
     : 0
-  // Annualized ARR Protected = Subscribers Saved Per Month × Monthly ARPU × 12 months
-  const arrProtected = subscribersSavedPerMonth * (effectiveArpu / 12) * 12
-  // Customer Lifetime Value Protected = Subscribers Saved Per Month × Monthly ARPU × Average Customer Lifetime (months)
+  // Annualized ARR Protected = Subscribers Saved Per Cycle × Annual ARPU
+  const arrProtected = subscribersSavedPerMonth * effectiveArpu
+  // Customer Lifetime Value Protected = Subscribers Saved Per Cycle × Monthly ARPU × Average Customer Lifetime (months)
   const clvProtected = subscribersSavedPerMonth * (effectiveArpu / 12) * averageCustomerLifetimeMonths
 
   // Lifetime Adjusted Revenue Uplift calculations
@@ -214,22 +222,24 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   // Recovery Uplift PSR (same as stripePSR) = Target Auth Rate + (1-Target Auth Rate) × (Stripe Recovery Rate)
   const recoveryUpliftPSR = stripePSR
   
-  // ARR at Risk = (ARR/12) * Current PSR * (1-(Current PSR^12))/(1-Current PSR)
+  // 12-month window with N billing cycles inside it (N = billingCyclesPerYear).
+  // Each term sums per-cycle revenue (ARR/N) across N cycles, with churn compounding each cycle.
+  // ARR at Risk = (ARR/N) * Current PSR * (1-(Current PSR^N))/(1-Current PSR)
   const arrAtRisk = currentPSR !== 1 
-    ? (recurringRevenueBase / 12) * currentPSR * (1 - Math.pow(currentPSR, 12)) / (1 - currentPSR)
+    ? (recurringRevenueBase / billingCyclesPerYear) * currentPSR * (1 - Math.pow(currentPSR, billingCyclesPerYear)) / (1 - currentPSR)
     : recurringRevenueBase
   
-  // Lifetime Revenue with Auth Uplift PSR = (ARR/12) * Auth Uplift PSR * (1-(Auth Uplift PSR^12))/(1-Auth Uplift PSR)
+  // Lifetime Revenue with Auth Uplift PSR = (ARR/N) * Auth Uplift PSR * (1-(Auth Uplift PSR^N))/(1-Auth Uplift PSR)
   const lifetimeRevenueAuthUplift = authUpliftPSR !== 1
-    ? (recurringRevenueBase / 12) * authUpliftPSR * (1 - Math.pow(authUpliftPSR, 12)) / (1 - authUpliftPSR)
+    ? (recurringRevenueBase / billingCyclesPerYear) * authUpliftPSR * (1 - Math.pow(authUpliftPSR, billingCyclesPerYear)) / (1 - authUpliftPSR)
     : recurringRevenueBase
   
   // Revenue Uplift Attributed to Auth Rate Increase = Lifetime Revenue Auth Uplift - ARR at Risk
   const lifetimeUpliftAuthAttribution = tabsEnabled.billing ? (lifetimeRevenueAuthUplift - arrAtRisk) * pivCardsPercentage : 0
   
-  // Lifetime Revenue with Recovery Uplift PSR = (ARR/12) * Recovery Uplift PSR * (1-(Recovery Uplift PSR^12))/(1-Recovery Uplift PSR)
+  // Lifetime Revenue with Recovery Uplift PSR = (ARR/N) * Recovery Uplift PSR * (1-(Recovery Uplift PSR^N))/(1-Recovery Uplift PSR)
   const lifetimeRevenueRecoveryUplift = recoveryUpliftPSR !== 1
-    ? (recurringRevenueBase / 12) * recoveryUpliftPSR * (1 - Math.pow(recoveryUpliftPSR, 12)) / (1 - recoveryUpliftPSR)
+    ? (recurringRevenueBase / billingCyclesPerYear) * recoveryUpliftPSR * (1 - Math.pow(recoveryUpliftPSR, billingCyclesPerYear)) / (1 - recoveryUpliftPSR)
     : recurringRevenueBase
   
   // Uplift Attributed to Billing Recovery = Lifetime Revenue Recovery Uplift - Lifetime Revenue Auth Uplift
@@ -242,12 +252,12 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const billing_scenario_A: BillingScenario = {
     revenue: recurringRevenueBase * (1 - currentInvoluntaryChurnYearly),
     fullyLoadedAuthRate: currentPSR,
-    periodEndRate: Math.pow(currentPSR, 12),
+    periodEndRate: Math.pow(currentPSR, billingCyclesPerYear),
   }
   const billing_scenario_C: BillingScenario = {
     revenue: recurringRevenueBase * (1 - stripeInvoluntaryChurnYearly),
     fullyLoadedAuthRate: stripePSR,
-    periodEndRate: Math.pow(stripePSR, 12),
+    periodEndRate: Math.pow(stripePSR, billingCyclesPerYear),
   }
 
   // Network Cost Savings from Auth Boost (calculated here after billing is computed)
@@ -320,6 +330,7 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
       atRiskARRCurrent,
       atRiskARRStripe,
       monthlyRecurringRevenue,
+      billingCyclesPerYear,
       // Additional metrics
       arpu: effectiveArpu,
       involuntaryChurnReductionMonthly,

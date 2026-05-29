@@ -111,6 +111,7 @@ export function buildExportData(
     // BILLING - INPUTS
     // ========================================
     BILLING_REC_REV_FRACTION: formatPercentage(inputs.recurringRevenueFraction || 0),
+    BILLING_FREQUENCY: inputs.billingFrequency || "monthly",
     BILLING_AOV: fcActuals((results.billing.arpu || 0) / 12),
     BILLING_CURRENT_AUTH_RATE: formatPercentage(results.billing.effectiveBillingCurrentAuthRate || 0),
     BILLING_TARGET_AUTH_RATE: formatPercentage(results.billing.effectiveBillingTargetAuthRate || 0),

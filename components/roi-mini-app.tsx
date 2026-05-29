@@ -47,6 +47,7 @@ import {
   DEFAULT_INPUTS,
   generateRandomProjectName,
   CURRENCY_OPTIONS,
+  BILLING_FREQUENCY_OPTIONS,
   type ROIInputs,
 } from "@/lib/roi-calculator/constants"
 import {
@@ -1497,7 +1498,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   value={getInputValue("subscriptionAOV")}
                   onChange={(e) => handleInputChange(e, "subscriptionAOV")}
                   isPercentage={false}
-                  tooltip="Average Order Value per subscription billing cycle. Used to auto-calculate Number of Subscribers: PIV × %Recurring / AOV / 12."
+                  tooltip="Average Order Value per subscription billing cycle (per charge). Used to auto-calculate Number of Subscribers: PIV × %Recurring / (AOV × billing cycles per year)."
                 />
                 <InputGroup
                   label="Current Revenue Recovery Ratio"
@@ -1524,7 +1525,20 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     </div>
                     Key Assumptions
                   </h4>
-                  
+
+                  <div className="mt-4">
+                    <DropdownGroup
+                      label="Billing Frequency"
+                      value={inputs.billingFrequency || "monthly"}
+                      onChange={(e) => handleDropdownChange(e, "billingFrequency")}
+                      options={BILLING_FREQUENCY_OPTIONS.map((option) => ({
+                        value: option.value,
+                        label: option.label,
+                      }))}
+                      tooltip="How often subscribers are billed. This sets the number of payment attempts per year, which drives involuntary churn and the 12-Month Revenue Protected calculation."
+                    />
+                  </div>
+
                   {/* Auto-calculated fields with override */}
                   <div className="mt-4 pt-4 border-t border-gray-100">
                     <div className="mb-3">

@@ -82,14 +82,15 @@ export const DEFAULT_INPUTS = {
   hoursPerDispute: 2,
   fteCostPerHour: 30,
 
-  // Billing Recovery (simplified - always monthly)
+  // Billing Recovery
   recurringRevenueFraction: 0.95,
+  billingFrequency: "monthly", // monthly | quarterly | semi-annual | annual
   currentFailedPaymentRecoveryRate: 0.3,
   stripeFailedPaymentRecoveryRate: 0.3,
   billingCurrentAuthRate: 0, // Will default to currentAuthRate from Auth tab
   billingAuthRateOnStripe: 0, // Will default to currentAuthRate + authRateUplift
   subscriptionAOV: 150,
-  numberOfSubscribers: 0, // Will be auto-calculated from PIV × %Recurring / AOV / 12
+  numberOfSubscribers: 0, // Will be auto-calculated from PIV × %Recurring / (AOV × cyclesPerYear)
   arpu: 0, // Will be auto-calculated from ARR / Subscribers
   averageCustomerLifetimeMonths: 24,
 
@@ -131,3 +132,17 @@ export const GAUGE_COLOR_STOPS = [
   { offset: "50%", color: "#f59e0b" },
   { offset: "100%", color: "#ef4444" },
 ]
+
+// Billing frequency options and cycles-per-year mapping
+export const BILLING_FREQUENCY_OPTIONS = [
+  { value: "monthly", label: "Monthly", cyclesPerYear: 12 },
+  { value: "quarterly", label: "Quarterly", cyclesPerYear: 4 },
+  { value: "semi-annual", label: "Semi-Annual", cyclesPerYear: 2 },
+  { value: "annual", label: "Annual", cyclesPerYear: 1 },
+]
+
+// Returns the number of billing cycles per year for a given frequency. Defaults to 12 (monthly).
+export function getBillingCyclesPerYear(frequency: string | undefined): number {
+  const match = BILLING_FREQUENCY_OPTIONS.find((o) => o.value === frequency)
+  return match ? match.cyclesPerYear : 12
+}
