@@ -1611,7 +1611,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                     {showIncrementalRevenueInfo && tabsEnabled.billing && (
                       <div className="mt-2 bg-gray-50 border border-gray-200 rounded-lg p-3">
                         <p className="text-xs text-gray-700 leading-relaxed">
-                              Revenue impact based on monthly recovered payments (on an annualized basis), and ignores the benefit of subsequent payments protected.
+                              Single-billing-cycle revenue impact from higher payment success (auth) and recovered payments, annualized. This excludes the benefit of subsequent payments protected — the 12-Month Revenue Protected metric below adds that repeat-billing effect.
                         </p>
                       </div>
                     )}
@@ -1635,12 +1635,17 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         {showBillingAuthBreakdown && tabsEnabled.billing && (
                           <div className="mt-2 bg-gray-50 border border-gray-200 rounded-lg p-3">
                             <h4 className="font-semibold text-gray-800 text-xs mb-2 border-b border-gray-200 pb-1">Auth Rate Uplift Calculation</h4>
+                            <p className="text-[11px] text-gray-500 mb-2 leading-relaxed">
+                              Gross recurring card revenue up to the amount we attempt to bill, then apply the gain in payment success rate (PSR) from a higher auth rate. This is the single-cycle view; the 12-Month figure adds repeat billing on top.
+                            </p>
                             <div className="space-y-1.5 text-xs">
-                              <div className="flex justify-between"><span className="text-gray-600">PIV (Annual Revenue)</span><span className="font-medium text-gray-800">{fc(inputs.annualRevenue || 0, inputs)}</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">x % Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(1)}%</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">x % Recurring Billing</span><span className="font-medium text-gray-800">{((inputs.recurringRevenueFraction || 0) * 100).toFixed(1)}%</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">/ Current Auth Rate</span><span className="font-medium text-gray-800">{((results.billing.effectiveBillingCurrentAuthRate || 0) * 100).toFixed(2)}%</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">x (Target Auth Rate - Current Auth Rate)</span><span className="font-medium text-gray-800">{(((results.billing.effectiveBillingTargetAuthRate || 0) - (results.billing.effectiveBillingCurrentAuthRate || 0)) * 100).toFixed(2)}%</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">Recurring card revenue <span className="text-gray-400">(PIV × %Cards × %Recurring)</span></span><span className="font-medium text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.pivCardsPercentage || 0) * (inputs.recurringRevenueFraction || 0), inputs)}</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">÷ Today&apos;s PSR <span className="text-gray-400">(auth + recovery)</span></span><span className="font-medium text-gray-800">{formatPercentage(results.billing.currentPSR)}</span></div>
+                              <div className="flex justify-between bg-white rounded px-2 py-1 border border-gray-200">
+                                <span className="font-medium text-gray-700">= Annual billing attempts</span>
+                                <span className="font-medium text-gray-800">{fc((results.billing.billingAuthAttempts || 0) * (inputs.pivCardsPercentage || 0), inputs)}</span>
+                              </div>
+                              <div className="flex justify-between"><span className="text-gray-600">× PSR gain from auth <span className="text-gray-400">(auth-uplift PSR − today&apos;s PSR)</span></span><span className="font-medium text-gray-800">{formatPercentage((results.billing.authUpliftPSR || 0) - (results.billing.currentPSR || 0))}</span></div>
                               <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
                                 <span className="font-semibold text-indigo-800">= Auth Rate Uplift</span>
                                 <span className="font-bold text-indigo-600">{fc(results.billing.authAttribution, inputs)}</span>
@@ -1667,21 +1672,17 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                         {showBillingRecoveryBreakdown && tabsEnabled.billing && (
                           <div className="mt-2 bg-gray-50 border border-gray-200 rounded-lg p-3">
                             <h4 className="font-semibold text-gray-800 text-xs mb-2 border-b border-gray-200 pb-1">Billing Recovery Uplift Calculation</h4>
+                            <p className="text-[11px] text-gray-500 mb-2 leading-relaxed">
+                              Apply the additional PSR gain from Stripe&apos;s smart retries — on top of the auth uplift — to the same annual billing attempts, so it doesn&apos;t double-count the auth benefit. This is the single-cycle view.
+                            </p>
                             <div className="space-y-1.5 text-xs">
-                              <div className="flex justify-between"><span className="text-gray-600">PIV (Annual Revenue)</span><span className="font-medium text-gray-800">{fc(inputs.annualRevenue || 0, inputs)}</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">x % Cards</span><span className="font-medium text-gray-800">{((inputs.pivCardsPercentage || 0) * 100).toFixed(1)}%</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">x % Recurring Billing</span><span className="font-medium text-gray-800">{((inputs.recurringRevenueFraction || 0) * 100).toFixed(1)}%</span></div>
-                              <div className="flex justify-between"><span className="text-gray-600">x (1 - Current Auth Rate)</span><span className="font-medium text-gray-800">{((1 - (inputs.billingCurrentAuthRate || 0)) * 100).toFixed(2)}%</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">Recurring card revenue <span className="text-gray-400">(PIV × %Cards × %Recurring)</span></span><span className="font-medium text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.pivCardsPercentage || 0) * (inputs.recurringRevenueFraction || 0), inputs)}</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">÷ Today&apos;s PSR <span className="text-gray-400">(auth + recovery)</span></span><span className="font-medium text-gray-800">{formatPercentage(results.billing.currentPSR)}</span></div>
                               <div className="flex justify-between bg-white rounded px-2 py-1 border border-gray-200">
-                                <span className="font-medium text-gray-700">= Failed Payment Pool</span>
-                                <span className="font-medium text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.pivCardsPercentage || 0) * (inputs.recurringRevenueFraction || 0) * (1 - (inputs.billingCurrentAuthRate || 0)), inputs)}</span>
+                                <span className="font-medium text-gray-700">= Annual billing attempts</span>
+                                <span className="font-medium text-gray-800">{fc((results.billing.billingAuthAttempts || 0) * (inputs.pivCardsPercentage || 0), inputs)}</span>
                               </div>
-                              <div className="flex justify-between"><span className="text-gray-600">- Auth Uplift Revenue</span><span className="font-medium text-gray-800">{fc(results.billing.authAttribution, inputs)}</span></div>
-                              <div className="flex justify-between bg-white rounded px-2 py-1 border border-gray-200">
-                                <span className="font-medium text-gray-700">= Adjusted Pool</span>
-                                <span className="font-medium text-gray-800">{fc((inputs.annualRevenue || 0) * (inputs.pivCardsPercentage || 0) * (inputs.recurringRevenueFraction || 0) * (1 - (inputs.billingCurrentAuthRate || 0)) - results.billing.authAttribution, inputs)}</span>
-                              </div>
-                              <div className="flex justify-between"><span className="text-gray-600">x (Stripe Recovery Ratio - Current Recovery Ratio)</span><span className="font-medium text-gray-800">{(((inputs.stripeFailedPaymentRecoveryRate || 0) - (inputs.currentFailedPaymentRecoveryRate || 0)) * 100).toFixed(2)}%</span></div>
+                              <div className="flex justify-between"><span className="text-gray-600">× PSR gain from recovery <span className="text-gray-400">(auth + recovery PSR − auth-only PSR)</span></span><span className="font-medium text-gray-800">{formatPercentage((results.billing.recoveryUpliftPSR || 0) - (results.billing.authUpliftPSR || 0))}</span></div>
                               <div className="flex justify-between bg-indigo-50 rounded px-2 py-1.5 border border-indigo-100">
                                 <span className="font-semibold text-indigo-800">= Billing Recovery Uplift</span>
                                 <span className="font-bold text-indigo-600">{fc(results.billing.recoveryAttribution, inputs)}</span>
@@ -1728,7 +1729,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                             <div className="space-y-2 text-xs">
                               <div className="border-b border-gray-100 pb-2">
                                 <p className="font-medium text-gray-700 mb-1.5">Current Failed Payment Rate:</p>
-                                <div className="flex justify-between text-gray-600 mb-1"><span>Current Auth Rate</span><span>{formatPercentage(results.billing.effectiveBillingCurrentAuthRate)}</span></div>
+                                <div className="flex justify-between text-gray-600 mb-1"><span>(1 - Current Auth Rate)</span><span>{formatPercentage(1 - (results.billing.effectiveBillingCurrentAuthRate || 0))}</span></div>
                                 <div className="flex justify-between text-gray-600 mb-1"><span>× (1 - Current Recovery Rate)</span><span>× {formatPercentage(1 - (results.billing.currentFailedPaymentRecoveryRate || 0))}</span></div>
                                 <div className="flex justify-between bg-gray-50 rounded px-2 py-1 border border-gray-100">
                                   <span className="text-gray-700">= Current Failed Payment Rate</span>
@@ -1738,7 +1739,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                               
                               <div className="border-b border-gray-100 pb-2">
                                 <p className="font-medium text-gray-700 mb-1.5">Stripe Failed Payment Rate:</p>
-                                <div className="flex justify-between text-gray-600 mb-1"><span>Target Auth Rate</span><span>{formatPercentage(results.billing.effectiveBillingTargetAuthRate)}</span></div>
+                                <div className="flex justify-between text-gray-600 mb-1"><span>(1 - Target Auth Rate)</span><span>{formatPercentage(1 - (results.billing.effectiveBillingTargetAuthRate || 0))}</span></div>
                                 <div className="flex justify-between text-gray-600 mb-1"><span>× (1 - Stripe Recovery Rate)</span><span>× {formatPercentage(1 - (results.billing.stripeFailedPaymentRecoveryRate || 0))}</span></div>
                                 <div className="flex justify-between bg-gray-50 rounded px-2 py-1 border border-gray-100">
                                   <span className="text-gray-700">= Stripe Failed Payment Rate</span>
