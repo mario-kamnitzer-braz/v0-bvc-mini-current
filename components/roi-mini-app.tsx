@@ -447,6 +447,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   // Calculations - use imported function
   const results = useMemo(() => calculateROIResults(inputs, tabsEnabled), [inputs, tabsEnabled])
 
+  // Per-billing-cycle cadence label, derived from the selected billing frequency (e.g. "monthly", "quarterly")
+  const billingCadenceLabel = (
+    BILLING_FREQUENCY_OPTIONS.find((o) => o.value === (inputs.billingFrequency || "monthly"))?.label || "Monthly"
+  ).toLowerCase()
+
   // Gauge color stops are now imported from calculations module
   const localGaugeColorStops = [
     { threshold: 56, trackColor: "#3b82f6" },
@@ -1705,11 +1710,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   <div className="mt-6 pt-5 border-t border-gray-100">
                     <h4 className="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">Additional Metrics</h4>
                     <div className="space-y-3">
-                      {/* Involuntary Churn Reduction (monthly) */}
+                      {/* Involuntary Churn Reduction (per billing cycle) */}
                       <div className="bg-gray-50 rounded-lg px-4 py-3">
                         <div className="flex justify-between items-center">
                           <div className="flex items-center gap-2">
-                            <p className="text-sm text-gray-700 font-medium">Involuntary Churn Reduction (monthly)</p>
+                            <p className="text-sm text-gray-700 font-medium">Involuntary Churn Reduction ({billingCadenceLabel})</p>
                             <button
                               type="button"
                               onClick={() => setShowChurnReductionBreakdown((v) => !v)}
