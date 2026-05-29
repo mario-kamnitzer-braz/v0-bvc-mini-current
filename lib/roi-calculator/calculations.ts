@@ -154,6 +154,15 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   // Payment Success Rate (PSR) = Auth Rate + (1 - Auth Rate) * Recovery Ratio
   const currentPSR = effectiveBillingCurrentAuthRate + (1 - effectiveBillingCurrentAuthRate) * currentFailedPaymentRecoveryRate
   const stripePSR = effectiveBillingTargetAuthRate + (1 - effectiveBillingTargetAuthRate) * stripeFailedPaymentRecoveryRate
+  // Auth Uplift PSR = Target Auth Rate + (1-Target Auth Rate) × (Current Recovery Rate) — isolates the auth-only contribution
+  const authUpliftPSR = effectiveBillingTargetAuthRate + (1 - effectiveBillingTargetAuthRate) * currentFailedPaymentRecoveryRate
+  // Recovery Uplift PSR (same as stripePSR) = Target Auth Rate + (1-Target Auth Rate) × (Stripe Recovery Rate)
+  const recoveryUpliftPSR = stripePSR
+
+  // Gross up settled recurring PIV to Auth Attempts: Attempts = PIV / Current PSR (baseline success rate).
+  // This is the model's "Year 1 Auth Attempts" = PIV / current success rate, and is the shared base for
+  // both Revenue Recovered (single period) and 12-Month Revenue Protected (N cycles), so they reconcile.
+  const billingAuthAttempts = currentPSR > 0 ? recurringRevenueBase / currentPSR : recurringRevenueBase
 
   // Failed Payments / cycle = 1 - PSR
   const currentFailedPaymentsMonthly = 1 - currentPSR
@@ -172,15 +181,17 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   // Total Uplift = At Risk Current - At Risk Stripe
   const totalBillingUpliftARR = tabsEnabled.billing ? (atRiskARRCurrent - atRiskARRStripe) * pivCardsPercentage : 0
 
-  // Auth Uplift = PIV × %Cards × %RecurringBilling / CurrentAuthRate × (TargetAuthRate - CurrentAuthRate)
-  const billingAuthAttribution = tabsEnabled.billing && effectiveBillingCurrentAuthRate > 0
-    ? annualRevenue * pivCardsPercentage * recurringRevenueFraction / effectiveBillingCurrentAuthRate * (effectiveBillingTargetAuthRate - effectiveBillingCurrentAuthRate)
+  // Revenue Recovered = single-period (annual-equivalent) uplift, derived from the SAME attempts-based PSR
+  // model as 12-Month Revenue Protected (source of truth). Each scenario applies its PSR to grossed-up
+  // Auth Attempts, so the auth and recovery attributions reconcile with the protected metric at annual billing.
+  // Auth Uplift = Attempts × (AuthUpliftPSR - CurrentPSR) × %Cards
+  const billingAuthAttribution = tabsEnabled.billing
+    ? billingAuthAttempts * (authUpliftPSR - currentPSR) * pivCardsPercentage
     : 0
 
-  // Recovery Uplift = ( (PIV × %Cards × %Recurring × (1 - CurrentAuthRate)) - AuthUplifRevenue ) × (StripeRecoveryRatio - CurrentRecoveryRatio)
-  const failedPaymentPool = annualRevenue * pivCardsPercentage * recurringRevenueFraction * (1 - effectiveBillingCurrentAuthRate)
+  // Recovery Uplift = Attempts × (RecoveryUpliftPSR - AuthUpliftPSR) × %Cards
   const billingRecoveryAttribution = tabsEnabled.billing
-    ? (failedPaymentPool - billingAuthAttribution) * (stripeFailedPaymentRecoveryRate - currentFailedPaymentRecoveryRate)
+    ? billingAuthAttempts * (recoveryUpliftPSR - authUpliftPSR) * pivCardsPercentage
     : 0
 
   // Incremental Revenue = Auth Uplift + Recovery Uplift
@@ -217,17 +228,7 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
   const clvProtected = subscribersSavedPerMonth * (effectiveArpu / 12) * averageCustomerLifetimeMonths
 
   // Lifetime Adjusted Revenue Uplift calculations
-  // Auth Uplift PSR = Target Auth Rate + (1-Target Auth Rate) × (Current Recovery Rate)
-  const authUpliftPSR = effectiveBillingTargetAuthRate + (1 - effectiveBillingTargetAuthRate) * currentFailedPaymentRecoveryRate
-  // Recovery Uplift PSR (same as stripePSR) = Target Auth Rate + (1-Target Auth Rate) × (Stripe Recovery Rate)
-  const recoveryUpliftPSR = stripePSR
-  
-  // Gross up settled recurring PIV to Auth Attempts: Attempts = PIV / Current PSR (baseline success rate).
-  // This is the key step that ties the 12-Month Revenue Protected metric back to Revenue Recovered.
-  // Applying each scenario's PSR to the SAME attempts base means status-quo collected PIV = recurringRevenueBase,
-  // and at annual billing (N=1) the auth/recovery uplifts equal the Revenue Recovered figures exactly.
-  const billingAuthAttempts = currentPSR > 0 ? recurringRevenueBase / currentPSR : recurringRevenueBase
-
+  // (authUpliftPSR, recoveryUpliftPSR, and billingAuthAttempts are defined above and shared with Revenue Recovered.)
   // 12-month window with N billing cycles inside it (N = billingCyclesPerYear).
   // Each scenario applies its PSR to per-cycle Auth Attempts (Attempts/N), summed across N cycles with churn compounding.
   // ARR at Risk = (Attempts/N) * Current PSR * (1-(Current PSR^N))/(1-Current PSR)
