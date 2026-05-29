@@ -1993,9 +1993,15 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                                       <span>{formatPercentage(results.billing.recoveryUpliftPSR)}</span>
                                     </div>
                                     <div className="flex justify-between text-gray-600">
-                                      <span>× Repeat-billing multiplier <span className="text-gray-400">({results.billing.billingCyclesPerYear} cycles/yr)</span></span>
+                                      <span>× Repeat-billing multiplier</span>
                                       <span>{(((1 - Math.pow(results.billing.recoveryUpliftPSR, results.billing.billingCyclesPerYear)) / (1 - results.billing.recoveryUpliftPSR)) / results.billing.billingCyclesPerYear).toFixed(2)}×</span>
                                     </div>
+                                    <p className="text-gray-400 leading-relaxed pt-0.5">
+                                      Same averaging as the auth steps, now at the auth + recovery success rate of {formatPercentage(results.billing.recoveryUpliftPSR)} per cycle. Across the {results.billing.billingCyclesPerYear} billing {results.billing.billingCyclesPerYear === 1 ? "cycle" : "cycles"} in a year, a payment that succeeds keeps billing in later cycles, so revenue compounds:
+                                      {" "}(1 − {formatPercentage(results.billing.recoveryUpliftPSR)}<sup>{results.billing.billingCyclesPerYear}</sup>) ÷ (1 − {formatPercentage(results.billing.recoveryUpliftPSR)}) ÷ {results.billing.billingCyclesPerYear}
+                                      {" "}= {((1 - Math.pow(results.billing.recoveryUpliftPSR, results.billing.billingCyclesPerYear)) / (1 - results.billing.recoveryUpliftPSR)).toFixed(2)} ÷ {results.billing.billingCyclesPerYear}
+                                      {" "}= {(((1 - Math.pow(results.billing.recoveryUpliftPSR, results.billing.billingCyclesPerYear)) / (1 - results.billing.recoveryUpliftPSR)) / results.billing.billingCyclesPerYear).toFixed(2)}×.
+                                    </p>
                                   </div>
                                   <div className="flex justify-between bg-white rounded px-2 py-1.5 border border-gray-200 mt-2">
                                     <span className="text-gray-700 font-medium">12-month revenue with auth + recovery</span>
