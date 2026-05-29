@@ -1519,8 +1519,8 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
                   onChange={(e) => handleInputChange(e, "stripeFailedPaymentRecoveryRate", true)}
                   tooltip="Select the estimated recovery rate with improved dunning and retries. Blue is conservative, Red is aggressive."
                   colorStops={billingGaugeColorStops}
-                  min={30}
-                  max={80}
+                  min={0}
+                  max={100}
                 />
 
                 <div className="mt-8 pt-6 border-t border-gray-100">
