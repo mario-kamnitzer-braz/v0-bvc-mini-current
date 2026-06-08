@@ -30,10 +30,10 @@ The calculator reads a single query parameter named `project`. Its value is the
 Final URL:
 
 ```
-https://v0-roi-mini.vercel.app/?project=<BASE64_OF_THE_JSON_ABOVE>
+https://bvc-mini.vercel.app/?project=<BASE64_OF_THE_JSON_ABOVE>
 ```
 
-> Replace the base host with the calculator's actual deployment URL if it differs.
+> Replace the base host only if the calculator is deployed elsewhere. Current deployment: `https://bvc-mini.vercel.app/`.
 
 ### Encoding rules (must follow exactly)
 
@@ -171,7 +171,7 @@ Include **all** of the following keys. Types: percentages/rates are decimals
 function buildRoiLink(inputs, tabsEnabled, activeTab = "summary") {
   const payload = { inputs, tabsEnabled, chartMetric: "Revenue", activeTab };
   const base64 = btoa(JSON.stringify(payload));               // UTF-8 → Base64
-  return `https://v0-roi-mini.vercel.app/?project=${encodeURIComponent(base64)}`;
+  return `https://bvc-mini.vercel.app/?project=${encodeURIComponent(base64)}`;
 }
 ```
 
@@ -186,7 +186,7 @@ def build_roi_link(inputs: dict, tabs_enabled: dict, active_tab: str = "summary"
                "chartMetric": "Revenue", "activeTab": active_tab}
     raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
     b64 = base64.b64encode(raw).decode("ascii")
-    return f"https://v0-roi-mini.vercel.app/?project={quote(b64)}"
+    return f"https://bvc-mini.vercel.app/?project={quote(b64)}"
 ```
 
 ---
