@@ -27,6 +27,32 @@ export const encodeProjectToURL = (
   return currentURL.toString()
 }
 
+// Build a human-readable, hand-editable link with one query param per input field.
+// Example: https://bvc-mini.vercel.app/?annualRevenue=50000000&pivCardsPercentage=0.7&activeTab=billing
+export const encodeProjectToReadableURL = (
+  inputs: ROIInputs,
+  tabsEnabled: TabsEnabled,
+  activeTab: string,
+  baseURL?: string
+) => {
+  const url = new URL(baseURL ?? (typeof window !== "undefined" ? window.location.href : "https://bvc-mini.vercel.app/"))
+  // Start clean so we don't mix in a stale ?project= blob
+  url.search = ""
+
+  for (const [key, value] of Object.entries(inputs)) {
+    url.searchParams.set(key, String(value))
+  }
+
+  url.searchParams.set("enableConversion", String(tabsEnabled.conversion))
+  url.searchParams.set("enableAuth", String(tabsEnabled.auth))
+  url.searchParams.set("enableFraud", String(tabsEnabled.fraud))
+  url.searchParams.set("enableBilling", String(tabsEnabled.billing))
+  url.searchParams.set("enableThreeDS", String(tabsEnabled.threeDS))
+  url.searchParams.set("activeTab", activeTab)
+
+  return url.toString()
+}
+
 export const loadProjectFromURL = (
   setInputs: (inputs: ROIInputs) => void,
   setTabsEnabled: (tabs: TabsEnabled) => void,
@@ -77,6 +103,8 @@ export const loadProjectFromURL = (
     }
   }
 
+  // Human-readable mode: individual query params named after input fields.
+  // Example: ?annualRevenue=50000000&pivCardsPercentage=0.7&activeTab=billing
   const individualParams: Partial<ROIInputs> = {}
   let hasIndividualParams = false
 
@@ -97,9 +125,46 @@ export const loadProjectFromURL = (
     }
   }
 
-  if (hasIndividualParams) {
-    const newInputs = { ...DEFAULT_INPUTS, ...individualParams }
-    setInputs(newInputs)
+  // Allow a readable link to also choose which tab opens and which tabs are enabled.
+  const validTabs = ["summary", "conversion", "auth", "fraud", "billing"]
+  const activeTabParam = urlParams.get("activeTab")
+
+  const tabToggleParam = (name: string) => {
+    const v = urlParams.get(name)
+    if (v === null) return undefined
+    return v === "true" || v === "1"
+  }
+  const tabToggles: Partial<TabsEnabled> = {}
+  const conversion = tabToggleParam("enableConversion")
+  const auth = tabToggleParam("enableAuth")
+  const fraud = tabToggleParam("enableFraud")
+  const billing = tabToggleParam("enableBilling")
+  const threeDS = tabToggleParam("enableThreeDS")
+  if (conversion !== undefined) tabToggles.conversion = conversion
+  if (auth !== undefined) tabToggles.auth = auth
+  if (fraud !== undefined) tabToggles.fraud = fraud
+  if (billing !== undefined) tabToggles.billing = billing
+  if (threeDS !== undefined) tabToggles.threeDS = threeDS
+  const hasTabToggles = Object.keys(tabToggles).length > 0
+
+  if (hasIndividualParams || activeTabParam || hasTabToggles) {
+    if (hasIndividualParams) {
+      const newInputs = { ...DEFAULT_INPUTS, ...individualParams }
+      setInputs(newInputs)
+    }
+    if (hasTabToggles) {
+      setTabsEnabled({
+        conversion: true,
+        auth: true,
+        fraud: true,
+        billing: true,
+        threeDS: false,
+        ...tabToggles,
+      })
+    }
+    if (activeTabParam && validTabs.includes(activeTabParam)) {
+      setActiveTab(activeTabParam)
+    }
     return true
   }
 
