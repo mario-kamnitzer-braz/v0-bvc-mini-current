@@ -8,35 +8,18 @@ export interface TabsEnabled {
   threeDS: boolean
 }
 
-export const encodeProjectToURL = (
-  inputs: ROIInputs,
-  tabsEnabled: TabsEnabled,
-  chartMetric: string,
-  activeTab: string
-) => {
-  const projectData = {
-    inputs,
-    tabsEnabled,
-    chartMetric,
-    activeTab,
-  }
-
-  const compressed = btoa(JSON.stringify(projectData))
-  const currentURL = new URL(window.location.href)
-  currentURL.searchParams.set("project", compressed)
-  return currentURL.toString()
-}
-
 // Build a human-readable, hand-editable link with one query param per input field.
 // Example: https://bvc-mini.vercel.app/?annualRevenue=50000000&pivCardsPercentage=0.7&activeTab=billing
-export const encodeProjectToReadableURL = (
+export const encodeProjectToURL = (
   inputs: ROIInputs,
   tabsEnabled: TabsEnabled,
   activeTab: string,
   baseURL?: string
 ) => {
-  const url = new URL(baseURL ?? (typeof window !== "undefined" ? window.location.href : "https://bvc-mini.vercel.app/"))
-  // Start clean so we don't mix in a stale ?project= blob
+  const url = new URL(
+    baseURL ?? (typeof window !== "undefined" ? window.location.href : "https://bvc-mini.vercel.app/")
+  )
+  // Start clean so we don't carry over stale params
   url.search = ""
 
   for (const [key, value] of Object.entries(inputs)) {
@@ -56,7 +39,6 @@ export const encodeProjectToReadableURL = (
 export const loadProjectFromURL = (
   setInputs: (inputs: ROIInputs) => void,
   setTabsEnabled: (tabs: TabsEnabled) => void,
-  setChartMetric: (metric: string) => void,
   setActiveTab: (tab: string) => void
 ) => {
   if (typeof window === "undefined") return false
@@ -77,38 +59,11 @@ export const loadProjectFromURL = (
     urlParams = new URLSearchParams()
   }
 
-  const projectParam = urlParams.get("project")
-
-  if (projectParam) {
-    try {
-      const projectData = JSON.parse(atob(projectParam))
-
-      if (projectData.inputs) {
-        setInputs({ ...DEFAULT_INPUTS, ...projectData.inputs })
-      }
-      if (projectData.tabsEnabled) {
-        setTabsEnabled(projectData.tabsEnabled)
-      }
-      if (projectData.chartMetric) {
-        setChartMetric(projectData.chartMetric)
-      }
-      if (projectData.activeTab) {
-        setActiveTab(projectData.activeTab)
-      }
-
-      return true
-    } catch (error) {
-      console.error("Failed to load project from URL:", error)
-      return false
-    }
-  }
-
-  // Human-readable mode: individual query params named after input fields.
+  // Individual query params named after input fields.
   // Example: ?annualRevenue=50000000&pivCardsPercentage=0.7&activeTab=billing
   const individualParams: Partial<ROIInputs> = {}
   let hasIndividualParams = false
 
-  // Check for individual parameters that match our input field names
   for (const [key, value] of urlParams.entries()) {
     if (key in DEFAULT_INPUTS) {
       const defaultValue = DEFAULT_INPUTS[key as keyof ROIInputs]
@@ -125,7 +80,7 @@ export const loadProjectFromURL = (
     }
   }
 
-  // Allow a readable link to also choose which tab opens and which tabs are enabled.
+  // Allow a link to also choose which tab opens and which tabs are enabled.
   const validTabs = ["summary", "conversion", "auth", "fraud", "billing"]
   const activeTabParam = urlParams.get("activeTab")
 
@@ -174,10 +129,9 @@ export const loadProjectFromURL = (
 export const copyProjectURL = async (
   inputs: ROIInputs,
   tabsEnabled: TabsEnabled,
-  chartMetric: string,
   activeTab: string
 ) => {
-  const projectURL = encodeProjectToURL(inputs, tabsEnabled, chartMetric, activeTab)
+  const projectURL = encodeProjectToURL(inputs, tabsEnabled, activeTab)
 
   try {
     await navigator.clipboard.writeText(projectURL)

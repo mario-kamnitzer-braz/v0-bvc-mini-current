@@ -5,11 +5,12 @@ import type { TabsEnabled } from "@/lib/roi-calculator/url-utils"
 export async function GET() {
   const manifest = {
     version: "2026-02-09",
-    base_url: "https://stripe-value-analysis.vercel.app",
+    base_url: "https://bvc-mini.vercel.app",
     link_format: {
       description:
-        "Pre-filled calculator links use a ?project= query parameter containing a base64-encoded JSON object with four fields: inputs (ROIInputs object), tabsEnabled (object with boolean flags for each module), chartMetric (string: 'Revenue' or 'Gross Profit'), and activeTab (string: 'summary', 'conversion', 'auth', 'fraud', 'billing', or 'threeDS').",
-      example: "https://stripe-value-analysis.vercel.app?project=eyJpbnB1dHMiOi4uLn0=",
+        "Pre-filled calculator links use plain, human-readable query parameters — one per input field, named exactly as the keys in the 'inputs' object below (e.g. ?annualRevenue=50000000&currentAuthRate=0.92). Rates/ratios are decimals (0.92 = 92%), money is in whole currency units, and counts are integers. Any omitted field falls back to its default. Optionally add 'activeTab' (one of: summary, conversion, auth, fraud, billing) to choose the opening tab, and 'enableConversion', 'enableAuth', 'enableFraud', 'enableBilling', 'enableThreeDS' (true/false) to show or hide each module.",
+      example:
+        "https://bvc-mini.vercel.app/?annualRevenue=50000000&grossMargin=0.6&currentAuthRate=0.92&authRateUplift=0.005&activeTab=auth",
     },
     inputs: {
       userName: {

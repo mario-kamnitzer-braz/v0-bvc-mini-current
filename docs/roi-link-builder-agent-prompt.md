@@ -13,30 +13,18 @@ you use the documented default and say so.
 
 ---
 
-## TWO LINK FORMATS
+## HOW THE LINK WORKS
 
-The calculator accepts **two** kinds of pre-populated links. Pick based on the audience:
-
-| Format | Looks like | Use when |
-|--------|-----------|----------|
-| **Readable (recommended)** | `?annualRevenue=50000000&currentAuthRate=0.92&activeTab=billing` | A human should be able to read and hand-edit the values right in the URL. |
-| **Compact (Base64)** | `?project=eyJpbnB1dHMiО…` | You want one opaque, tamper-resistant blob and readability does not matter. |
-
-Both open the same calculator. The readable format is preferred unless the recipient
-specifically wants an opaque link. **Default to the readable format.**
-
----
-
-## FORMAT A — READABLE LINK (RECOMMENDED)
-
-Add **one query parameter per input field**, named exactly as the keys in the input
-reference below. Values are plain: decimals for rates (`0.92`), whole numbers for money
-(`50000000`), strings for text (`monthly`). Anyone can read or change a value directly in
-the address bar.
+The link uses plain, **human-readable query parameters** — one per input field, named
+exactly as the keys in the reference below. Values are visible and hand-editable right
+in the address bar: decimals for rates (`0.92`), whole numbers for money (`50000000`),
+strings for text (`monthly`). Anyone can read the link or tweak a value and reload.
 
 ```
 https://bvc-mini.vercel.app/?annualRevenue=50000000&grossMargin=0.6&pivCardsPercentage=0.9&currentAuthRate=0.92&authRateUplift=0.005&recurringRevenueFraction=0.8&billingFrequency=monthly&stripeFailedPaymentRecoveryRate=0.45&activeTab=billing
 ```
+
+> Replace the base host only if the calculator is deployed elsewhere. Current deployment: `https://bvc-mini.vercel.app/`.
 
 Rules:
 
@@ -48,50 +36,13 @@ Rules:
    - `enableConversion`, `enableAuth`, `enableFraud`, `enableBilling`, `enableThreeDS` — `true`/`false` to show/hide each value lever. If the merchant has no subscriptions, set `recurringRevenueFraction=0` and `enableBilling=false`.
 5. URL-encode any value that contains spaces or special characters (e.g. a `userName` with spaces → `Acme%20Corp`). Plain numbers and lowercase strings need no encoding.
 
----
-
-## FORMAT B — COMPACT BASE64 LINK (ALTERNATIVE)
-
-The calculator also reads a single query parameter named `project`. Its value is the
-**Base64 encoding of a UTF-8 JSON string**. The JSON has this exact top-level shape:
-
-```json
-{
-  "inputs":      { /* every calculator input — see full reference below */ },
-  "tabsEnabled": { "conversion": true, "auth": true, "fraud": true, "billing": true, "threeDS": false },
-  "chartMetric": "Revenue",
-  "activeTab":   "summary"
-}
-```
-
-Final URL:
-
-```
-https://bvc-mini.vercel.app/?project=<BASE64_OF_THE_JSON_ABOVE>
-```
-
-> Replace the base host only if the calculator is deployed elsewhere. Current deployment: `https://bvc-mini.vercel.app/`.
-
-### Encoding rules (must follow exactly)
-
-1. Build the JSON object with **all** keys from the reference below.
-2. Minify it (no pretty-printing needed) and serialize to a string.
-3. Base64-encode the UTF-8 bytes of that string (this is what `btoa(JSON.stringify(...))` produces in the app).
-4. **URL-encode** the resulting Base64 string before appending it as `?project=`.
-   Standard Base64 contains `+`, `/`, and `=`, which are unsafe in a query value —
-   URL-encoding (e.g. `encodeURIComponent`) prevents a `+` from being read as a space.
-5. Output only the final hyperlink. Never print the raw JSON or raw Base64 as the deliverable.
-
 ### Loader behavior you can rely on
 
-- On load, the app merges your payload over its defaults: `{ ...DEFAULT_INPUTS, ...inputs }`.
-  Unknown keys are ignored; missing keys fall back to defaults. **You must still include
-  every field** so the link is fully self-describing and reproducible.
-- `tabsEnabled` controls which value levers are shown. `threeDS` toggles the SCA tab.
-- `activeTab` sets the tab shown on open. Valid values: `"summary"`, `"conversion"`,
-  `"auth"`, `"fraud"`, `"billing"`.
-- `chartMetric` is currently inert (the loader discards it) — always pass `"Revenue"`
-  for forward compatibility.
+- On load, the app merges your params over its defaults: any field you set wins, missing
+  fields fall back to defaults. Unknown params are ignored.
+- `enable*` params control which value levers are shown; `enableThreeDS` toggles the SCA tab.
+- `activeTab` sets the tab shown on open. Valid values: `summary`, `conversion`, `auth`,
+  `fraud`, `billing`.
 
 ---
 
@@ -171,32 +122,29 @@ Include **all** of the following keys. Types: percentages/rates are decimals
 
 ---
 
-## `tabsEnabled` OBJECT
+## TAB TOGGLES (`enable*` PARAMS)
 
-| Key | Type | Default | What it shows |
+| Param | Type | Default | What it shows |
 |-----|------|---------|---------------|
-| `conversion` | boolean | `true` | Checkout Conversion value lever |
-| `auth` | boolean | `true` | Authorization Optimization value lever |
-| `fraud` | boolean | `true` | Fraud & Disputes value lever |
-| `billing` | boolean | `true` | Billing / Recurring value lever |
-| `threeDS` | boolean | `false` | SCA / 3DS tab (off by default) |
+| `enableConversion` | boolean | `true` | Checkout Conversion value lever |
+| `enableAuth` | boolean | `true` | Authorization Optimization value lever |
+| `enableFraud` | boolean | `true` | Fraud & Disputes value lever |
+| `enableBilling` | boolean | `true` | Billing / Recurring value lever |
+| `enableThreeDS` | boolean | `false` | SCA / 3DS tab (off by default) |
 
 **Rule:** If `recurringRevenueFraction` is `0` (no subscriptions), set
-`tabsEnabled.billing = false` so the billing lever is hidden.
+`enableBilling=false` so the billing lever is hidden.
 
 ---
 
 ## WORKFLOW
 
 1. **Collect inputs.** Gather whatever real merchant numbers you have. For every field
-   you cannot source, either omit it (readable format — it defaults) or use the default value.
+   you cannot source, omit it (it defaults) or set it explicitly to the documented default.
 2. **Convert units.** Rates/percentages → decimals (basis points ÷ 10,000; percent ÷ 100).
    Money stays in whole currency units. Counts are integers.
-3. **Build the link.**
-   - **Readable (default):** append one `key=value` query param per input you want to set,
-     plus optional `activeTab` and `enable*` toggles. URL-encode values with spaces.
-   - **Compact:** assemble the full payload (`inputs`, `tabsEnabled`, `chartMetric: "Revenue"`,
-     `activeTab`), then JSON → minify → Base64 → URL-encode → append as `?project=`.
+3. **Build the link.** Append one `key=value` query param per input you want to set,
+   plus optional `activeTab` and `enable*` toggles. URL-encode values that contain spaces.
 4. **Output** a single markdown hyperlink and a short table noting which values were
    real vs. defaulted.
 
@@ -204,10 +152,10 @@ Include **all** of the following keys. Types: percentages/rates are decimals
 
 ## REFERENCE ENCODER SNIPPETS
 
-### JavaScript / TypeScript — readable link (recommended)
+### JavaScript / TypeScript
 
 ```ts
-function buildReadableRoiLink(inputs, { activeTab = "summary", tabsEnabled } = {}) {
+function buildRoiLink(inputs, { activeTab = "summary", tabsEnabled } = {}) {
   const url = new URL("https://bvc-mini.vercel.app/");
   for (const [key, value] of Object.entries(inputs)) {
     url.searchParams.set(key, String(value));
@@ -224,22 +172,12 @@ function buildReadableRoiLink(inputs, { activeTab = "summary", tabsEnabled } = {
 }
 ```
 
-### JavaScript / TypeScript — compact link
-
-```ts
-function buildCompactRoiLink(inputs, tabsEnabled, activeTab = "summary") {
-  const payload = { inputs, tabsEnabled, chartMetric: "Revenue", activeTab };
-  const base64 = btoa(JSON.stringify(payload));               // UTF-8 → Base64
-  return `https://bvc-mini.vercel.app/?project=${encodeURIComponent(base64)}`;
-}
-```
-
-### Python — readable link (recommended)
+### Python
 
 ```python
 from urllib.parse import urlencode
 
-def build_readable_roi_link(inputs: dict, active_tab: str = "summary", tabs_enabled: dict | None = None) -> str:
+def build_roi_link(inputs: dict, active_tab: str = "summary", tabs_enabled: dict | None = None) -> str:
     params = {k: v for k, v in inputs.items()}
     if tabs_enabled:
         params["enableConversion"] = str(tabs_enabled["conversion"]).lower()
@@ -251,80 +189,18 @@ def build_readable_roi_link(inputs: dict, active_tab: str = "summary", tabs_enab
     return "https://bvc-mini.vercel.app/?" + urlencode(params)
 ```
 
-### Python — compact link
-
-```python
-import json, base64
-from urllib.parse import quote
-
-def build_compact_roi_link(inputs: dict, tabs_enabled: dict, active_tab: str = "summary") -> str:
-    payload = {"inputs": inputs, "tabsEnabled": tabs_enabled,
-               "chartMetric": "Revenue", "activeTab": active_tab}
-    raw = json.dumps(payload, separators=(",", ":")).encode("utf-8")
-    b64 = base64.b64encode(raw).decode("ascii")
-    return f"https://bvc-mini.vercel.app/?project={quote(b64)}"
-```
-
 ---
 
-## COMPLETE EXAMPLE PAYLOAD
+## COMPLETE EXAMPLE LINK
 
-A fully specified `inputs` object (copy and edit values):
+A fully specified, ready-to-edit readable link (line-wrapped here for clarity — emit it as one line):
 
-```json
-{
-  "userName": "Acme Corp",
-  "currency": "USD",
-  "annualRevenue": 50000000,
-  "grossMargin": 0.6,
-  "pivCardsPercentage": 0.9,
-
-  "checkoutConversionUplift": 0.007,
-  "checkoutSessionVolume": 0.5,
-
-  "currentAuthRate": 0.92,
-  "authRateUplift": 0.005,
-  "networkCostSavingsRate": 0,
-  "cartAbandonmentRatio": 0.3,
-  "nonRecurringPaymentVolume": 0.2,
-
-  "currentDisputeRate": 0.0075,
-  "disputeRateReduction": 0.2,
-  "costPerDispute": 50,
-  "currentFraudRate": 0.01,
-  "fraudRateReduction": 0.2,
-  "aov": 250,
-  "fraudBlockRate": 0.05,
-  "fraudBlockReduction": 0.2,
-  "hoursPerDispute": 2,
-  "fteCostPerHour": 30,
-
-  "recurringRevenueFraction": 0.8,
-  "billingFrequency": "monthly",
-  "currentFailedPaymentRecoveryRate": 0.3,
-  "stripeFailedPaymentRecoveryRate": 0.45,
-  "billingCurrentAuthRate": 0,
-  "billingAuthRateOnStripe": 0,
-  "subscriptionAOV": 150,
-  "numberOfSubscribers": 0,
-  "arpu": 0,
-  "averageCustomerLifetimeMonths": 24,
-
-  "SCAPIVSubjectToSCA": 1.0,
-  "SCACurrentAuthentication": 0.2,
-  "SCACurrentSuccess": 0.95,
-  "SCACurrentAuth": 1.0,
-  "SCAStripeAuthentication": 0.1,
-  "SCAStripeSuccess": 0.98,
-  "SCAStripeAuth": 1.0
-}
+```
+https://bvc-mini.vercel.app/?userName=Acme%20Corp&currency=USD&annualRevenue=50000000&grossMargin=0.6&pivCardsPercentage=0.9&checkoutConversionUplift=0.007&checkoutSessionVolume=0.5&currentAuthRate=0.92&authRateUplift=0.005&networkCostSavingsRate=0&cartAbandonmentRatio=0.3&nonRecurringPaymentVolume=0.2&currentDisputeRate=0.0075&disputeRateReduction=0.2&costPerDispute=50&currentFraudRate=0.01&fraudRateReduction=0.2&aov=250&fraudBlockRate=0.05&fraudBlockReduction=0.2&hoursPerDispute=2&fteCostPerHour=30&recurringRevenueFraction=0.8&billingFrequency=monthly&currentFailedPaymentRecoveryRate=0.3&stripeFailedPaymentRecoveryRate=0.45&billingCurrentAuthRate=0&billingAuthRateOnStripe=0&subscriptionAOV=150&numberOfSubscribers=0&arpu=0&averageCustomerLifetimeMonths=24&SCAPIVSubjectToSCA=1&SCACurrentAuthentication=0.2&SCACurrentSuccess=0.95&SCACurrentAuth=1&SCAStripeAuthentication=0.1&SCAStripeSuccess=0.98&SCAStripeAuth=1&enableConversion=true&enableAuth=true&enableFraud=true&enableBilling=true&enableThreeDS=false&activeTab=summary
 ```
 
-Paired with:
-
-```json
-{ "conversion": true, "auth": true, "fraud": true, "billing": true, "threeDS": false }
-```
+To customize: change any value after its `=`, drop params you don't need (they default),
+and adjust the `enable*` flags or `activeTab` to control the view.
 
 ---
 

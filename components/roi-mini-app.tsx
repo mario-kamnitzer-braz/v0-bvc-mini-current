@@ -58,7 +58,6 @@ import {
   getCurrencyName,
 } from "@/lib/roi-calculator/formatters"
 import {
-  encodeProjectToURL,
   loadProjectFromURL,
   copyProjectURL,
   type TabsEnabled,
@@ -367,7 +366,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   }, [userEmail])
 
   useEffect(() => {
-    const loaded = loadProjectFromURL(setInputs, setTabsEnabled, () => {}, setActiveTab)
+    const loaded = loadProjectFromURL(setInputs, setTabsEnabled, setActiveTab)
   }, [setInputs, setTabsEnabled, setActiveTab])
 
   // Handlers
@@ -2163,7 +2162,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
 
               <div className="flex justify-center items-center gap-4 pt-4 border-t">
                 <button
-                  onClick={() => copyProjectURL(inputs, tabsEnabled, "Revenue", activeTab)}
+                  onClick={() => copyProjectURL(inputs, tabsEnabled, activeTab)}
                   className="flex items-center gap-2 text-sm text-green-600 hover:text-green-800 transition-colors font-medium"
                 >
                   <Share2 className="h-4 w-4" />
