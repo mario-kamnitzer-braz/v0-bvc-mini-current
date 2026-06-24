@@ -290,19 +290,20 @@ export function calculateROIResults(inputs: ROIInputs, tabsEnabled: TabsEnabled)
     : 0
   const SCAProfitGain = SCARevenueGain
 
+  // Note: 3DS/SCA is intentionally excluded from the headline totals so that the
+  // summary's "Total Annual Revenue Uplift" reconciles with the driver breakdown and
+  // waterfall (which do not include an SCA row). SCA remains a tab-only deep-dive metric.
   const totalRevenueGain =
     (tabsEnabled.conversion ? checkoutRevenueGain : 0) +
     (tabsEnabled.auth ? authRevenueGain : 0) +
     (tabsEnabled.fraud ? fraudRevenueGain : 0) +
-    (tabsEnabled.billing ? billingRevenueGain : 0) +
-    (tabsEnabled.threeDS ? SCARevenueGain : 0)
+    (tabsEnabled.billing ? billingRevenueGain : 0)
 
   const totalProfitGain =
     (tabsEnabled.conversion ? checkoutProfitGain : 0) +
     (tabsEnabled.auth ? authProfitGainWithNetworkCostSavings : 0) +
     (tabsEnabled.fraud ? fraudProfitGain : 0) +
-    (tabsEnabled.billing ? billingProfitGainWithCostSavings : 0) +
-    (tabsEnabled.threeDS ? SCAProfitGain : 0)
+    (tabsEnabled.billing ? billingProfitGainWithCostSavings : 0)
 
   return {
     checkout: { revenue: checkoutRevenueGain, profit: checkoutProfitGain },
