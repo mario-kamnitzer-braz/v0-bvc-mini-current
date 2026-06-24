@@ -18,14 +18,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} bg-background`}>
       <head>
-        <style>{`
-html {
-font-family: ${inter.style.fontFamily};
---font-sans: ${inter.style.fontFamily};
-}
-      `}</style>
         {/* Google Analytics (GA4) */}
         <Script src={"https://www.googletagmanager.com/gtag/js?id=G-F1R60MXJCP"} strategy="afterInteractive" />
         <Script id="ga-init" strategy="afterInteractive">
