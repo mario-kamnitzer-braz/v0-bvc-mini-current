@@ -143,24 +143,6 @@ export function Sidebar({ activeApp, onAppChange }: SidebarProps) {
         })}
       </nav>
 
-      {/* Footer */}
-      <div
-        className="absolute bottom-0 left-0 right-0 p-4 border-t"
-        style={{
-          borderColor: "#475569",
-          backgroundColor: "transparent",
-        }}
-      >
-        {!isCollapsed && (
-          <div className="flex justify-center">
-            <img
-              src="/images/screenshot-202025-09-03-20at-207.png"
-              alt="Stripe Value Selling"
-              className="h-8 w-auto"
-            />
-          </div>
-        )}
-      </div>
     </div>
   )
 }

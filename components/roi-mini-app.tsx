@@ -1,7 +1,7 @@
 "use client"
 // @ts-nocheck
 
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo, useEffect, useRef } from "react"
 import {
   Calculator,
   Target,
@@ -90,59 +90,22 @@ const formatCurrencyActuals = (value: number, inputs: any) => {
   }).format(value)
 }
 
-// Standalone component for email capture + export
-function HeaderWithActions({
-  userEmail,
-  setUserEmail,
-  onExport,
-  loading,
-}: {
-  userEmail: string
-  setUserEmail: (v: string) => void
-  onExport: () => void
-  loading: boolean
-}) {
-  const isAllowed = !!userEmail && /@stripe\.com$/i.test(userEmail.trim())
-  const showError = !!userEmail && !isAllowed
+// Standalone component that links to the Google Slides template
+function HeaderWithActions() {
+  const GOOGLE_SLIDES_TEMPLATE_URL =
+    "https://docs.google.com/presentation/d/176TxlFe_Ykrn-tbki478q7q9iD7FfVD30I8iE8Uombw/edit?slide=id.g3baf98d5cf0_0_1473#slide=id.g3baf98d5cf0_0_1473"
 
   return (
-    <div className="flex justify-between items-start mb-6">
-      <div className="flex items-start gap-3">
-        <div className="flex flex-col">
-          <label htmlFor="userEmail" className="text-sm font-medium text-gray-700 mb-1">
-            Your Email Address
-          </label>
-          <input
-            id="userEmail"
-            name="email"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            value={userEmail}
-            onChange={(e) => setUserEmail(e.currentTarget.value)}
-            placeholder="you@stripe.com"
-            aria-invalid={showError}
-            className={`w-48 px-3 py-2 border rounded-lg bg-transparent focus:outline-none focus:ring-2 ${
-              showError
-                ? "border-red-400 focus:ring-red-400 focus:border-red-400"
-                : "border-gray-300 focus:ring-indigo-500 focus:border-indigo-500"
-            }`}
-          />
-          {showError && (
-            <span className="mt-1 text-xs text-red-600" role="alert">
-              E-mail address not allowed
-            </span>
-          )}
-        </div>
-        <Button
-          onClick={onExport}
-          disabled={loading || !isAllowed}
-          className="bg-gray-700 hover:bg-gray-800 text-white font-semibold px-6 py-2 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center gap-2 mt-6 w-48"
-        >
+    <div className="flex justify-end items-start mb-6">
+      <Button
+        asChild
+        className="bg-gray-700 hover:bg-gray-800 text-white font-semibold px-6 py-2 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center gap-2"
+      >
+        <a href={GOOGLE_SLIDES_TEMPLATE_URL} target="_blank" rel="noopener noreferrer">
           <Presentation size={18} />
-          {loading ? "Exporting..." : "📊 Export to Google Slides"}
-        </Button>
-      </div>
+          Google Slides Template
+        </a>
+      </Button>
     </div>
   )
 }
@@ -198,29 +161,21 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   const fc = (value: number, inputsObj: any) => formatCurrencyDisplay(value, inputsObj, displayFormat)
 
   // Tab Enable/Disable State with proper defaults
-  const [tabsEnabled, setTabsEnabled] = useState(() => {
-    const defaultTabs = {
-      conversion: true,
-      auth: true,
-      fraud: true,
-      billing: true,
-    }
-
-    if (typeof window !== "undefined") {
-      const savedTabsEnabled = localStorage.getItem("stripe-calculator-tabs-enabled")
-      if (savedTabsEnabled) {
-        try {
-          const parsed = JSON.parse(savedTabsEnabled)
-          return { ...defaultTabs, ...parsed }
-        } catch {
-          // ignore
-        }
-      }
-    }
-    return defaultTabs
+  // Initialize deterministically (matches server render) to avoid hydration mismatches.
+  // Persisted values are loaded from localStorage after mount (see hydration effect below).
+  const [tabsEnabled, setTabsEnabled] = useState({
+    conversion: true,
+    auth: true,
+    fraud: true,
+    billing: true,
   })
 
+  // Tracks whether client-side hydration from localStorage/URL has completed.
+  // Guards the save effects so they don't overwrite persisted data with defaults on mount.
+  const hydratedRef = useRef(false)
+
   useEffect(() => {
+    if (!hydratedRef.current) return
     if (typeof window !== "undefined") {
       localStorage.setItem("stripe-calculator-tabs-enabled", JSON.stringify(tabsEnabled))
     }
@@ -251,86 +206,108 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
     }))
   }
 
-  // All Inputs
-  const [inputs, setInputs] = useState(() => {
-    const initialInputs = { ...DEFAULT_INPUTS }
-    if (typeof window !== "undefined") {
-      const savedInputs = localStorage.getItem("stripe-calculator-inputs")
-      if (savedInputs) {
-        try {
-          const parsed = JSON.parse(savedInputs) as any
-          // Merge typed values
-          Object.keys(DEFAULT_INPUTS).forEach((key) => {
-            const savedValue = parsed[key]
-            const defaultValue = (DEFAULT_INPUTS as any)[key]
-            if (savedValue !== undefined && savedValue !== null) {
-              if (typeof defaultValue === "string") {
-                (initialInputs as any)[key] = typeof savedValue === "string" ? savedValue : defaultValue
-              } else if (typeof defaultValue === "number") {
-                const numVal: number = Number(savedValue)
-                (initialInputs as any)[key] = !isNaN(numVal) ? numVal : defaultValue
-              } else {
-                (initialInputs as any)[key] = savedValue
-              }
-            }
-          })
-          // Backward-compatibility mapping from old threeDS keys to SCA keys
-          if (
-            parsed.threeDSPIVSubjectToSCA !== undefined &&
-            initialInputs.SCAPIVSubjectToSCA === DEFAULT_INPUTS.SCAPIVSubjectToSCA
-          ) {
-            const v = Number(parsed.threeDSPIVSubjectToSCA)
-            if (!isNaN(v)) initialInputs.SCAPIVSubjectToSCA = v
-          }
-          if (
-            parsed.threeDSCurrentExemptRate !== undefined &&
-            initialInputs.SCACurrentAuthentication === DEFAULT_INPUTS.SCACurrentAuthentication
-          ) {
-            const v = Number(parsed.threeDSCurrentExemptRate)
-            if (!isNaN(v)) initialInputs.SCACurrentAuthentication = Math.max(0, Math.min(1, 1 - v))
-          }
-          if (
-            parsed.threeDSStripeExemptRate !== undefined &&
-            initialInputs.SCAStripeAuthentication === DEFAULT_INPUTS.SCAStripeAuthentication
-          ) {
-            const v = Number(parsed.threeDSStripeExemptRate)
-            if (!isNaN(v)) initialInputs.SCAStripeAuthentication = Math.max(0, Math.min(1, 1 - v))
-          }
-          if (
-            parsed.threeDSCurrentSuccessRate !== undefined &&
-            initialInputs.SCACurrentSuccess === DEFAULT_INPUTS.SCACurrentSuccess
-          ) {
-            const v = Number(parsed.threeDSCurrentSuccessRate)
-            if (!isNaN(v)) initialInputs.SCACurrentSuccess = v
-          }
-          if (
-            parsed.threeDSStripeSuccessRate !== undefined &&
-            initialInputs.SCAStripeSuccess === DEFAULT_INPUTS.SCAStripeSuccess
-          ) {
-            const v = Number(parsed.threeDSStripeSuccessRate)
-            if (!isNaN(v)) initialInputs.SCAStripeSuccess = v
-          }
-          if (
-            parsed.threeDSCurrentAuthRate !== undefined &&
-            initialInputs.SCACurrentAuth === DEFAULT_INPUTS.SCACurrentAuth
-          ) {
-            const v = Number(parsed.threeDSCurrentAuthRate)
-            if (!isNaN(v)) initialInputs.SCACurrentAuth = v
-          }
-          if (
-            parsed.threeDSStripeAuthRate !== undefined &&
-            initialInputs.SCAStripeAuth === DEFAULT_INPUTS.SCAStripeAuth
-          ) {
-            const v = Number(parsed.threeDSStripeAuthRate)
-            if (!isNaN(v)) initialInputs.SCAStripeAuth = v
-          }
-        } catch {
-          // ignore
-        }
+  // All Inputs — initialize deterministically (matches server render) to avoid hydration
+  // mismatches. Persisted values are loaded from localStorage after mount.
+  const [inputs, setInputs] = useState(() => ({ ...DEFAULT_INPUTS }))
+
+  // Client-side hydration: read persisted inputs + tab settings from localStorage,
+  // then let any URL params override. Runs once after mount so server and first client
+  // render stay identical.
+  useEffect(() => {
+    if (typeof window === "undefined") return
+
+    const savedTabsEnabled = localStorage.getItem("stripe-calculator-tabs-enabled")
+    if (savedTabsEnabled) {
+      try {
+        const parsed = JSON.parse(savedTabsEnabled)
+        setTabsEnabled((prev) => ({ ...prev, ...parsed }))
+      } catch {
+        // ignore
       }
     }
-    return initialInputs
-  })
+
+    const savedInputs = localStorage.getItem("stripe-calculator-inputs")
+    if (savedInputs) {
+      try {
+        const parsed = JSON.parse(savedInputs) as any
+        const initialInputs = { ...DEFAULT_INPUTS }
+        // Merge typed values
+        Object.keys(DEFAULT_INPUTS).forEach((key) => {
+          const savedValue = parsed[key]
+          const defaultValue = (DEFAULT_INPUTS as any)[key]
+          if (savedValue !== undefined && savedValue !== null) {
+            if (typeof defaultValue === "string") {
+              (initialInputs as any)[key] = typeof savedValue === "string" ? savedValue : defaultValue
+            } else if (typeof defaultValue === "number") {
+              const numVal: number = Number(savedValue)
+              (initialInputs as any)[key] = !isNaN(numVal) ? numVal : defaultValue
+            } else {
+              (initialInputs as any)[key] = savedValue
+            }
+          }
+        })
+        // Backward-compatibility mapping from old threeDS keys to SCA keys
+        if (
+          parsed.threeDSPIVSubjectToSCA !== undefined &&
+          initialInputs.SCAPIVSubjectToSCA === DEFAULT_INPUTS.SCAPIVSubjectToSCA
+        ) {
+          const v = Number(parsed.threeDSPIVSubjectToSCA)
+          if (!isNaN(v)) initialInputs.SCAPIVSubjectToSCA = v
+        }
+        if (
+          parsed.threeDSCurrentExemptRate !== undefined &&
+          initialInputs.SCACurrentAuthentication === DEFAULT_INPUTS.SCACurrentAuthentication
+        ) {
+          const v = Number(parsed.threeDSCurrentExemptRate)
+          if (!isNaN(v)) initialInputs.SCACurrentAuthentication = Math.max(0, Math.min(1, 1 - v))
+        }
+        if (
+          parsed.threeDSStripeExemptRate !== undefined &&
+          initialInputs.SCAStripeAuthentication === DEFAULT_INPUTS.SCAStripeAuthentication
+        ) {
+          const v = Number(parsed.threeDSStripeExemptRate)
+          if (!isNaN(v)) initialInputs.SCAStripeAuthentication = Math.max(0, Math.min(1, 1 - v))
+        }
+        if (
+          parsed.threeDSCurrentSuccessRate !== undefined &&
+          initialInputs.SCACurrentSuccess === DEFAULT_INPUTS.SCACurrentSuccess
+        ) {
+          const v = Number(parsed.threeDSCurrentSuccessRate)
+          if (!isNaN(v)) initialInputs.SCACurrentSuccess = v
+        }
+        if (
+          parsed.threeDSStripeSuccessRate !== undefined &&
+          initialInputs.SCAStripeSuccess === DEFAULT_INPUTS.SCAStripeSuccess
+        ) {
+          const v = Number(parsed.threeDSStripeSuccessRate)
+          if (!isNaN(v)) initialInputs.SCAStripeSuccess = v
+        }
+        if (
+          parsed.threeDSCurrentAuthRate !== undefined &&
+          initialInputs.SCACurrentAuth === DEFAULT_INPUTS.SCACurrentAuth
+        ) {
+          const v = Number(parsed.threeDSCurrentAuthRate)
+          if (!isNaN(v)) initialInputs.SCACurrentAuth = v
+        }
+        if (
+          parsed.threeDSStripeAuthRate !== undefined &&
+          initialInputs.SCAStripeAuth === DEFAULT_INPUTS.SCAStripeAuth
+        ) {
+          const v = Number(parsed.threeDSStripeAuthRate)
+          if (!isNaN(v)) initialInputs.SCAStripeAuth = v
+        }
+        setInputs(initialInputs)
+      } catch {
+        // ignore
+      }
+    }
+
+    // URL params take priority over persisted localStorage values.
+    loadProjectFromURL(setInputs, setTabsEnabled, setActiveTab)
+
+    hydratedRef.current = true
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // Per-session Project Name: generate once per new browser session
   useEffect(() => {
@@ -347,27 +324,11 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
   }, [])
 
   useEffect(() => {
+    if (!hydratedRef.current) return
     if (typeof window !== "undefined") {
       localStorage.setItem("stripe-calculator-inputs", JSON.stringify(inputs))
     }
   }, [inputs])
-
-  // Load/save email locally
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const savedEmail = localStorage.getItem("stripe-calculator-user-email")
-      if (savedEmail) setUserEmail(savedEmail)
-    }
-  }, [])
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("stripe-calculator-user-email", userEmail)
-    }
-  }, [userEmail])
-
-  useEffect(() => {
-    const loaded = loadProjectFromURL(setInputs, setTabsEnabled, setActiveTab)
-  }, [setInputs, setTabsEnabled, setActiveTab])
 
   // Handlers
   const handleInputChange = (e: any, key: string, isPercentage = false) => {
@@ -2315,14 +2276,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
             </TabButton>
           </div>
 
-          {activeTab === "summary" && (
-            <HeaderWithActions
-              userEmail={userEmail}
-              setUserEmail={setUserEmail}
-              onExport={handleZapierExport}
-              loading={zapierExportLoading}
-            />
-          )}
+          {activeTab === "summary" && <HeaderWithActions />}
 
           <div>{renderContent()}</div>
         </>
