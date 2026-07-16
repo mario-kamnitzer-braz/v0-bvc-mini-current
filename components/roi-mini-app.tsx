@@ -90,59 +90,22 @@ const formatCurrencyActuals = (value: number, inputs: any) => {
   }).format(value)
 }
 
-// Standalone component for email capture + export
-function HeaderWithActions({
-  userEmail,
-  setUserEmail,
-  onExport,
-  loading,
-}: {
-  userEmail: string
-  setUserEmail: (v: string) => void
-  onExport: () => void
-  loading: boolean
-}) {
-  const isAllowed = !!userEmail && /@stripe\.com$/i.test(userEmail.trim())
-  const showError = !!userEmail && !isAllowed
+// Standalone component that links to the Google Slides template
+function HeaderWithActions() {
+  const GOOGLE_SLIDES_TEMPLATE_URL =
+    "https://docs.google.com/presentation/d/176TxlFe_Ykrn-tbki478q7q9iD7FfVD30I8iE8Uombw/edit?slide=id.g3baf98d5cf0_0_1473#slide=id.g3baf98d5cf0_0_1473"
 
   return (
-    <div className="flex justify-between items-start mb-6">
-      <div className="flex items-start gap-3">
-        <div className="flex flex-col">
-          <label htmlFor="userEmail" className="text-sm font-medium text-gray-700 mb-1">
-            Your Email Address
-          </label>
-          <input
-            id="userEmail"
-            name="email"
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            value={userEmail}
-            onChange={(e) => setUserEmail(e.currentTarget.value)}
-            placeholder="you@stripe.com"
-            aria-invalid={showError}
-            className={`w-48 px-3 py-2 border rounded-lg bg-transparent focus:outline-none focus:ring-2 ${
-              showError
-                ? "border-red-400 focus:ring-red-400 focus:border-red-400"
-                : "border-gray-300 focus:ring-indigo-500 focus:border-indigo-500"
-            }`}
-          />
-          {showError && (
-            <span className="mt-1 text-xs text-red-600" role="alert">
-              E-mail address not allowed
-            </span>
-          )}
-        </div>
-        <Button
-          onClick={onExport}
-          disabled={loading || !isAllowed}
-          className="bg-gray-700 hover:bg-gray-800 text-white font-semibold px-6 py-2 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center gap-2 mt-6 w-48"
-        >
+    <div className="flex justify-end items-start mb-6">
+      <Button
+        asChild
+        className="bg-gray-700 hover:bg-gray-800 text-white font-semibold px-6 py-2 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center gap-2"
+      >
+        <a href={GOOGLE_SLIDES_TEMPLATE_URL} target="_blank" rel="noopener noreferrer">
           <Presentation size={18} />
-          {loading ? "Exporting..." : "📊 Export to Google Slides"}
-        </Button>
-      </div>
+          Google Slides Template
+        </a>
+      </Button>
     </div>
   )
 }
@@ -2315,14 +2278,7 @@ export function ROIMiniApp({ initialSection = "roiMini" }: { initialSection?: st
             </TabButton>
           </div>
 
-          {activeTab === "summary" && (
-            <HeaderWithActions
-              userEmail={userEmail}
-              setUserEmail={setUserEmail}
-              onExport={handleZapierExport}
-              loading={zapierExportLoading}
-            />
-          )}
+          {activeTab === "summary" && <HeaderWithActions />}
 
           <div>{renderContent()}</div>
         </>
