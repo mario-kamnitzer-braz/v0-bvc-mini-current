@@ -1,81 +1,34 @@
 "use client"
 
-import { useState, useEffect, Suspense } from "react"
-import { Sidebar } from "@/components/sidebar"
-import { ValueNarrativeBuilder } from "@/components/value-narrative-builder"
-import { StripeQualifier } from "@/components/stripe-qualifier"
-import { ROIMiniApp } from "@/components/roi-mini-app"
+import { useEffect } from "react"
 
-function HomeContent() {
-  const [activeApp, setActiveApp] = useState(() => {
-    if (typeof window !== "undefined") {
-      const savedActiveApp = localStorage.getItem("stripe-tools-active-app")
-      if (savedActiveApp) {
-        return savedActiveApp
-      }
-    }
-    return "roi-mini"
-  })
-
-  // Save active app to localStorage whenever it changes
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("stripe-tools-active-app", activeApp)
-    }
-  }, [activeApp])
-
-  // Add minimal analytics tracking - fails silently to not affect user experience
-  useEffect(() => {
-    fetch("/api/analytics/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ event: "page_view", properties: { page: "home" } }),
-    }).catch(() => {}) // Fail silently
-  }, [])
-
-  useEffect(() => {
-    fetch("/api/analytics/track", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ event: "app_change", properties: { app: activeApp } }),
-    }).catch(() => {}) // Fail silently
-  }, [activeApp])
-
-  const renderActiveApp = () => {
-    switch (activeApp) {
-      case "roi-mini":
-        return <ROIMiniApp />
-      case "value-narrative":
-        return <ValueNarrativeBuilder />
-      case "caseStudy":
-        return <ROIMiniApp initialSection="caseStudy" />
-      case "stripe-qualifier":
-        return <StripeQualifier />
-      default:
-        return <ROIMiniApp />
-    }
-  }
-
-  return (
-    <div className="flex min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-      <Sidebar activeApp={activeApp} onAppChange={setActiveApp} />
-      <div className="flex-1 ml-72 transition-all duration-300">{renderActiveApp()}</div>
-    </div>
-  )
-}
-
-function LoadingFallback() {
-  return (
-    <div className="flex min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 items-center justify-center">
-      <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-    </div>
-  )
-}
+const INTERNAL_DESTINATION = "https://go/valuehypo-mini"
 
 export default function Home() {
+  useEffect(() => {
+    window.location.replace(INTERNAL_DESTINATION)
+  }, [])
+
   return (
-    <Suspense fallback={<LoadingFallback />}>
-      <HomeContent />
-    </Suspense>
+    <main className="flex min-h-screen items-center justify-center bg-background p-6 text-foreground">
+      <div className="flex max-w-lg flex-col items-center gap-4 text-center">
+        <div
+          className="h-8 w-8 animate-spin rounded-full border-2 border-muted border-t-primary"
+          aria-hidden="true"
+        />
+        <h1 className="text-balance text-2xl font-semibold tracking-tight">
+          Redirecting to internal website go/valuehypo-mini
+        </h1>
+        <p className="text-pretty text-sm leading-6 text-muted-foreground">
+          If you are not redirected automatically, use the link below.
+        </p>
+        <a
+          href={INTERNAL_DESTINATION}
+          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          Continue to go/valuehypo-mini
+        </a>
+      </div>
+    </main>
   )
 }
